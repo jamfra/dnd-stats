@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ValidationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +30,7 @@ data class CharacterFormUiState(
     val charisma: String = "8",
     val armorClassOverride: String = "",
     val validationErrors: List<String> = emptyList(),
+    val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
     val submittedId: String? = null,  // non-null signals navigation after success
 )
@@ -36,12 +38,30 @@ data class CharacterFormUiState(
 class CharacterFormViewModel(
     private val createCharacter: CreateCharacter,
     private val editCharacter: EditCharacter,
+    getCharacterSheet: GetCharacterSheet,
     private val editId: String?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(CharacterFormUiState())
+    private val _uiState = MutableStateFlow(CharacterFormUiState(isLoading = editId != null))
     val uiState: StateFlow<CharacterFormUiState> = _uiState.asStateFlow()
+
+    init {
+        if (editId != null) {
+            viewModelScope.launch {
+                runCatching {
+                    withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(editId))).sheet }
+                }.fold(
+                    onSuccess = { sheet -> _uiState.update { it.populatedFrom(sheet) } },
+                    onFailure = { e ->
+                        _uiState.update {
+                            it.copy(isLoading = false, validationErrors = listOf(e.message ?: "Character not found"))
+                        }
+                    },
+                )
+            }
+        }
+    }
 
     // ── Field updates ────────────────────────────────────────────────────────
 
@@ -57,41 +77,10 @@ class CharacterFormViewModel(
     fun onCharismaChange(value: String) = _uiState.update { it.copy(charisma = value) }
     fun onArmorClassOverrideChange(value: String) = _uiState.update { it.copy(armorClassOverride = value) }
 
-    // ── Pre-populate form for edit ────────────────────────────────────────────
-
-    fun populateFrom(
-        name: String,
-        species: String,
-        characterClass: String,
-        level: Int,
-        strength: Int,
-        dexterity: Int,
-        constitution: Int,
-        intelligence: Int,
-        wisdom: Int,
-        charisma: Int,
-        armorClassOverride: Int?,
-    ) {
-        _uiState.update {
-            it.copy(
-                name = name,
-                species = species,
-                characterClass = characterClass,
-                level = level.toString(),
-                strength = strength.toString(),
-                dexterity = dexterity.toString(),
-                constitution = constitution.toString(),
-                intelligence = intelligence.toString(),
-                wisdom = wisdom.toString(),
-                charisma = charisma.toString(),
-                armorClassOverride = armorClassOverride?.toString() ?: "",
-            )
-        }
-    }
-
     // ── Submit ───────────────────────────────────────────────────────────────
 
     fun submit() {
+        if (_uiState.value.isLoading) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
             val state = _uiState.value
@@ -160,10 +149,29 @@ class CharacterFormViewModel(
     class Factory(
         private val createCharacter: CreateCharacter,
         private val editCharacter: EditCharacter,
+        private val getCharacterSheet: GetCharacterSheet,
         private val editId: String?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            CharacterFormViewModel(createCharacter, editCharacter, editId) as T
+            CharacterFormViewModel(createCharacter, editCharacter, getCharacterSheet, editId) as T
     }
+}
+
+private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.SheetDto): CharacterFormUiState {
+    fun score(name: String) = sheet.abilityScores.getValue(name).score.toString()
+    return copy(
+        name = sheet.name,
+        species = sheet.species,
+        characterClass = sheet.characterClass,
+        level = sheet.level.toString(),
+        strength = score("strength"),
+        dexterity = score("dexterity"),
+        constitution = score("constitution"),
+        intelligence = score("intelligence"),
+        wisdom = score("wisdom"),
+        charisma = score("charisma"),
+        armorClassOverride = sheet.armourClassOverride?.toString() ?: "",
+        isLoading = false,
+    )
 }

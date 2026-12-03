@@ -3,6 +3,7 @@ package com.dndstats.android.ui.characterform
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -15,9 +16,11 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CharacterFormViewModelTest {
@@ -43,7 +46,13 @@ class CharacterFormViewModelTest {
     }
 
     private fun buildViewModel(editId: String? = null) =
-        CharacterFormViewModel(CreateCharacter(io.guard(store)), EditCharacter(io.guard(store)), editId, io.dispatcher)
+        CharacterFormViewModel(
+            CreateCharacter(io.guard(store)),
+            EditCharacter(io.guard(store)),
+            GetCharacterSheet(io.guard(store)),
+            editId,
+            io.dispatcher,
+        )
 
     private fun CharacterFormViewModel.fillValidForm(
         name: String = "Bilbo",
@@ -126,6 +135,7 @@ class CharacterFormViewModelTest {
         val id = created.id.toString()
 
         val viewModel = buildViewModel(editId = id)
+        advanceUntilIdle()
         viewModel.fillValidForm(name = "Reformed Sauron", characterClass = "Warlock", level = "19")
         viewModel.submit()
         advanceUntilIdle()
@@ -152,5 +162,78 @@ class CharacterFormViewModelTest {
         assertEquals("7", state.level)
         assertEquals("18", state.strength)
         assertEquals("15", state.armorClassOverride)
+    }
+
+    @Test
+    fun `edit mode pre-fills the form with the existing character`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(
+                name = "Legolas",
+                species = "Elf",
+                characterClass = "Ranger",
+                level = 6,
+                abilityScores = CreateCharacter.Input.AbilityScoreInput(11, 18, 12, 13, 15, 9),
+            )
+        ).id
+        editCharacter.execute(
+            EditCharacter.Input(
+                id = id,
+                name = "Legolas",
+                species = "Elf",
+                characterClass = "Ranger",
+                level = 6,
+                abilityScores = EditCharacter.Input.AbilityScoreInput(11, 18, 12, 13, 15, 9),
+                armorClassOverride = 17,
+            )
+        )
+
+        val viewModel = buildViewModel(editId = id.toString())
+        assertTrue(viewModel.uiState.value.isLoading)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoading)
+        assertEquals("Legolas", state.name)
+        assertEquals("Elf", state.species)
+        assertEquals("Ranger", state.characterClass)
+        assertEquals("6", state.level)
+        assertEquals("11", state.strength)
+        assertEquals("18", state.dexterity)
+        assertEquals("12", state.constitution)
+        assertEquals("13", state.intelligence)
+        assertEquals("15", state.wisdom)
+        assertEquals("9", state.charisma)
+        assertEquals("17", state.armorClassOverride)
+    }
+
+    @Test
+    fun `edit mode with unknown character reports an error`() = runTest {
+        val id = Uuid.random()
+
+        val viewModel = buildViewModel(editId = id.toString())
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoading)
+        assertEquals(listOf("No character with id: $id"), state.validationErrors)
+    }
+
+    @Test
+    fun `submit is ignored while the character is still loading`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input("Gandalf", "Maia", "Wizard", 20, CreateCharacter.Input.AbilityScoreInput(10, 12, 14, 20, 18, 16))
+        ).id
+
+        val viewModel = buildViewModel(editId = id.toString())
+        viewModel.submit()
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.submittedId)
+        assertEquals("Gandalf", store.get(id).basicInfo().name)
+    }
+
+    @Test
+    fun `create mode does not load anything`() {
+        assertFalse(buildViewModel().uiState.value.isLoading)
     }
 }

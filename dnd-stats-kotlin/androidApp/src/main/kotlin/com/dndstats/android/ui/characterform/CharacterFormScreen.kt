@@ -154,13 +154,13 @@ fun CharacterFormScreen(
                 Button(
                     onClick = viewModel::submit,
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = !uiState.isSubmitting,
+                    enabled = !uiState.isSubmitting && !uiState.isLoading,
                 ) {
                     Text("Save")
                 }
             }
 
-            if (uiState.isSubmitting) {
+            if (uiState.isSubmitting || uiState.isLoading) {
                 CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
             }
         }

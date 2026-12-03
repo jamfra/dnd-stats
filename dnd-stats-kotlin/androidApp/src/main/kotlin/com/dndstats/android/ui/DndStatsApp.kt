@@ -82,7 +82,7 @@ fun DndStatsApp(container: AppContainer) {
 
         composable(Routes.CHARACTER_CREATE) {
             val viewModel: CharacterFormViewModel = viewModel(
-                factory = CharacterFormViewModel.Factory(container.createCharacter, container.editCharacter, null)
+                factory = CharacterFormViewModel.Factory(container.createCharacter, container.editCharacter, container.getCharacterSheet, null)
             )
             CharacterFormScreen(
                 viewModel = viewModel,
@@ -104,6 +104,7 @@ fun DndStatsApp(container: AppContainer) {
                 factory = CharacterFormViewModel.Factory(
                     createCharacter = container.createCharacter,
                     editCharacter = container.editCharacter,
+                    getCharacterSheet = container.getCharacterSheet,
                     editId = id,
                 )
             )
