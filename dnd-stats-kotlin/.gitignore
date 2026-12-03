@@ -7,3 +7,4 @@ out/
 local.properties
 *.db
 *.hprof
+!shared/src/commonMain/sqldelight/databases/*.db

@@ -45,6 +45,8 @@ sqldelight {
     databases {
         create("DndStatsDatabase") {
             packageName.set("com.dndstats.gateways.db")
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+            verifyMigrations.set(true)
         }
     }
 }
