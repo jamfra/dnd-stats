@@ -4,6 +4,7 @@ import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,6 +23,7 @@ import kotlin.test.assertTrue
 class CharacterListViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val io = IoDispatcherGuard(testDispatcher)
     private lateinit var store: InMemoryCharacterStore
     private lateinit var listCharacters: ListCharacters
     private lateinit var deleteCharacter: DeleteCharacter
@@ -31,14 +33,15 @@ class CharacterListViewModelTest {
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         store = InMemoryCharacterStore()
-        listCharacters = ListCharacters(store)
-        deleteCharacter = DeleteCharacter(store)
+        listCharacters = ListCharacters(io.guard(store))
+        deleteCharacter = DeleteCharacter(io.guard(store))
         createCharacter = CreateCharacter(store)
     }
 
     @AfterEach
     fun tearDown() {
         Dispatchers.resetMain()
+        assertEquals(emptyList(), io.violations)
     }
 
     private fun defaultScores() = CreateCharacter.Input.AbilityScoreInput(15, 13, 14, 10, 12, 8)
@@ -56,7 +59,7 @@ class CharacterListViewModelTest {
 
     @Test
     fun `initial state shows empty list after loading`() = runTest {
-        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter)
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -69,7 +72,7 @@ class CharacterListViewModelTest {
         createTestCharacter("Gandalf")
         createTestCharacter("Frodo")
 
-        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter)
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -83,7 +86,7 @@ class CharacterListViewModelTest {
         val output = createTestCharacter()
         val id = output.id.toString()
 
-        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter)
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
 
         viewModel.requestDelete(id)
@@ -94,7 +97,7 @@ class CharacterListViewModelTest {
     @Test
     fun `cancelDelete clears pendingDeleteId`() = runTest {
         val output = createTestCharacter()
-        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter)
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
 
         viewModel.requestDelete(output.id.toString())
@@ -108,7 +111,7 @@ class CharacterListViewModelTest {
         val output = createTestCharacter("Legolas")
         val id = output.id.toString()
 
-        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter)
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
 
         viewModel.requestDelete(id)

@@ -3,6 +3,7 @@ package com.dndstats.android.ui.characterform
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -22,6 +23,7 @@ import kotlin.test.assertTrue
 class CharacterFormViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val io = IoDispatcherGuard(testDispatcher)
     private lateinit var store: InMemoryCharacterStore
     private lateinit var createCharacter: CreateCharacter
     private lateinit var editCharacter: EditCharacter
@@ -37,10 +39,11 @@ class CharacterFormViewModelTest {
     @AfterEach
     fun tearDown() {
         Dispatchers.resetMain()
+        assertEquals(emptyList(), io.violations)
     }
 
     private fun buildViewModel(editId: String? = null) =
-        CharacterFormViewModel(createCharacter, editCharacter, editId)
+        CharacterFormViewModel(CreateCharacter(io.guard(store)), EditCharacter(io.guard(store)), editId, io.dispatcher)
 
     private fun CharacterFormViewModel.fillValidForm(
         name: String = "Bilbo",

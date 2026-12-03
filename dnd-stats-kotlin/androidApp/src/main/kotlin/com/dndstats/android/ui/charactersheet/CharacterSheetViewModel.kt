@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 sealed interface CharacterSheetUiState {
@@ -25,6 +28,7 @@ class CharacterSheetViewModel(
     private val getCharacterSheet: GetCharacterSheet,
     private val deleteWeapon: DeleteWeapon,
     private val characterId: String,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CharacterSheetUiState>(CharacterSheetUiState.Loading)
@@ -40,7 +44,7 @@ class CharacterSheetViewModel(
                 _uiState.update { CharacterSheetUiState.Loading }
             }
             runCatching {
-                getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId)))
+                withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
             }.fold(
                 onSuccess = { output -> _uiState.update { CharacterSheetUiState.Success(output.sheet) } },
                 onFailure = { e -> _uiState.update { CharacterSheetUiState.Error(e.message ?: "Unknown error") } },
@@ -58,7 +62,7 @@ class CharacterSheetViewModel(
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
         viewModelScope.launch {
             runCatching {
-                deleteWeapon.execute(DeleteWeapon.Input(Uuid.parse(characterId), Uuid.parse(weapon.id)))
+                withContext(ioDispatcher) { deleteWeapon.execute(DeleteWeapon.Input(Uuid.parse(characterId), Uuid.parse(weapon.id))) }
             }.onFailure { e ->
                 _uiState.update { CharacterSheetUiState.Error(e.message ?: "Unknown error") }
                 return@launch

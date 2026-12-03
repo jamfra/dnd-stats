@@ -6,11 +6,14 @@ import androidx.lifecycle.viewModelScope
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.ValidationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 data class CharacterFormUiState(
@@ -34,6 +37,7 @@ class CharacterFormViewModel(
     private val createCharacter: CreateCharacter,
     private val editCharacter: EditCharacter,
     private val editId: String?,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CharacterFormUiState())
@@ -90,8 +94,8 @@ class CharacterFormViewModel(
     fun submit() {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
+            val state = _uiState.value
             runCatching {
-                val state = _uiState.value
                 val abilityScores = CreateCharacter.Input.AbilityScoreInput(
                     strength = state.strength.toIntOrNull() ?: 0,
                     dexterity = state.dexterity.toIntOrNull() ?: 0,
@@ -102,39 +106,41 @@ class CharacterFormViewModel(
                 )
                 val armorOverride = state.armorClassOverride.toIntOrNull()
 
-                if (editId == null) {
-                    // Create
-                    val output = createCharacter.execute(
-                        CreateCharacter.Input(
-                            name = state.name,
-                            species = state.species,
-                            characterClass = state.characterClass,
-                            level = state.level.toIntOrNull() ?: 0,
-                            abilityScores = abilityScores,
+                withContext(ioDispatcher) {
+                    if (editId == null) {
+                        // Create
+                        val output = createCharacter.execute(
+                            CreateCharacter.Input(
+                                name = state.name,
+                                species = state.species,
+                                characterClass = state.characterClass,
+                                level = state.level.toIntOrNull() ?: 0,
+                                abilityScores = abilityScores,
+                            )
                         )
-                    )
-                    output.id.toString()
-                } else {
-                    // Edit
-                    editCharacter.execute(
-                        EditCharacter.Input(
-                            id = Uuid.parse(editId),
-                            name = state.name,
-                            species = state.species,
-                            characterClass = state.characterClass,
-                            level = state.level.toIntOrNull() ?: 0,
-                            abilityScores = EditCharacter.Input.AbilityScoreInput(
-                                strength = abilityScores.strength,
-                                dexterity = abilityScores.dexterity,
-                                constitution = abilityScores.constitution,
-                                intelligence = abilityScores.intelligence,
-                                wisdom = abilityScores.wisdom,
-                                charisma = abilityScores.charisma,
-                            ),
-                            armorClassOverride = armorOverride,
+                        output.id.toString()
+                    } else {
+                        // Edit
+                        editCharacter.execute(
+                            EditCharacter.Input(
+                                id = Uuid.parse(editId),
+                                name = state.name,
+                                species = state.species,
+                                characterClass = state.characterClass,
+                                level = state.level.toIntOrNull() ?: 0,
+                                abilityScores = EditCharacter.Input.AbilityScoreInput(
+                                    strength = abilityScores.strength,
+                                    dexterity = abilityScores.dexterity,
+                                    constitution = abilityScores.constitution,
+                                    intelligence = abilityScores.intelligence,
+                                    wisdom = abilityScores.wisdom,
+                                    charisma = abilityScores.charisma,
+                                ),
+                                armorClassOverride = armorOverride,
+                            )
                         )
-                    )
-                    editId
+                        editId
+                    }
                 }
             }.fold(
                 onSuccess = { resultId ->

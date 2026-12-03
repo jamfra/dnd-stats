@@ -6,6 +6,7 @@ import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.WeaponInput
+import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,6 +26,7 @@ import kotlin.uuid.Uuid
 class WeaponFormViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val io = IoDispatcherGuard(testDispatcher)
     private lateinit var store: InMemoryCharacterStore
     private lateinit var characterId: Uuid
 
@@ -40,14 +42,16 @@ class WeaponFormViewModelTest {
     @AfterEach
     fun tearDown() {
         Dispatchers.resetMain()
+        assertEquals(emptyList(), io.violations)
     }
 
     private fun viewModel(weaponId: String? = null) = WeaponFormViewModel(
-        AddWeapon(store),
-        EditWeapon(store),
-        GetCharacterSheet(store),
+        AddWeapon(io.guard(store)),
+        EditWeapon(io.guard(store)),
+        GetCharacterSheet(io.guard(store)),
         characterId.toString(),
         weaponId,
+        io.dispatcher,
     )
 
     @Test
@@ -97,6 +101,7 @@ class WeaponFormViewModelTest {
         ).weaponId
 
         val vm = viewModel(weaponId.toString())
+        advanceUntilIdle()
         val loaded = vm.uiState.value
         assertTrue(loaded.isEdit)
         assertEquals("Longsword", loaded.name)
@@ -120,6 +125,7 @@ class WeaponFormViewModelTest {
     @Test
     fun `edit mode with unknown weapon reports it`() = runTest {
         val vm = viewModel(Uuid.random().toString())
+        advanceUntilIdle()
 
         assertEquals(listOf("Weapon not found"), vm.uiState.value.validationErrors)
     }

@@ -6,6 +6,7 @@ import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.WeaponInput
+import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -25,21 +26,21 @@ import kotlin.test.assertTrue
 class CharacterSheetViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
+    private val io = IoDispatcherGuard(testDispatcher)
     private lateinit var store: InMemoryCharacterStore
-    private lateinit var getCharacterSheet: GetCharacterSheet
     private lateinit var createCharacter: CreateCharacter
 
     @BeforeEach
     fun setup() {
         Dispatchers.setMain(testDispatcher)
         store = InMemoryCharacterStore()
-        getCharacterSheet = GetCharacterSheet(store)
         createCharacter = CreateCharacter(store)
     }
 
     @AfterEach
     fun tearDown() {
         Dispatchers.resetMain()
+        assertEquals(emptyList(), io.violations)
     }
 
     private fun defaultScores() = CreateCharacter.Input.AbilityScoreInput(15, 13, 14, 10, 12, 8)
@@ -49,7 +50,7 @@ class CharacterSheetViewModelTest {
         val output = createCharacter.execute(
             CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())
         )
-        val viewModel = CharacterSheetViewModel(getCharacterSheet, DeleteWeapon(store), output.id.toString())
+        val viewModel = CharacterSheetViewModel(GetCharacterSheet(io.guard(store)), DeleteWeapon(io.guard(store)), output.id.toString(), io.dispatcher)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -62,7 +63,7 @@ class CharacterSheetViewModelTest {
 
     @Test
     fun `loadSheet produces Error state for unknown character id`() = runTest {
-        val viewModel = CharacterSheetViewModel(getCharacterSheet, DeleteWeapon(store), "00000000-0000-0000-0000-000000000000")
+        val viewModel = CharacterSheetViewModel(GetCharacterSheet(io.guard(store)), DeleteWeapon(io.guard(store)), "00000000-0000-0000-0000-000000000000", io.dispatcher)
         advanceUntilIdle()
 
         assertIs<CharacterSheetUiState.Error>(viewModel.uiState.value)
@@ -78,7 +79,7 @@ class CharacterSheetViewModelTest {
         addWeapon(id, "Axe")
         addWeapon(id, "Hammer")
 
-        val viewModel = CharacterSheetViewModel(getCharacterSheet, DeleteWeapon(store), id.toString())
+        val viewModel = CharacterSheetViewModel(GetCharacterSheet(io.guard(store)), DeleteWeapon(io.guard(store)), id.toString(), io.dispatcher)
         advanceUntilIdle()
 
         val state = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value)
@@ -88,7 +89,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `loadSheet picks up changes made elsewhere`() = runTest {
         val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
-        val viewModel = CharacterSheetViewModel(getCharacterSheet, DeleteWeapon(store), id.toString())
+        val viewModel = CharacterSheetViewModel(GetCharacterSheet(io.guard(store)), DeleteWeapon(io.guard(store)), id.toString(), io.dispatcher)
         advanceUntilIdle()
 
         addWeapon(id, "Axe")
@@ -104,7 +105,7 @@ class CharacterSheetViewModelTest {
         val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
         val axeId = addWeapon(id, "Axe")
         addWeapon(id, "Hammer")
-        val viewModel = CharacterSheetViewModel(getCharacterSheet, DeleteWeapon(store), id.toString())
+        val viewModel = CharacterSheetViewModel(GetCharacterSheet(io.guard(store)), DeleteWeapon(io.guard(store)), id.toString(), io.dispatcher)
         advanceUntilIdle()
 
         viewModel.requestDeleteWeapon(axeId.toString())
@@ -123,7 +124,7 @@ class CharacterSheetViewModelTest {
     fun `cancelling weapon delete keeps it`() = runTest {
         val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
         val axeId = addWeapon(id, "Axe")
-        val viewModel = CharacterSheetViewModel(getCharacterSheet, DeleteWeapon(store), id.toString())
+        val viewModel = CharacterSheetViewModel(GetCharacterSheet(io.guard(store)), DeleteWeapon(io.guard(store)), id.toString(), io.dispatcher)
         advanceUntilIdle()
 
         viewModel.requestDeleteWeapon(axeId.toString())

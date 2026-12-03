@@ -5,11 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 data class CharacterListUiState(
@@ -21,6 +24,7 @@ data class CharacterListUiState(
 class CharacterListViewModel(
     private val listCharacters: ListCharacters,
     private val deleteCharacter: DeleteCharacter,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CharacterListUiState(isLoading = true))
@@ -33,7 +37,7 @@ class CharacterListViewModel(
     fun loadCharacters() {
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true) }
-            val output = listCharacters.execute()
+            val output = withContext(ioDispatcher) { listCharacters.execute() }
             _uiState.update { it.copy(characters = output.characters, isLoading = false) }
         }
     }
@@ -49,7 +53,7 @@ class CharacterListViewModel(
     fun confirmDelete() {
         val id = _uiState.value.pendingDeleteId ?: return
         viewModelScope.launch {
-            runCatching { deleteCharacter.execute(DeleteCharacter.Input(Uuid.parse(id))) }
+            runCatching { withContext(ioDispatcher) { deleteCharacter.execute(DeleteCharacter.Input(Uuid.parse(id))) } }
             _uiState.update { it.copy(pendingDeleteId = null) }
             loadCharacters()
         }

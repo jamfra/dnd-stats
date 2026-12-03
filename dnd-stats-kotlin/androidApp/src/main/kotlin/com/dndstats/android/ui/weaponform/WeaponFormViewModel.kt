@@ -8,11 +8,14 @@ import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ValidationException
 import com.dndstats.usecases.WeaponInput
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 data class WeaponFormUiState(
@@ -35,6 +38,7 @@ class WeaponFormViewModel(
     getCharacterSheet: GetCharacterSheet,
     private val characterId: String,
     private val weaponId: String?,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WeaponFormUiState(isEdit = weaponId != null))
@@ -42,25 +46,28 @@ class WeaponFormViewModel(
 
     init {
         if (weaponId != null) {
-            runCatching {
-                getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))).sheet.weapons
-                    .first { it.id == weaponId }
-            }.fold(
-                onSuccess = { weapon ->
-                    _uiState.update {
-                        it.copy(
-                            name = weapon.name,
-                            diceCount = weapon.diceCount.toString(),
-                            dieSize = weapon.dieSize,
-                            damageType = weapon.damageType,
-                            ability = weapon.ability,
-                            magicBonus = weapon.magicBonus.toString(),
-                            proficient = weapon.proficient,
-                        )
-                    }
-                },
-                onFailure = { _uiState.update { it.copy(validationErrors = listOf("Weapon not found")) } },
-            )
+            viewModelScope.launch {
+                runCatching {
+                    withContext(ioDispatcher) {
+                        getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))).sheet.weapons
+                    }.first { it.id == weaponId }
+                }.fold(
+                    onSuccess = { weapon ->
+                        _uiState.update {
+                            it.copy(
+                                name = weapon.name,
+                                diceCount = weapon.diceCount.toString(),
+                                dieSize = weapon.dieSize,
+                                damageType = weapon.damageType,
+                                ability = weapon.ability,
+                                magicBonus = weapon.magicBonus.toString(),
+                                proficient = weapon.proficient,
+                            )
+                        }
+                    },
+                    onFailure = { _uiState.update { it.copy(validationErrors = listOf("Weapon not found")) } },
+                )
+            }
         }
     }
 
@@ -87,10 +94,12 @@ class WeaponFormViewModel(
             )
             runCatching {
                 val characterUuid = Uuid.parse(characterId)
-                if (weaponId == null) {
-                    addWeapon.execute(AddWeapon.Input(characterUuid, input))
-                } else {
-                    editWeapon.execute(EditWeapon.Input(characterUuid, Uuid.parse(weaponId), input))
+                withContext(ioDispatcher) {
+                    if (weaponId == null) {
+                        addWeapon.execute(AddWeapon.Input(characterUuid, input))
+                    } else {
+                        editWeapon.execute(EditWeapon.Input(characterUuid, Uuid.parse(weaponId), input))
+                    }
                 }
             }.fold(
                 onSuccess = { _uiState.update { it.copy(isSubmitting = false, saved = true) } },
