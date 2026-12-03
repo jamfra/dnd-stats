@@ -1,0 +1,147 @@
+package com.dndstats.gateways
+
+import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.Character
+import com.dndstats.domain.ScoreName
+import com.dndstats.usecases.CharacterStore
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+
+/**
+ * Behavioural contract every [CharacterStore] adapter must satisfy.
+ * Subclass per adapter and implement [createStore].
+ */
+abstract class CharacterStoreContractTest {
+
+    abstract fun createStore(): CharacterStore
+
+    private fun createCharacter(name: String) = Character(
+        name = name,
+        species = "Human",
+        characterClass = "Paladin",
+        level = 1,
+    )
+
+    @Test
+    fun `getAll returns empty list when store is empty`() {
+        val store = createStore()
+        assertTrue(store.getAll().isEmpty())
+    }
+
+    @Test
+    fun `getAll returns characters in insertion order (oldest first)`() {
+        val store = createStore()
+        val id1 = store.save(createCharacter("Aria"))
+        val id2 = store.save(createCharacter("Borin"))
+        val id3 = store.save(createCharacter("Cass"))
+
+        val all = store.getAll()
+        assertEquals(3, all.size)
+        assertEquals(id1, all[0].id)
+        assertEquals("Aria", all[0].character.basicInfo().name)
+        assertEquals(id2, all[1].id)
+        assertEquals("Borin", all[1].character.basicInfo().name)
+        assertEquals(id3, all[2].id)
+        assertEquals("Cass", all[2].character.basicInfo().name)
+    }
+
+    @Test
+    fun `delete removes character and returns true`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria"))
+
+        val deleted = store.delete(id)
+        assertTrue(deleted)
+        assertTrue(store.getAll().isEmpty())
+        assertFailsWith<NoSuchElementException> {
+            store.get(id)
+        }
+    }
+
+    @Test
+    fun `delete non-existent character returns false`() {
+        val store = createStore()
+        val deleted = store.delete(Uuid.random())
+        assertFalse(deleted)
+    }
+
+    @Test
+    fun `update modifies existing character in-place and returns true`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria"))
+        val updatedCharacter = createCharacter("Aria the Great")
+
+        val result = store.update(id, updatedCharacter)
+
+        assertTrue(result)
+        assertEquals("Aria the Great", store.get(id).basicInfo().name)
+    }
+
+    @Test
+    fun `update non-existent character returns false`() {
+        val store = createStore()
+        val result = store.update(Uuid.random(), createCharacter("Ghost"))
+
+        assertFalse(result)
+    }
+
+    @Test
+    fun `get returns saved character with all stats intact`() {
+        val store = createStore()
+        val character = Character(
+            name = "Aria",
+            species = "Elf",
+            characterClass = "Wizard",
+            level = 7,
+            abilityScores = AbilityScores(8, 14, 13, 18, 12, 10),
+            armourClassOverride = 15,
+        )
+
+        val id = store.save(character)
+
+        val loaded = store.get(id)
+        assertEquals(character, loaded)
+        assertEquals(18, loaded.getStat(ScoreName.INTELLIGENCE).score)
+        assertEquals(15, loaded.armourClass())
+    }
+
+    @Test
+    fun `get preserves absent armour class override`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria"))
+
+        assertEquals(null, store.get(id).basicInfo().armourClassOverride)
+    }
+
+    @Test
+    fun `get unknown id throws`() {
+        val store = createStore()
+        assertFailsWith<NoSuchElementException> { store.get(Uuid.random()) }
+    }
+
+    @Test
+    fun `update replaces all stats`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria"))
+        val updated = Character(
+            name = "Aria",
+            species = "Human",
+            characterClass = "Paladin",
+            level = 5,
+            abilityScores = AbilityScores(16, 10, 14, 8, 12, 17),
+            armourClassOverride = 18,
+        )
+
+        store.update(id, updated)
+
+        assertEquals(updated, store.get(id))
+    }
+}
+
+class InMemoryCharacterStoreTest : CharacterStoreContractTest() {
+    override fun createStore(): CharacterStore = InMemoryCharacterStore()
+}

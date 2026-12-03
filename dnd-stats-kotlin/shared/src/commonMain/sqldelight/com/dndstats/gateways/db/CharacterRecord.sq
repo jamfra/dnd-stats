@@ -1,0 +1,41 @@
+CREATE TABLE character_record (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    species TEXT NOT NULL,
+    character_class TEXT NOT NULL,
+    level INTEGER NOT NULL,
+    strength INTEGER NOT NULL,
+    dexterity INTEGER NOT NULL,
+    constitution INTEGER NOT NULL,
+    intelligence INTEGER NOT NULL,
+    wisdom INTEGER NOT NULL,
+    charisma INTEGER NOT NULL,
+    armour_class_override INTEGER
+);
+
+insert:
+INSERT INTO character_record (
+    id, name, species, character_class, level,
+    strength, dexterity, constitution, intelligence, wisdom, charisma,
+    armour_class_override
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectById:
+SELECT * FROM character_record WHERE id = ?;
+
+selectAll:
+SELECT * FROM character_record ORDER BY seq ASC;
+
+update:
+UPDATE character_record SET
+    name = ?, species = ?, character_class = ?, level = ?,
+    strength = ?, dexterity = ?, constitution = ?, intelligence = ?, wisdom = ?, charisma = ?,
+    armour_class_override = ?
+WHERE id = ?;
+
+deleteById:
+DELETE FROM character_record WHERE id = ?;
+
+changes:
+SELECT changes();
