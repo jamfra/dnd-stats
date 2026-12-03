@@ -23,11 +23,11 @@ class DeleteCharacterTest {
     }
 
     @Test
-    fun `throws NoSuchElementException when character to delete is not found`() {
+    fun `throws CharacterNotFoundException when character to delete is not found`() {
         val id = Uuid.random()
         every { store.delete(id) } returns false
 
-        assertThrows<NoSuchElementException> {
+        assertThrows<CharacterNotFoundException> {
             deleteCharacter.execute(DeleteCharacter.Input(id))
         }
     }

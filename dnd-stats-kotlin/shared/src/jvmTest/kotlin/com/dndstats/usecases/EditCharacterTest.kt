@@ -77,20 +77,20 @@ class EditCharacterTest {
     }
 
     @Test
-    fun `throws NoSuchElementException when character cannot be loaded`() {
-        every { store.get(characterId) } throws NoSuchElementException("No character with id: $characterId")
+    fun `throws CharacterNotFoundException when character cannot be loaded`() {
+        every { store.get(characterId) } throws CharacterNotFoundException(characterId)
 
-        assertThrows<NoSuchElementException> {
+        assertThrows<CharacterNotFoundException> {
             editCharacter.execute(validInput)
         }
         verify(exactly = 0) { store.update(any(), any()) }
     }
 
     @Test
-    fun `throws NoSuchElementException when character does not exist in store`() {
+    fun `throws CharacterNotFoundException when character does not exist in store`() {
         every { store.update(any(), any()) } returns false
 
-        val ex = assertThrows<NoSuchElementException> {
+        val ex = assertThrows<CharacterNotFoundException> {
             editCharacter.execute(validInput)
         }
         assertTrue(ex.message!!.contains(characterId.toString()))

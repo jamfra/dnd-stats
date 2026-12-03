@@ -30,10 +30,10 @@ class DeleteWeaponTest {
     }
 
     @Test
-    fun `throws NoSuchElementException for unknown weapon`() {
+    fun `throws WeaponNotFoundException for unknown weapon`() {
         every { store.get(characterId) } returns characterWith(bow)
 
-        assertThrows<NoSuchElementException> {
+        assertThrows<WeaponNotFoundException> {
             deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id))
         }
         verify(exactly = 0) { store.update(any(), any()) }

@@ -82,7 +82,7 @@ class EditCharacter(private val store: CharacterStore) {
 
         val updated = store.update(input.id, character)
         if (!updated) {
-            throw NoSuchElementException("No character with id: ${input.id}")
+            throw CharacterNotFoundException(input.id)
         }
     }
 

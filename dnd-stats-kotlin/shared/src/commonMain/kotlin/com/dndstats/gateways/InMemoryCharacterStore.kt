@@ -3,6 +3,7 @@ package com.dndstats.gateways
 import com.dndstats.domain.Character
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
+import com.dndstats.usecases.CharacterNotFoundException
 import kotlin.uuid.Uuid
 
 class InMemoryCharacterStore : CharacterStore {
@@ -15,7 +16,7 @@ class InMemoryCharacterStore : CharacterStore {
     }
 
     override fun get(id: Uuid): Character =
-        characters[id] ?: throw NoSuchElementException("No character with id: $id")
+        characters[id] ?: throw CharacterNotFoundException(id)
 
     override fun getAll(): List<StoredCharacter> {
         return characters.map { (id, character) -> StoredCharacter(id, character) }

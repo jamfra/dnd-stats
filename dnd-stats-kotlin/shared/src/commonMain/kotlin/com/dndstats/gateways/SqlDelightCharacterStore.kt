@@ -13,6 +13,7 @@ import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.gateways.db.Weapon_record
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
+import com.dndstats.usecases.CharacterNotFoundException
 import kotlin.uuid.Uuid
 
 class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
@@ -43,7 +44,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
 
     override fun get(id: Uuid): Character = database.transactionWithResult {
         val record = characters.selectById(id.toString()).executeAsOneOrNull()
-            ?: throw NoSuchElementException("No character with id: $id")
+            ?: throw CharacterNotFoundException(id)
         record.toDomain(weapons.selectByCharacter(record.id).executeAsList())
     }
 

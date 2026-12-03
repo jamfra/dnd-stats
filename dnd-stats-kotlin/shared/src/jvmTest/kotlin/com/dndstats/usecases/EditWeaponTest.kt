@@ -48,10 +48,10 @@ class EditWeaponTest {
     }
 
     @Test
-    fun `throws NoSuchElementException for unknown weapon`() {
+    fun `throws WeaponNotFoundException for unknown weapon`() {
         every { store.get(characterId) } returns characterWith(bow)
 
-        assertThrows<NoSuchElementException> {
+        assertThrows<WeaponNotFoundException> {
             editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput))
         }
         verify(exactly = 0) { store.update(any(), any()) }

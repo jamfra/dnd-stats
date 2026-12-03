@@ -9,7 +9,7 @@ class DeleteCharacter(private val store: CharacterStore) {
     fun execute(input: Input) {
         val deleted = store.delete(input.id)
         if (!deleted) {
-            throw NoSuchElementException("No character with id: ${input.id}")
+            throw CharacterNotFoundException(input.id)
         }
     }
 }

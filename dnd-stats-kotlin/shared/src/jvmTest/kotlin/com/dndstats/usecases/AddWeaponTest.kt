@@ -54,10 +54,10 @@ class AddWeaponTest {
     }
 
     @Test
-    fun `throws NoSuchElementException for unknown character`() {
-        every { store.get(characterId) } throws NoSuchElementException("No character with id: $characterId")
+    fun `throws CharacterNotFoundException for unknown character`() {
+        every { store.get(characterId) } throws CharacterNotFoundException(characterId)
 
-        assertThrows<NoSuchElementException> {
+        assertThrows<CharacterNotFoundException> {
             addWeapon.execute(AddWeapon.Input(characterId, validWeaponInput))
         }
     }

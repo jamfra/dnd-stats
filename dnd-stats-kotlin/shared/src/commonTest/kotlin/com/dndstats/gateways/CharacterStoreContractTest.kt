@@ -7,6 +7,7 @@ import com.dndstats.domain.DamageType
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.usecases.CharacterNotFoundException
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,7 +58,7 @@ abstract class CharacterStoreContractTest {
         val deleted = store.delete(id)
         assertTrue(deleted)
         assertTrue(store.getAll().isEmpty())
-        assertFailsWith<NoSuchElementException> {
+        assertFailsWith<CharacterNotFoundException> {
             store.get(id)
         }
     }
@@ -120,7 +121,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `get unknown id throws`() {
         val store = createStore()
-        assertFailsWith<NoSuchElementException> { store.get(Uuid.random()) }
+        assertFailsWith<CharacterNotFoundException> { store.get(Uuid.random()) }
     }
 
     @Test
