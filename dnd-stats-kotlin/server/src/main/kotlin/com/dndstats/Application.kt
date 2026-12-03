@@ -1,6 +1,6 @@
 package com.dndstats
 
-import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.gateways.createJvmCharacterStore
 import com.dndstats.presentation.UseCases
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
@@ -29,7 +29,7 @@ fun buildUseCases(store: CharacterStore) = UseCases(
 )
 
 fun main() {
-    val store = InMemoryCharacterStore()
+    val store = createJvmCharacterStore(System.getenv("DND_STATS_DB_PATH") ?: "dnd_stats.db")
     val useCases = buildUseCases(store)
 
     embeddedServer(Netty, port = 3000) {

@@ -141,7 +141,7 @@ Configured via Ktor `StatusPages`:
 ## Design Notes
 
 - **Clean Architecture**: Domain classes (`Character`, `AbilityScores`) and use cases have no framework dependencies.
-- **Concurrency**: `InMemoryCharacterStore` utilizes `java.util.concurrent.ConcurrentHashMap` to ensure thread safety across Netty worker threads.
+- **Persistence**: The server stores characters in SQLite via `SqlDelightCharacterStore` (`dnd_stats.db` in the working directory, override with `DND_STATS_DB_PATH`). `InMemoryCharacterStore` is for tests only and is not thread-safe.
 - **Idiomatic Kotlin**: Implements `enum class ScoreName`, `data class` for DTOs and value types, default parameter values, and standard library collection operations.
 - **Differences from TypeScript Implementation**:
   - The response for `GET /character/{id}` returns the sheet DTO directly rather than nested inside a `{ "success": true, "value": { "sheet": ... } }` wrapper.
