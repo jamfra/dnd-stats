@@ -1,0 +1,25 @@
+CREATE TABLE weapon_record_new (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    dice_count INTEGER NOT NULL,
+    die_size INTEGER NOT NULL,
+    damage_type TEXT NOT NULL,
+    ability TEXT NOT NULL,
+    magic_bonus INTEGER NOT NULL,
+    proficient INTEGER NOT NULL
+);
+
+INSERT INTO weapon_record_new (seq, id, character_id, name, dice_count, die_size, damage_type, ability, magic_bonus, proficient)
+SELECT seq, id, character_id, name, dice_count, die_size, damage_type, ability, magic_bonus, proficient
+FROM weapon_record
+WHERE character_id IN (SELECT id FROM character_record);
+
+DROP INDEX weapon_record_character_id;
+
+DROP TABLE weapon_record;
+
+ALTER TABLE weapon_record_new RENAME TO weapon_record;
+
+CREATE INDEX weapon_record_character_id ON weapon_record(character_id);

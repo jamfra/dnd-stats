@@ -1,7 +1,7 @@
 package com.dndstats.integration
 
-import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.dndstats.gateways.SqlDelightCharacterStore
+import com.dndstats.gateways.createJvmSqliteDriver
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
@@ -24,7 +24,7 @@ class SqlDelightUseCasesIntegrationTest {
 
     private fun <T> withStore(block: (CharacterStore) -> T): T {
         val isNew = !dbFile.exists()
-        val driver = JdbcSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")
+        val driver = createJvmSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")
         try {
             if (isNew) DndStatsDatabase.Schema.create(driver)
             return block(SqlDelightCharacterStore(driver))

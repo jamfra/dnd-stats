@@ -14,12 +14,13 @@ import java.io.File
 import kotlin.uuid.Uuid
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
     override fun createStore(): CharacterStore {
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         DndStatsDatabase.Schema.create(driver)
         return SqlDelightCharacterStore(driver)
     }
@@ -36,7 +37,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
     @Test
     fun `deleting a character removes its weapons`() {
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         DndStatsDatabase.Schema.create(driver)
         val store = SqlDelightCharacterStore(driver)
         val weapons = DndStatsDatabase(driver).weaponRecordQueries
@@ -50,7 +51,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
     @Test
     fun `migrating a version 1 database keeps characters and allows weapons`() {
-        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         driver.execute(null, VERSION_1_SCHEMA, 0)
         driver.execute(
             null,
@@ -69,12 +70,64 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         assertEquals(listOf(longsword), store.get(stored.id).weapons())
     }
 
+    @Test
+    fun `refuses a driver without foreign keys enabled`() {
+        val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        DndStatsDatabase.Schema.create(driver)
+
+        assertFailsWith<IllegalStateException> { SqlDelightCharacterStore(driver) }
+    }
+
+    @Test
+    fun `weapons cannot reference a missing character`() {
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        DndStatsDatabase.Schema.create(driver)
+
+        assertFailsWith<Exception> { insertWeapon(driver, characterId = Uuid.random().toString()) }
+    }
+
+    @Test
+    fun `migrating a version 2 database keeps weapons, drops orphans and cascades deletes`() {
+        val dbFile = File(tempDir, "v2.db")
+        File(VERSION_2_SNAPSHOT).copyTo(dbFile)
+        val driver = createJvmSqliteDriver("jdbc:sqlite:${dbFile.absolutePath}")
+        val characterId = Uuid.random()
+        driver.execute(
+            null,
+            "INSERT INTO character_record (id, name, species, character_class, level, strength, dexterity, " +
+                "constitution, intelligence, wisdom, charisma, armour_class_override) " +
+                "VALUES ('$characterId', 'Old Timer', 'Human', 'Fighter', 4, 16, 12, 14, 10, 10, 8, NULL)",
+            0,
+        )
+        insertWeapon(driver, characterId = characterId.toString(), weaponId = longsword.id.toString())
+        insertWeapon(driver, characterId = Uuid.random().toString())
+
+        DndStatsDatabase.Schema.migrate(driver, 2, DndStatsDatabase.Schema.version)
+
+        val store = SqlDelightCharacterStore(driver)
+        val weapons = DndStatsDatabase(driver).weaponRecordQueries
+        assertEquals(listOf(longsword.id), store.get(characterId).weapons().map { it.id })
+        assertEquals(1, weapons.count().executeAsOne())
+        store.delete(characterId)
+        assertEquals(0, weapons.count().executeAsOne())
+        driver.close()
+    }
+
+    private fun insertWeapon(driver: JdbcSqliteDriver, characterId: String, weaponId: String = Uuid.random().toString()) {
+        driver.execute(
+            null,
+            "INSERT INTO weapon_record (id, character_id, name, dice_count, die_size, damage_type, ability, magic_bonus, proficient) " +
+                "VALUES ('$weaponId', '$characterId', 'Longsword', 1, 8, 'SLASHING', 'STRENGTH', 1, 1)",
+            0,
+        )
+    }
+
     @TempDir
     lateinit var tempDir: File
 
     private fun openFileStore(file: File): Pair<JdbcSqliteDriver, CharacterStore> {
         val isNew = !file.exists()
-        val driver = JdbcSqliteDriver("jdbc:sqlite:${file.absolutePath}")
+        val driver = createJvmSqliteDriver("jdbc:sqlite:${file.absolutePath}")
         if (isNew) DndStatsDatabase.Schema.create(driver)
         return driver to SqlDelightCharacterStore(driver)
     }
@@ -106,6 +159,8 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         assertTrue(dbFile.exists())
     }
 }
+
+private const val VERSION_2_SNAPSHOT = "src/commonMain/sqldelight/databases/2.db"
 
 private val VERSION_1_SCHEMA = """
     CREATE TABLE character_record (

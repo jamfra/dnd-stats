@@ -1,7 +1,7 @@
 CREATE TABLE weapon_record (
     seq INTEGER PRIMARY KEY AUTOINCREMENT,
     id TEXT NOT NULL UNIQUE,
-    character_id TEXT NOT NULL,
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
     name TEXT NOT NULL,
     dice_count INTEGER NOT NULL,
     die_size INTEGER NOT NULL,

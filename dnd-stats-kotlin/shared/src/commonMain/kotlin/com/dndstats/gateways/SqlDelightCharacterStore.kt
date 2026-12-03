@@ -1,5 +1,6 @@
 package com.dndstats.gateways
 
+import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
@@ -20,6 +21,10 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     private val database = DndStatsDatabase(driver)
     private val characters = database.characterRecordQueries
     private val weapons = database.weaponRecordQueries
+
+    init {
+        check(foreignKeysEnabled(driver)) { "SqlDelightCharacterStore requires a driver with foreign keys enabled" }
+    }
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
@@ -57,9 +62,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
 
     override fun delete(id: Uuid): Boolean = database.transactionWithResult {
         characters.deleteById(id.toString())
-        val deleted = characters.changes().executeAsOne() > 0
-        weapons.deleteByCharacter(id.toString())
-        deleted
+        characters.changes().executeAsOne() > 0
     }
 
     override fun update(id: Uuid, character: Character): Boolean = database.transactionWithResult {
@@ -101,6 +104,14 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             )
         }
     }
+
+    private fun foreignKeysEnabled(driver: SqlDriver): Boolean =
+        driver.executeQuery(
+            identifier = null,
+            sql = "PRAGMA foreign_keys",
+            mapper = { cursor -> QueryResult.Value(cursor.next().value && cursor.getLong(0) == 1L) },
+            parameters = 0,
+        ).value
 
     private fun Character.score(name: ScoreName): Long = getStat(name).score.toLong()
 
