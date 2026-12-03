@@ -52,7 +52,6 @@ fun CharacterFormScreen(
         uiState.submittedId?.let { onSuccess(it) }
     }
 
-    val isEdit = viewModel.uiState.value.let { false } // determined by factory; title adapts via editId
     val title = "Character"
 
     Scaffold(
