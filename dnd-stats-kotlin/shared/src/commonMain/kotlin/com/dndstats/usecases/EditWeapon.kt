@@ -11,6 +11,8 @@ class EditWeapon(private val store: CharacterStore) {
         if (!character.hasWeapon(input.weaponId)) {
             throw WeaponNotFoundException(input.weaponId)
         }
-        store.update(input.characterId, character.replaceWeapon(weapon))
+        if (!store.update(input.characterId, character.replaceWeapon(weapon))) {
+            throw CharacterNotFoundException(input.characterId)
+        }
     }
 }

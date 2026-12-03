@@ -10,7 +10,9 @@ class AddWeapon(private val store: CharacterStore) {
     fun execute(input: Input): Output {
         val weapon = input.weapon.toWeapon(Uuid.random())
         val character = store.get(input.characterId)
-        store.update(input.characterId, character.addWeapon(weapon))
+        if (!store.update(input.characterId, character.addWeapon(weapon))) {
+            throw CharacterNotFoundException(input.characterId)
+        }
         return Output(weaponId = weapon.id)
     }
 }

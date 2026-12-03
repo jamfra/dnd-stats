@@ -66,4 +66,14 @@ class EditWeaponTest {
         }
         verify(exactly = 0) { store.update(any(), any()) }
     }
+
+    @Test
+    fun `throws CharacterNotFoundException when character is deleted before the update`() {
+        every { store.get(characterId) } returns characterWith(weaponWithId(swordId, "Sword"))
+        every { store.update(characterId, any()) } returns false
+
+        assertThrows<CharacterNotFoundException> {
+            editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput))
+        }
+    }
 }

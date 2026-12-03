@@ -10,6 +10,8 @@ class DeleteWeapon(private val store: CharacterStore) {
         if (!character.hasWeapon(input.weaponId)) {
             throw WeaponNotFoundException(input.weaponId)
         }
-        store.update(input.characterId, character.removeWeapon(input.weaponId))
+        if (!store.update(input.characterId, character.removeWeapon(input.weaponId))) {
+            throw CharacterNotFoundException(input.characterId)
+        }
     }
 }
