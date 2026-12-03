@@ -1,5 +1,7 @@
 # dnd-stats
 
+[![Kotlin CI](https://github.com/jamfra/dnd-stats/actions/workflows/kotlin.yml/badge.svg?branch=main)](https://github.com/jamfra/dnd-stats/actions/workflows/kotlin.yml)
+
 A D&D 5e character statistics and sheet management application built using Clean Architecture principles.
 
 The service provides domain models and HTTP endpoints to create characters and calculate character sheets, including ability score modifiers, saving throws, armour class, and hit points based on 5e rules.
