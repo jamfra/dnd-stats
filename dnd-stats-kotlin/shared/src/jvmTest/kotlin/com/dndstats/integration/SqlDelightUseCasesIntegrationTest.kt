@@ -15,7 +15,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** Drives the real use cases against a file-backed SQLite store, reopening it to simulate an app restart. */
 class SqlDelightUseCasesIntegrationTest {
 
     @TempDir

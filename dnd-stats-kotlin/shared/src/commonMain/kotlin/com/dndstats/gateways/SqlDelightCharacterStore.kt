@@ -10,10 +10,6 @@ import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
 import kotlin.uuid.Uuid
 
-/**
- * SQLite-backed [CharacterStore]. Platform-agnostic: the caller supplies the [SqlDriver]
- * (AndroidSqliteDriver on device, JdbcSqliteDriver in JVM tests).
- */
 class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     private val queries = DndStatsDatabase(driver).characterRecordQueries
 

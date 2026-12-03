@@ -11,10 +11,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-/**
- * Behavioural contract every [CharacterStore] adapter must satisfy.
- * Subclass per adapter and implement [createStore].
- */
 abstract class CharacterStoreContractTest {
 
     abstract fun createStore(): CharacterStore
