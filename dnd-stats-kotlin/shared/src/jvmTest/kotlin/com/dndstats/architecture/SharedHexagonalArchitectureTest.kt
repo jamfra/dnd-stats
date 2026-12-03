@@ -74,11 +74,13 @@ class SharedHexagonalArchitectureTest {
 
     @Test
     fun `all use cases have corresponding unit tests`() {
+        val testClassNames = Konsist.scopeFromTest().classes().map { it.name }
+
         Konsist
             .scopeFromProduction()
             .classes()
             .withPackage("com.dndstats.usecases..")
             .filter { it.hasFunction { func -> func.name == "execute" } }
-            .assertTrue { it.hasTestClass { true } }
+            .assertTrue { "${it.name}Test" in testClassNames }
     }
 }
