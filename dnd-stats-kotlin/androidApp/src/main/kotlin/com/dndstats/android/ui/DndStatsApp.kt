@@ -14,12 +14,16 @@ import com.dndstats.android.ui.characterlist.CharacterListScreen
 import com.dndstats.android.ui.characterlist.CharacterListViewModel
 import com.dndstats.android.ui.charactersheet.CharacterSheetScreen
 import com.dndstats.android.ui.charactersheet.CharacterSheetViewModel
+import com.dndstats.android.ui.weaponform.WeaponFormScreen
+import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 
 private object Routes {
     const val CHARACTER_LIST = "characters"
     const val CHARACTER_SHEET = "characters/{id}"
     const val CHARACTER_CREATE = "characters/new"
     const val CHARACTER_EDIT = "characters/{id}/edit"
+    const val WEAPON_CREATE = "characters/{id}/weapons/new"
+    const val WEAPON_EDIT = "characters/{id}/weapons/{weaponId}/edit"
 }
 
 @Composable
@@ -45,13 +49,35 @@ fun DndStatsApp(container: AppContainer) {
         ) { backStack ->
             val id = backStack.arguments?.getString("id") ?: return@composable
             val viewModel: CharacterSheetViewModel = viewModel(
-                factory = CharacterSheetViewModel.Factory(container.getCharacterSheet, id)
+                factory = CharacterSheetViewModel.Factory(container.getCharacterSheet, container.deleteWeapon, id)
             )
             CharacterSheetScreen(
                 viewModel = viewModel,
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToEdit = { navController.navigate("characters/$id/edit") },
+                onNavigateToAddWeapon = { navController.navigate("characters/$id/weapons/new") },
+                onNavigateToEditWeapon = { weaponId -> navController.navigate("characters/$id/weapons/$weaponId/edit") },
             )
+        }
+
+        composable(
+            route = Routes.WEAPON_CREATE,
+            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+        ) { backStack ->
+            val id = backStack.arguments?.getString("id") ?: return@composable
+            WeaponFormRoute(container, id, weaponId = null, onDone = { navController.popBackStack() })
+        }
+
+        composable(
+            route = Routes.WEAPON_EDIT,
+            arguments = listOf(
+                navArgument("id") { type = NavType.StringType },
+                navArgument("weaponId") { type = NavType.StringType },
+            ),
+        ) { backStack ->
+            val id = backStack.arguments?.getString("id") ?: return@composable
+            val weaponId = backStack.arguments?.getString("weaponId") ?: return@composable
+            WeaponFormRoute(container, id, weaponId, onDone = { navController.popBackStack() })
         }
 
         composable(Routes.CHARACTER_CREATE) {
@@ -92,4 +118,18 @@ fun DndStatsApp(container: AppContainer) {
             )
         }
     }
+}
+
+@Composable
+private fun WeaponFormRoute(container: AppContainer, characterId: String, weaponId: String?, onDone: () -> Unit) {
+    val viewModel: WeaponFormViewModel = viewModel(
+        factory = WeaponFormViewModel.Factory(
+            addWeapon = container.addWeapon,
+            editWeapon = container.editWeapon,
+            getCharacterSheet = container.getCharacterSheet,
+            characterId = characterId,
+            weaponId = weaponId,
+        )
+    )
+    WeaponFormScreen(viewModel = viewModel, onSaved = onDone, onNavigateBack = onDone)
 }

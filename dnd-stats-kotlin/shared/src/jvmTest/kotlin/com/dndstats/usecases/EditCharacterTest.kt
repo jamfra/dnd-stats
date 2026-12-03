@@ -2,6 +2,10 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.DamageDice
+import com.dndstats.domain.DamageType
+import com.dndstats.domain.Weapon
+import com.dndstats.domain.WeaponAbility
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot
@@ -18,6 +22,28 @@ class EditCharacterTest {
     private val editCharacter = EditCharacter(store)
     private val characterId = Uuid.random()
 
+    private val longsword = Weapon(
+        id = Uuid.random(),
+        name = "Longsword",
+        damageDice = DamageDice(1, 8),
+        damageType = DamageType.SLASHING,
+        ability = WeaponAbility.STRENGTH,
+        magicBonus = 0,
+        proficient = true,
+    )
+
+    private val existing = Character(
+        name = "Aria",
+        species = "Elf",
+        characterClass = "Paladin",
+        level = 1,
+        weapons = listOf(longsword),
+    )
+
+    init {
+        every { store.get(characterId) } returns existing
+    }
+
     private val validInput = EditCharacter.Input(
         id = characterId,
         name = "Aria the Valiant",
@@ -29,7 +55,7 @@ class EditCharacterTest {
     )
 
     @Test
-    fun `calls update on store with the updated character`() {
+    fun `calls update on store with the updated character keeping its weapons`() {
         val captured = slot<Character>()
         every { store.update(characterId, capture(captured)) } returns true
 
@@ -44,9 +70,20 @@ class EditCharacterTest {
                 level = 5,
                 abilityScores = AbilityScores(16, 14, 14, 10, 12, 16),
                 armourClassOverride = 18,
+                weapons = listOf(longsword),
             ),
             captured.captured,
         )
+    }
+
+    @Test
+    fun `throws NoSuchElementException when character cannot be loaded`() {
+        every { store.get(characterId) } throws NoSuchElementException("No character with id: $characterId")
+
+        assertThrows<NoSuchElementException> {
+            editCharacter.execute(validInput)
+        }
+        verify(exactly = 0) { store.update(any(), any()) }
     }
 
     @Test

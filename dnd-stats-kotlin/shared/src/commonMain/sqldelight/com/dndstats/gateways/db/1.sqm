@@ -1,0 +1,14 @@
+CREATE TABLE weapon_record (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    character_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    dice_count INTEGER NOT NULL,
+    die_size INTEGER NOT NULL,
+    damage_type TEXT NOT NULL,
+    ability TEXT NOT NULL,
+    magic_bonus INTEGER NOT NULL,
+    proficient INTEGER NOT NULL
+);
+
+CREATE INDEX weapon_record_character_id ON weapon_record(character_id);

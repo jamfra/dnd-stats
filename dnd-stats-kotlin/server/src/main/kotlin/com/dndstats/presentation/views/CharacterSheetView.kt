@@ -76,9 +76,36 @@ fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.SheetDto) {
         div(classes = "weapons") {
             h2 { +"Weapons" }
             p { +"No weapon equipped" }
+            if (sheet.weapons.isEmpty()) {
+                p { +"No weapons" }
+            } else {
+                ul {
+                    sheet.weapons.forEach { weapon ->
+                        li(classes = "weapon") {
+                            +weaponSummary(weapon)
+                            +" "
+                            a(href = "/character/$id/weapons/${weapon.id}/edit") { +"Edit" }
+                            +" "
+                            form(action = "/character/$id/weapons/${weapon.id}/delete", method = FormMethod.post) {
+                                style = "display:inline"
+                                submitInput { value = "Delete" }
+                            }
+                        }
+                    }
+                }
+            }
+            p {
+                a(href = "/character/$id/weapons/new") { +"Add weapon" }
+            }
         }
     }
 }
 
 fun HTML.characterSheetPage(sheet: GetCharacterSheet.SheetDto) =
     characterSheetPage(Uuid.random(), sheet)
+
+private fun weaponSummary(weapon: GetCharacterSheet.WeaponDto): String {
+    val magic = if (weapon.magicBonus > 0) ", +${weapon.magicBonus} magic" else ""
+    val proficiency = if (weapon.proficient) ", proficient" else ""
+    return "${weapon.name}: ${weapon.damageDice} ${weapon.damageType}, ${weapon.ability}$magic$proficiency"
+}

@@ -1,7 +1,6 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.AbilityScores
-import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import kotlin.uuid.Uuid
 
@@ -72,7 +71,7 @@ class EditCharacter(private val store: CharacterStore) {
             )
         }
 
-        val character = Character(
+        val character = store.get(input.id).withDetails(
             name = input.name.trim(),
             species = input.species.trim(),
             characterClass = input.characterClass.trim(),

@@ -1,0 +1,126 @@
+package com.dndstats.android.ui.weaponform
+
+import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.EditWeapon
+import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.WeaponInput
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class WeaponFormViewModelTest {
+
+    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var store: InMemoryCharacterStore
+    private lateinit var characterId: Uuid
+
+    @BeforeEach
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+        store = InMemoryCharacterStore()
+        characterId = CreateCharacter(store).execute(
+            CreateCharacter.Input("Aria", "Elf", "Ranger", 2, CreateCharacter.Input.AbilityScoreInput(10, 16, 12, 10, 14, 8))
+        ).id
+    }
+
+    @AfterEach
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    private fun viewModel(weaponId: String? = null) = WeaponFormViewModel(
+        AddWeapon(store),
+        EditWeapon(store),
+        GetCharacterSheet(store),
+        characterId.toString(),
+        weaponId,
+    )
+
+    @Test
+    fun `submitting a valid new weapon saves it`() = runTest {
+        val vm = viewModel()
+        vm.onNameChange("Shortbow")
+        vm.onDiceCountChange("1")
+        vm.onDieSizeChange(6)
+        vm.onDamageTypeChange("piercing")
+        vm.onAbilityChange("Dexterity")
+        vm.onMagicBonusChange("2")
+        vm.onProficientChange(false)
+
+        vm.submit()
+        advanceUntilIdle()
+
+        assertTrue(vm.uiState.value.saved)
+        val weapon = store.get(characterId).weapons().single()
+        assertEquals("Shortbow", weapon.name)
+        assertEquals("1d6", weapon.damageDice.toString())
+        assertEquals(2, weapon.magicBonus)
+        assertFalse(weapon.proficient)
+    }
+
+    @Test
+    fun `invalid input shows validation errors and does not save`() = runTest {
+        val vm = viewModel()
+        vm.onDiceCountChange("abc")
+        vm.onMagicBonusChange("")
+
+        vm.submit()
+        advanceUntilIdle()
+
+        val state = vm.uiState.value
+        assertFalse(state.saved)
+        assertTrue(state.validationErrors.any { it.contains("name", ignoreCase = true) })
+        assertTrue(state.validationErrors.any { it.contains("dice", ignoreCase = true) })
+        assertTrue(state.validationErrors.any { it.contains("Damage type") })
+        assertTrue(state.validationErrors.any { it.contains("Magic bonus") })
+        assertTrue(store.get(characterId).weapons().isEmpty())
+    }
+
+    @Test
+    fun `edit mode pre-fills the form and saves changes`() = runTest {
+        val weaponId = AddWeapon(store).execute(
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+        ).weaponId
+
+        val vm = viewModel(weaponId.toString())
+        val loaded = vm.uiState.value
+        assertTrue(loaded.isEdit)
+        assertEquals("Longsword", loaded.name)
+        assertEquals(8, loaded.dieSize)
+        assertEquals("slashing", loaded.damageType)
+        assertEquals("1", loaded.magicBonus)
+
+        vm.onNameChange("Greatsword")
+        vm.onDiceCountChange("2")
+        vm.onDieSizeChange(6)
+        vm.submit()
+        advanceUntilIdle()
+
+        assertTrue(vm.uiState.value.saved)
+        val weapon = store.get(characterId).weapons().single()
+        assertEquals(weaponId, weapon.id)
+        assertEquals("Greatsword", weapon.name)
+        assertEquals("2d6", weapon.damageDice.toString())
+    }
+
+    @Test
+    fun `edit mode with unknown weapon reports it`() = runTest {
+        val vm = viewModel(Uuid.random().toString())
+
+        assertEquals(listOf("Weapon not found"), vm.uiState.value.validationErrors)
+    }
+}

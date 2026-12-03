@@ -5,10 +5,13 @@ import com.dndstats.presentation.UseCases
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
+import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
+import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ListCharacters
 import io.ktor.server.engine.*
@@ -20,6 +23,9 @@ fun buildUseCases(store: CharacterStore) = UseCases(
     listCharacters = ListCharacters(store),
     deleteCharacter = DeleteCharacter(store),
     editCharacter = EditCharacter(store),
+    addWeapon = AddWeapon(store),
+    editWeapon = EditWeapon(store),
+    deleteWeapon = DeleteWeapon(store),
 )
 
 fun main() {

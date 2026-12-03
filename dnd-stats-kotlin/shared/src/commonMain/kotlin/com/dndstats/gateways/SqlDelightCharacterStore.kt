@@ -3,20 +3,27 @@ package com.dndstats.gateways
 import app.cash.sqldelight.db.SqlDriver
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.DamageDice
+import com.dndstats.domain.DamageType
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.Weapon
+import com.dndstats.domain.WeaponAbility
 import com.dndstats.gateways.db.Character_record
 import com.dndstats.gateways.db.DndStatsDatabase
+import com.dndstats.gateways.db.Weapon_record
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
 import kotlin.uuid.Uuid
 
 class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
-    private val queries = DndStatsDatabase(driver).characterRecordQueries
+    private val database = DndStatsDatabase(driver)
+    private val characters = database.characterRecordQueries
+    private val weapons = database.weaponRecordQueries
 
-    override fun save(character: Character): Uuid {
+    override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
         val info = character.basicInfo()
-        queries.insert(
+        characters.insert(
             id = id.toString(),
             name = info.name,
             species = info.species,
@@ -30,24 +37,33 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             charisma = character.score(ScoreName.CHARISMA),
             armour_class_override = info.armourClassOverride?.toLong(),
         )
-        return id
+        insertWeapons(id, character.weapons())
+        id
     }
 
-    override fun get(id: Uuid): Character =
-        queries.selectById(id.toString()).executeAsOneOrNull()?.toDomain()
+    override fun get(id: Uuid): Character = database.transactionWithResult {
+        val record = characters.selectById(id.toString()).executeAsOneOrNull()
             ?: throw NoSuchElementException("No character with id: $id")
-
-    override fun getAll(): List<StoredCharacter> =
-        queries.selectAll().executeAsList().map { StoredCharacter(Uuid.parse(it.id), it.toDomain()) }
-
-    override fun delete(id: Uuid): Boolean = queries.transactionWithResult {
-        queries.deleteById(id.toString())
-        queries.changes().executeAsOne() > 0
+        record.toDomain(weapons.selectByCharacter(record.id).executeAsList())
     }
 
-    override fun update(id: Uuid, character: Character): Boolean = queries.transactionWithResult {
+    override fun getAll(): List<StoredCharacter> = database.transactionWithResult {
+        val weaponsByCharacter = weapons.selectAll().executeAsList().groupBy { it.character_id }
+        characters.selectAll().executeAsList().map {
+            StoredCharacter(Uuid.parse(it.id), it.toDomain(weaponsByCharacter[it.id].orEmpty()))
+        }
+    }
+
+    override fun delete(id: Uuid): Boolean = database.transactionWithResult {
+        characters.deleteById(id.toString())
+        val deleted = characters.changes().executeAsOne() > 0
+        weapons.deleteByCharacter(id.toString())
+        deleted
+    }
+
+    override fun update(id: Uuid, character: Character): Boolean = database.transactionWithResult {
         val info = character.basicInfo()
-        queries.update(
+        characters.update(
             name = info.name,
             species = info.species,
             character_class = info.characterClass,
@@ -61,12 +77,33 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             armour_class_override = info.armourClassOverride?.toLong(),
             id = id.toString(),
         )
-        queries.changes().executeAsOne() > 0
+        val updated = characters.changes().executeAsOne() > 0
+        if (updated) {
+            weapons.deleteByCharacter(id.toString())
+            insertWeapons(id, character.weapons())
+        }
+        updated
+    }
+
+    private fun insertWeapons(characterId: Uuid, list: List<Weapon>) {
+        list.forEach { weapon ->
+            weapons.insert(
+                id = weapon.id.toString(),
+                character_id = characterId.toString(),
+                name = weapon.name,
+                dice_count = weapon.damageDice.count.toLong(),
+                die_size = weapon.damageDice.dieSize.toLong(),
+                damage_type = weapon.damageType.name,
+                ability = weapon.ability.name,
+                magic_bonus = weapon.magicBonus.toLong(),
+                proficient = if (weapon.proficient) 1L else 0L,
+            )
+        }
     }
 
     private fun Character.score(name: ScoreName): Long = getStat(name).score.toLong()
 
-    private fun Character_record.toDomain() = Character(
+    private fun Character_record.toDomain(weaponRecords: List<Weapon_record>) = Character(
         name = name,
         species = species,
         characterClass = character_class,
@@ -80,5 +117,16 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             charisma = charisma.toInt(),
         ),
         armourClassOverride = armour_class_override?.toInt(),
+        weapons = weaponRecords.map { it.toDomain() },
+    )
+
+    private fun Weapon_record.toDomain() = Weapon(
+        id = Uuid.parse(id),
+        name = name,
+        damageDice = DamageDice(dice_count.toInt(), die_size.toInt()),
+        damageType = DamageType.valueOf(damage_type),
+        ability = WeaponAbility.valueOf(ability),
+        magicBonus = magic_bonus.toInt(),
+        proficient = proficient != 0L,
     )
 }

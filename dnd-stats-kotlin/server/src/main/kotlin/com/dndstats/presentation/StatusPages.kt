@@ -5,16 +5,18 @@ import io.ktor.server.application.*
 import io.ktor.server.html.*
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.response.*
+import com.dndstats.usecases.WeaponNotFoundException
 import kotlinx.html.*
 
 fun Application.configureStatusPages() {
     install(StatusPages) {
         exception<NoSuchElementException> { call, cause ->
+            val title = if (cause is WeaponNotFoundException) "Weapon not found" else "Character not found"
             if (call.acceptsHtml()) {
                 call.respondHtml(HttpStatusCode.NotFound) {
                     body {
-                        h1 { +"Character not found" }
-                        p { +(cause.message ?: "Character not found") }
+                        h1 { +title }
+                        p { +(cause.message ?: title) }
                         p {
                             a(href = "/") { +"Back to character list" }
                         }

@@ -1,0 +1,31 @@
+CREATE TABLE weapon_record (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    character_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    dice_count INTEGER NOT NULL,
+    die_size INTEGER NOT NULL,
+    damage_type TEXT NOT NULL,
+    ability TEXT NOT NULL,
+    magic_bonus INTEGER NOT NULL,
+    proficient INTEGER NOT NULL
+);
+
+CREATE INDEX weapon_record_character_id ON weapon_record(character_id);
+
+insert:
+INSERT INTO weapon_record (
+    id, character_id, name, dice_count, die_size, damage_type, ability, magic_bonus, proficient
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectByCharacter:
+SELECT * FROM weapon_record WHERE character_id = ? ORDER BY seq ASC;
+
+selectAll:
+SELECT * FROM weapon_record ORDER BY seq ASC;
+
+deleteByCharacter:
+DELETE FROM weapon_record WHERE character_id = ?;
+
+count:
+SELECT COUNT(*) FROM weapon_record;

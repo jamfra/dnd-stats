@@ -21,7 +21,20 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val armourClass: Int,
         val armourClassOverride: Int? = null,
         val equipped: String? = null,
-        val weapons: List<String> = emptyList(),
+        val weapons: List<WeaponDto> = emptyList(),
+    )
+
+    @Serializable
+    data class WeaponDto(
+        val id: String,
+        val name: String,
+        val diceCount: Int,
+        val dieSize: Int,
+        val damageDice: String,
+        val damageType: String,
+        val ability: String,
+        val magicBonus: Int,
+        val proficient: Boolean,
     )
 
     @Serializable
@@ -58,7 +71,19 @@ class GetCharacterSheet(private val store: CharacterStore) {
                 armourClass = character.armourClass(),
                 armourClassOverride = info.armourClassOverride,
                 equipped = null,
-                weapons = emptyList(),
+                weapons = character.weapons().map { weapon ->
+                    WeaponDto(
+                        id = weapon.id.toString(),
+                        name = weapon.name,
+                        diceCount = weapon.damageDice.count,
+                        dieSize = weapon.damageDice.dieSize,
+                        damageDice = weapon.damageDice.toString(),
+                        damageType = weapon.damageType.displayName,
+                        ability = weapon.ability.displayName,
+                        magicBonus = weapon.magicBonus,
+                        proficient = weapon.proficient,
+                    )
+                },
             )
         )
     }

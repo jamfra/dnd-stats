@@ -1,9 +1,12 @@
 package com.dndstats.android
 
+import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
+import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ListCharacters
 
@@ -18,4 +21,7 @@ class AppContainer(store: CharacterStore) {
     val getCharacterSheet = GetCharacterSheet(store)
     val editCharacter = EditCharacter(store)
     val deleteCharacter = DeleteCharacter(store)
+    val addWeapon = AddWeapon(store)
+    val editWeapon = EditWeapon(store)
+    val deleteWeapon = DeleteWeapon(store)
 }

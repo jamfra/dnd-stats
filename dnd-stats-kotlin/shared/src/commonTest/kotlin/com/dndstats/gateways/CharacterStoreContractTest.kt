@@ -2,7 +2,11 @@ package com.dndstats.gateways
 
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.DamageDice
+import com.dndstats.domain.DamageType
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.Weapon
+import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -135,6 +139,52 @@ abstract class CharacterStoreContractTest {
         store.update(id, updated)
 
         assertEquals(updated, store.get(id))
+    }
+
+    private fun weapon(name: String, proficient: Boolean = true) = Weapon(
+        id = Uuid.random(),
+        name = name,
+        damageDice = DamageDice(2, 6),
+        damageType = DamageType.PIERCING,
+        ability = WeaponAbility.DEXTERITY,
+        magicBonus = 2,
+        proficient = proficient,
+    )
+
+    @Test
+    fun `saved weapons round trip in order`() {
+        val store = createStore()
+        val bow = weapon("Bow")
+        val dagger = weapon("Dagger", proficient = false)
+
+        val id = store.save(createCharacter("Aria").addWeapon(bow).addWeapon(dagger))
+
+        assertEquals(listOf(bow, dagger), store.get(id).weapons())
+        assertEquals(listOf(bow, dagger), store.getAll().single().character.weapons())
+    }
+
+    @Test
+    fun `update replaces the weapon list`() {
+        val store = createStore()
+        val bow = weapon("Bow")
+        val dagger = weapon("Dagger")
+        val character = createCharacter("Aria").addWeapon(bow).addWeapon(dagger)
+        val id = store.save(character)
+
+        store.update(id, character.removeWeapon(bow.id).replaceWeapon(dagger.copy(name = "Stiletto")))
+
+        assertEquals(listOf(dagger.copy(name = "Stiletto")), store.get(id).weapons())
+    }
+
+    @Test
+    fun `weapons stay with their own character`() {
+        val store = createStore()
+        val bow = weapon("Bow")
+        val ariaId = store.save(createCharacter("Aria").addWeapon(bow))
+        val borinId = store.save(createCharacter("Borin"))
+
+        assertEquals(listOf(bow), store.get(ariaId).weapons())
+        assertTrue(store.get(borinId).weapons().isEmpty())
     }
 }
 

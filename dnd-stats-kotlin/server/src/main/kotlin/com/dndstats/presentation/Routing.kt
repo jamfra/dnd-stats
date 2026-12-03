@@ -4,18 +4,26 @@ import com.dndstats.presentation.views.characterEditFormPage
 import com.dndstats.presentation.views.characterFormPage
 import com.dndstats.presentation.views.characterListPage
 import com.dndstats.presentation.views.characterSheetPage
+import com.dndstats.presentation.views.WeaponFormValues
 import com.dndstats.presentation.views.deleteConfirmationPage
+import com.dndstats.presentation.views.weaponFormPage
+import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
+import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ValidationException
+import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.WeaponNotFoundException
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlinx.html.HTML
 
 fun Application.configureRouting(useCases: UseCases) {
     routing {
@@ -173,5 +181,94 @@ fun Application.configureRouting(useCases: UseCases) {
             useCases.deleteCharacter.execute(DeleteCharacter.Input(id = id))
             call.respondRedirect("/")
         }
+
+        get("/character/{id}/weapons/new") {
+            val id = call.receiveUuid() ?: return@get
+            useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id = id))
+            call.respondHtml(HttpStatusCode.OK) {
+                weaponFormPage(id, action = "/character/$id/weapons/new", title = "Add Weapon")
+            }
+        }
+
+        post("/character/{id}/weapons/new") {
+            val id = call.receiveUuid() ?: return@post
+            val values = call.receiveWeaponForm()
+            try {
+                useCases.addWeapon.execute(AddWeapon.Input(characterId = id, weapon = values.toInput()))
+                call.respondRedirect("/character/$id")
+            } catch (e: ValidationException) {
+                call.respondWeaponErrors(e) {
+                    weaponFormPage(id, action = "/character/$id/weapons/new", title = "Add Weapon", values = values, errors = e.errors)
+                }
+            }
+        }
+
+        get("/character/{id}/weapons/{weaponId}/edit") {
+            val id = call.receiveUuid() ?: return@get
+            val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@get
+            val sheet = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id = id)).sheet
+            val weapon = sheet.weapons.firstOrNull { it.id == weaponId.toString() }
+                ?: throw WeaponNotFoundException(weaponId)
+            call.respondHtml(HttpStatusCode.OK) {
+                weaponFormPage(
+                    id,
+                    action = "/character/$id/weapons/$weaponId/edit",
+                    title = "Edit Weapon",
+                    values = WeaponFormValues.from(weapon),
+                )
+            }
+        }
+
+        post("/character/{id}/weapons/{weaponId}/edit") {
+            val id = call.receiveUuid() ?: return@post
+            val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@post
+            val values = call.receiveWeaponForm()
+            try {
+                useCases.editWeapon.execute(EditWeapon.Input(characterId = id, weaponId = weaponId, weapon = values.toInput()))
+                call.respondRedirect("/character/$id")
+            } catch (e: ValidationException) {
+                call.respondWeaponErrors(e) {
+                    weaponFormPage(id, action = "/character/$id/weapons/$weaponId/edit", title = "Edit Weapon", values = values, errors = e.errors)
+                }
+            }
+        }
+
+        post("/character/{id}/weapons/{weaponId}/delete") {
+            val id = call.receiveUuid() ?: return@post
+            val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@post
+            useCases.deleteWeapon.execute(DeleteWeapon.Input(characterId = id, weaponId = weaponId))
+            call.respondRedirect("/character/$id")
+        }
+    }
+}
+
+private suspend fun ApplicationCall.receiveWeaponForm(): WeaponFormValues {
+    val params = receiveParameters()
+    return WeaponFormValues(
+        name = params["name"].orEmpty(),
+        diceCount = params["diceCount"].orEmpty(),
+        dieSize = params["dieSize"].orEmpty(),
+        damageType = params["damageType"].orEmpty(),
+        ability = params["ability"].orEmpty(),
+        magicBonus = params["magicBonus"].orEmpty(),
+        proficient = params["proficient"].let { it == "true" || it == "on" },
+    )
+}
+
+private fun WeaponFormValues.toInput() = WeaponInput(
+    name = name,
+    diceCount = diceCount.toIntOrNull() ?: 0,
+    dieSize = dieSize.toIntOrNull() ?: 0,
+    damageType = damageType,
+    ability = ability,
+    magicBonus = magicBonus.toIntOrNull() ?: -1,
+    proficient = proficient,
+)
+
+private suspend fun ApplicationCall.respondWeaponErrors(e: ValidationException, page: HTML.() -> Unit) {
+    if (acceptsJson()) {
+        respond(HttpStatusCode.BadRequest, mapOf("errors" to e.errors))
+    } else {
+        respondHtml(HttpStatusCode.BadRequest, page)
     }
 }

@@ -1,0 +1,36 @@
+package com.dndstats.usecases
+
+import com.dndstats.domain.Character
+import com.dndstats.domain.DamageDice
+import com.dndstats.domain.DamageType
+import com.dndstats.domain.Weapon
+import com.dndstats.domain.WeaponAbility
+import kotlin.uuid.Uuid
+
+val validWeaponInput = WeaponInput(
+    name = "Longsword",
+    diceCount = 1,
+    dieSize = 8,
+    damageType = "slashing",
+    ability = "Strength",
+    magicBonus = 1,
+    proficient = true,
+)
+
+fun weaponWithId(id: Uuid, name: String = "Longsword") = Weapon(
+    id = id,
+    name = name,
+    damageDice = DamageDice(1, 8),
+    damageType = DamageType.SLASHING,
+    ability = WeaponAbility.STRENGTH,
+    magicBonus = 1,
+    proficient = true,
+)
+
+fun characterWith(vararg weapons: Weapon) = Character(
+    name = "Aria",
+    species = "Elf",
+    characterClass = "Paladin",
+    level = 1,
+    weapons = weapons.toList(),
+)
