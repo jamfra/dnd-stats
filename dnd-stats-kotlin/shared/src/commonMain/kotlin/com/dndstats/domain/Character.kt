@@ -44,7 +44,12 @@ data class Character(
         )
     }
 
-    fun hitpoints(): Int = details.characterClass.hitDie + details.abilityScores.get(ScoreName.CONSTITUTION).modifier
+    fun hitpoints(): Int {
+        val hitDie = details.characterClass.hitDie
+        val conModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier
+        val perLevelAfterFirst = maxOf(MIN_HIT_POINTS_PER_LEVEL, hitDie / 2 + 1 + conModifier)
+        return hitDie + conModifier + perLevelAfterFirst * (details.level - 1)
+    }
 
     fun armourClass(): Int = details.armourClassOverride ?: (details.abilityScores.get(ScoreName.DEXTERITY).modifier + BASE_ARMOUR_CLASS)
 
@@ -52,5 +57,6 @@ data class Character(
         const val LEVELS_PER_PROFICIENCY_STEP = 4
         const val BASE_PROFICIENCY_BONUS = 2
         const val BASE_ARMOUR_CLASS = 10
+        const val MIN_HIT_POINTS_PER_LEVEL = 1
     }
 }

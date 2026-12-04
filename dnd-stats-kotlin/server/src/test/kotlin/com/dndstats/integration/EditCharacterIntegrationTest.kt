@@ -101,7 +101,7 @@ class EditCharacterIntegrationTest {
         assertTrue(html.contains("Species: Elf"), "Expected updated species")
         assertTrue(html.contains("Level: 5"), "Expected updated level")
         assertTrue(html.contains("Proficiency bonus: +3"), "Expected recalculated proficiency bonus +3 for level 5")
-        assertTrue(html.contains("Hit points: 12"), "Expected recalculated hitpoints (10 + con mod +2 = 12)")
+        assertTrue(html.contains("Hit points: 44"), "Expected recalculated hitpoints (10 + 2 at level 1, then 4 levels of 6 + 2 = 44)")
         assertTrue(html.contains("Armour class: 12"), "Expected recalculated armour class (10 + dex mod +2 = 12)")
         assertTrue(html.contains("Dexterity: 14 (+2)"), "Expected updated dexterity score and modifier")
     }

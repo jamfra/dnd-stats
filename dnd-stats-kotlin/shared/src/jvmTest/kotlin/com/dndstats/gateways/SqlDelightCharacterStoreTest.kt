@@ -78,7 +78,9 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         DndStatsDatabase.Schema.create(driver)
 
-        assertFailsWith<IllegalStateException> { SqlDelightCharacterStore(driver) }
+        val store = SqlDelightCharacterStore(driver)
+
+        assertFailsWith<IllegalStateException> { store.getAll() }
     }
 
     @Test

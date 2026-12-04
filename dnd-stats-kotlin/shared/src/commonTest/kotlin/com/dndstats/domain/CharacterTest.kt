@@ -129,6 +129,22 @@ class CharacterTest {
     }
 
     @Test
+    fun `adds fixed hit points plus constitution modifier for each level after the first`() {
+        val fighter = Character(
+            CharacterDetails("Gimli", "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(15, 13, 14, 10, 12, 8))
+        )
+        assertEquals(44, fighter.hitpoints())
+    }
+
+    @Test
+    fun `gains at least one hit point per level with a very low constitution`() {
+        val wizard = Character(
+            CharacterDetails("Frail", "Human", CharacterClass.WIZARD, 3, AbilityScores(10, 10, 1, 16, 10, 10))
+        )
+        assertEquals(3, wizard.hitpoints())
+    }
+
+    @Test
     fun `marks proficient saving throws for wizard`() {
         val wizard = Character(
             CharacterDetails("Mage", "Elf", CharacterClass.WIZARD, 1, AbilityScores(10, 10, 10, 16, 14, 10))

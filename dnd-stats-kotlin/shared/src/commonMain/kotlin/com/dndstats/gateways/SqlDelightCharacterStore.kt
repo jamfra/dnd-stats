@@ -18,13 +18,12 @@ import com.dndstats.usecases.StoredCharacter
 import kotlin.uuid.Uuid
 
 class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
-    private val database = DndStatsDatabase(driver)
-    private val characters = database.characterRecordQueries
-    private val weapons = database.weaponRecordQueries
-
-    init {
+    private val database by lazy {
         check(foreignKeysEnabled(driver)) { "SqlDelightCharacterStore requires a driver with foreign keys enabled" }
+        DndStatsDatabase(driver)
     }
+    private val characters by lazy { database.characterRecordQueries }
+    private val weapons by lazy { database.weaponRecordQueries }
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()

@@ -67,7 +67,7 @@ class ApiContractIntegrationTest {
                 "wisdom": { "score": 10, "modifier": 0, "savingThrow": 2, "proficient": true },
                 "charisma": { "score": 15, "modifier": 2, "savingThrow": 4, "proficient": true }
               },
-              "hitpoints": 12,
+              "hitpoints": 28,
               "armourClass": 18,
               "armourClassOverride": 18,
               "equipped": null,
