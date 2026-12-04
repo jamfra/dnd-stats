@@ -10,7 +10,7 @@ The service provides domain models and HTTP endpoints to create characters and c
 
 This repository contains two implementations:
 
-- [dnd-stats-kotlin](dnd-stats-kotlin/): The Kotlin (Ktor / JVM 21) implementation. This is the primary target implementation going forward.
+- [dnd-stats-kotlin](dnd-stats-kotlin/): The Kotlin Multiplatform implementation, with a Ktor web server and an Android app sharing one core. This is the primary target implementation going forward.
 - [dnd-stats-typescript](dnd-stats-typescript/): The original TypeScript (Express / Node.js) implementation, currently retained for reference while transitioning to Kotlin.
 
 ## Architecture
@@ -26,12 +26,13 @@ Both projects follow Clean Architecture with strict separation between layers:
 
 ### Kotlin (Primary)
 
-Requires JDK 21+.
+Requires JDK 21+ (and an Android SDK for the Android app).
 
 ```bash
 cd dnd-stats-kotlin
-./gradlew test
-./gradlew run
+./gradlew check
+./gradlew :server:run
+./gradlew :androidApp:installDebug
 ```
 
 See [dnd-stats-kotlin/README.md](dnd-stats-kotlin/README.md) for detailed documentation and API specifications.

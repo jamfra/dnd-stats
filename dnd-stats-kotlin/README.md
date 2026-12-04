@@ -2,150 +2,196 @@
 
 [![Kotlin CI](https://github.com/jamfra/dnd-stats/actions/workflows/kotlin.yml/badge.svg?branch=main)](https://github.com/jamfra/dnd-stats/actions/workflows/kotlin.yml)
 
-Kotlin implementation of the D&D 5e character statistics and character sheet service, built adhering to Clean Architecture principles.
+Kotlin implementation of the D&D 5e character statistics and character sheet service, built with Clean (hexagonal) Architecture. One Kotlin Multiplatform core is shared by a Ktor web server and an Android app.
 
 ## Tech Stack
 
-- **Runtime**: JVM 21
-- **Language**: Kotlin 2.0.21
-- **Build Tool**: Gradle (Kotlin DSL)
-- **Web Framework**: Ktor 2.3.12 (Netty engine)
-- **Serialization**: `kotlinx.serialization` (JSON)
-- **HTML Templating**: `kotlinx.html` (Ktor HTML builder DSL)
-- **Logging**: Logback
-- **Testing**: JUnit 5 (Jupiter), MockK, Ktor Server Test Host
+- **Language**: Kotlin 2.0.21 (Multiplatform), JVM 21
+- **Build**: Gradle (Kotlin DSL), Android Gradle Plugin 8.7
+- **Server**: Ktor 2.3.12 (Netty), `kotlinx.serialization` JSON, `kotlinx.html`, Logback
+- **Android**: Jetpack Compose (Material 3), Navigation Compose, AndroidX ViewModel (minSdk 24, targetSdk 34)
+- **Persistence**: SQLite via SQLDelight 2.0.2
+- **Testing**: JUnit 5, `kotlin.test`, MockK, Ktor test host, `kotlinx-coroutines-test`, Konsist (architecture rules)
+- **Static analysis**: detekt 1.23.7 with detekt-formatting
 
-## Project Structure
+## Modules
+
+| Module | Type | Contents |
+|---|---|---|
+| `:shared` | Kotlin Multiplatform (JVM + Android) | `domain`, `usecases`, `gateways`, SQLDelight schema |
+| `:server` | Kotlin/JVM, Ktor | HTTP routes, HTML views, JSON responses (`presentation`) |
+| `:androidApp` | Android application | Compose screens and ViewModels (`android.ui`) |
 
 ```
 dnd-stats-kotlin/
-├── build.gradle.kts
-├── settings.gradle.kts
-└── src/
-    ├── main/
-    │   ├── kotlin/com/dndstats/
-    │   │   ├── Application.kt                       # Application entrypoint & Netty server
-    │   │   ├── domain/                              # Pure domain entities & value objects
-    │   │   │   ├── AbilityScores.kt                 # AbilityScores, ScoreName, and math
-    │   │   │   └── Character.kt                     # Character aggregate root
-    │   │   ├── gateways/                            # Persistence ports & adapters
-    │   │   │   ├── CharacterStore.kt                # Persistence interface (port)
-    │   │   │   └── InMemoryCharacterStore.kt        # Thread-safe in-memory adapter
-    │   │   ├── presentation/                        # HTTP delivery layer (Ktor)
-    │   │   │   ├── Routing.kt                       # Route definitions
-    │   │   │   ├── Serialization.kt                 # ContentNegotiation setup
-    │   │   │   ├── StatusPages.kt                   # Exception handling & status codes
-    │   │   │   └── UseCases.kt                      # Composition root wiring dependencies
-    │   │   └── usecases/                            # Application use cases
-    │   │       ├── CreateCharacter.kt               # CreateCharacter use case
-    │   │       └── GetCharacterSheet.kt             # GetCharacterSheet use case
-    │   └── resources/
-    │       └── logback.xml                          # Logging configuration
-    └── test/
-        └── kotlin/com/dndstats/
-            ├── domain/                              # Domain unit tests
-            │   ├── AbilityScoresTest.kt
-            │   └── CharacterTest.kt
-            ├── usecases/                            # Use case unit tests
-            │   ├── CreateCharacterTest.kt
-            │   └── GetCharacterSheetTest.kt
-            └── integration/                         # Integration test with Ktor testApplication
-                └── CreateCharacterIntegrationTest.kt
+├── shared/src/
+│   ├── commonMain/kotlin/com/dndstats/
+│   │   ├── domain/        # Entities, value objects, 5e rules, validation (Character, AbilityScores, Weapon…)
+│   │   ├── usecases/      # One class per workflow + the CharacterStore port
+│   │   └── gateways/      # SqlDelightCharacterStore, InMemoryCharacterStore
+│   ├── commonMain/sqldelight/
+│   │   ├── com/dndstats/gateways/db/   # .sq tables/queries and .sqm migrations
+│   │   └── databases/                  # Schema snapshots (1.db, 2.db, …) for migration verification
+│   ├── jvmMain/           # createJvmCharacterStore (JDBC SQLite driver)
+│   ├── androidMain/       # createAndroidCharacterStore (Android SQLite driver)
+│   ├── commonTest/        # Domain tests, CharacterStoreContractTest
+│   └── jvmTest/           # Use case tests, SQLDelight tests, Konsist architecture tests
+├── server/src/
+│   ├── main/kotlin/com/dndstats/
+│   │   ├── Application.kt               # Entrypoint and composition root
+│   │   └── presentation/                # Routes, views/, responses/, error text, status pages
+│   └── test/                            # Ktor integration tests, architecture tests
+├── androidApp/src/
+│   ├── main/kotlin/com/dndstats/android/
+│   │   ├── DndStatsApplication.kt       # Wires the Android store; StrictMode in debug
+│   │   ├── AppContainer.kt              # Use cases shared by all ViewModels
+│   │   └── ui/                          # Navigation, screens, ViewModels, shared components
+│   └── test/                            # ViewModel tests, architecture tests
+└── config/detekt/detekt.yml
 ```
+
+## Architecture
+
+Dependencies point inwards only. Konsist tests in each module enforce these rules, so `./gradlew check` fails if they are broken.
+
+- **Domain** depends on nothing. It owns the 5e rules and all validation, and reports invalid input as `Validated.Invalid` with typed errors such as `CharacterError` instead of throwing.
+- **Use cases** depend only on the domain. Each exposes a single `execute`, taking a nested `Input` (or nothing) and returning a nested `Output` sealed type. They map domain errors to their own error types (e.g. `CharacterInputError`) and never throw. The persistence port, `CharacterStore`, lives here.
+- **Gateways** implement `CharacterStore` and may depend on domain and use cases. Every implementation must pass `CharacterStoreContractTest`.
+- **Presentation** (`:server` and `:androidApp`) depends only on use cases, never on domain or gateways. Only the composition roots (`Application.kt`, `DndStatsApplication`) create gateways. Presenters turn use case errors into user-facing text.
+- **Android ViewModels** don't depend on Compose, take ids as `Uuid` (parsed once in navigation), and run use cases on an injected IO dispatcher. Every ViewModel has a test class.
 
 ## Getting Started
 
-### Prerequisites
+Requires JDK 21. The Android app also needs an Android SDK (API 34) and a device or emulator.
 
-- Java Development Kit (JDK) 21 or higher
-- Gradle (or use the Gradle wrapper once generated)
-
-### Running the Application
-
-To start the server using Gradle:
+### Run the server
 
 ```bash
-gradle run
-```
-Or with the wrapper:
-```bash
-./gradlew run
+./gradlew :server:run
 ```
 
-The server starts on `http://localhost:3000`.
+The server listens on `http://localhost:3000`.
 
-### Running Tests
+### Run the Android app
 
-Execute the full test suite with Gradle:
+With a device or emulator connected:
 
 ```bash
-gradle test
-```
-Or with the wrapper:
-```bash
-./gradlew test
+./gradlew :androidApp:installDebug
 ```
 
-Test reports are generated at `build/reports/tests/test/index.html`.
+Debug builds enable `StrictMode`, which crashes the app on main-thread disk or network access.
+
+### Test and verify
+
+```bash
+./gradlew check
+```
+
+This runs all unit, integration and architecture tests, Android lint, detekt, and SQLDelight migration verification. CI runs `./gradlew check :androidApp:assembleDebug`.
+
+Test reports:
+
+- `shared/build/reports/tests/jvmTest/index.html`
+- `server/build/reports/tests/test/index.html`
+- `androidApp/build/reports/tests/testDebugUnitTest/index.html`
+
+Use `./gradlew detekt -PdetektAutoCorrect` to apply detekt's formatting fixes.
+
+## Persistence
+
+Characters and their weapons are stored in SQLite through SQLDelight (`SqlDelightCharacterStore`). Foreign keys must be enabled on the driver so that deleting a character cascades to its weapons. The store checks this on its first database call.
+
+- **Server**: `dnd_stats.db`, relative to the working directory (`server/` when started with `./gradlew :server:run`). Override with the `DND_STATS_DB_PATH` environment variable.
+- **Android**: `dnd_stats.db` in the app's private database directory.
+- **Tests**: `InMemoryCharacterStore`, or SQLDelight on an in-memory JDBC driver. `InMemoryCharacterStore` is not thread-safe and is for tests only.
+
+Schema changes need a migration (`N.sqm` in `shared/src/commonMain/sqldelight/com/dndstats/gateways/db/`) and a new schema snapshot from `./gradlew :shared:generateCommonMainDndStatsDatabaseSchema`. `./gradlew check` verifies that the migrations produce the current schema.
 
 ## API Specification
 
-### 1. Character List Page (Main Entrypoint)
-- **Method**: `GET /`
-- **Description**: Returns HTML listing all saved characters in creation order (oldest first). If no characters exist, displays "No characters yet".
-- **Response**: `200 OK` (`text/html` or `application/json`)
+Most pages respond with HTML or JSON depending on the `Accept` header. Form submissions use `application/x-www-form-urlencoded` and redirect (`302 Found`) on success.
 
-### 2. Character Creation Page
-- **Method**: `GET /createCharacter`
-- **Description**: Returns HTML containing the character creation form rendered via Ktor HTML builder.
-- **Response**: `200 OK` (`text/html`)
+### Characters
 
-### 3. Create Character
-- **Method**: `POST /createCharacter`
-- **Content-Type**: `application/x-www-form-urlencoded`
-- **Request Body**:
-  ```
-  name=Bob
-  ```
-- **Behavior**: Persists a character and redirects to the character sheet endpoint.
-- **Response**: `302 Found` with header `Location: /character/{id}`
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/` | Character list, oldest first. HTML, or a JSON array when `Accept: application/json` |
+| `GET` | `/createCharacter` | Character creation form (HTML) |
+| `POST` | `/createCharacter` | Create a character, redirect to `/character/{id}` |
+| `GET` | `/character/{id}` | Character sheet. HTML when `Accept` includes `text/html`, otherwise JSON |
+| `GET` | `/character/{id}/edit` | Edit form, pre-filled (HTML) |
+| `POST` | `/character/{id}/edit` | Update a character, redirect to `/character/{id}` |
+| `GET` | `/character/{id}/delete` | Delete confirmation page (HTML) |
+| `POST` | `/character/{id}/delete` | Delete a character and its weapons, redirect to `/` |
 
-### 4. Get Character Sheet
-- **Method**: `GET /character/{id}`
-- **Description**: Fetches the computed D&D 5e sheet for the specified UUID.
-- **Response**: `200 OK` (`application/json` or `text/html`)
+Character form fields: `name`, `species`, `characterClass`, `level`, `strength`, `dexterity`, `constitution`, `intelligence`, `wisdom`, `charisma`, and optional `armourClassOverride`.
 
-### 5. Delete Character Confirmation Page
-- **Method**: `GET /character/{id}/delete`
-- **Description**: Shows confirmation prompt "Delete {name}? This cannot be undone." with confirm and cancel options.
-- **Response**: `200 OK` (`text/html`)
+### Weapons
 
-### 6. Delete Character
-- **Method**: `POST /character/{id}/delete`
-- **Behavior**: Deletes the specified character and redirects to the character list page `/`.
-- **Response**: `302 Found` with header `Location: /`
+| Method | Path | Description |
+|---|---|---|
+| `GET` | `/character/{id}/weapons/new` | Add weapon form (HTML) |
+| `POST` | `/character/{id}/weapons/new` | Add a weapon, redirect to `/character/{id}` |
+| `GET` | `/character/{id}/weapons/{weaponId}/edit` | Edit weapon form, pre-filled (HTML) |
+| `POST` | `/character/{id}/weapons/{weaponId}/edit` | Update a weapon, redirect to `/character/{id}` |
+| `POST` | `/character/{id}/weapons/{weaponId}/delete` | Delete a weapon, redirect to `/character/{id}` |
 
-### 7. Error Responses
-Configured via Ktor `StatusPages`:
-- **400 Bad Request**: Returned if `{id}` is not a valid UUID format:
-  ```
-  Invalid character id
-  ```
-- **404 Not Found**: Returned if the character ID does not exist in the store:
-  - If `Accept: text/html`: Displays "Character not found" with a link back to `/`.
-  - If `Accept: application/json`:
-    ```json
+Weapon form fields: `name`, `diceCount`, `dieSize`, `damageType`, `ability`, `magicBonus`, and `proficient` (`true`/`on` when checked).
+
+### Character sheet JSON
+
+```json
+{
+  "name": "Aria",
+  "species": "Elf",
+  "level": 3,
+  "characterClass": "Paladin",
+  "proficiencyBonus": 2,
+  "abilityScores": {
+    "strength": { "score": 16, "modifier": 3, "savingThrow": 3, "proficient": false }
+  },
+  "hitpoints": 28,
+  "armourClass": 18,
+  "armourClassOverride": 18,
+  "equipped": null,
+  "weapons": [
     {
-      "error": "No character with id: <uuid>"
+      "id": "…",
+      "name": "Longsword",
+      "diceCount": 1,
+      "dieSize": 8,
+      "damageDice": "1d8",
+      "damageType": "slashing",
+      "ability": "Strength",
+      "magicBonus": 0,
+      "proficient": true
     }
-    ```
+  ]
+}
+```
 
-## Design Notes
+`abilityScores` contains all six abilities (shortened above).
 
-- **Clean Architecture**: Domain classes (`Character`, `AbilityScores`) and use cases have no framework dependencies.
-- **Persistence**: The server stores characters in SQLite via `SqlDelightCharacterStore` (`dnd_stats.db` in the working directory, override with `DND_STATS_DB_PATH`). `InMemoryCharacterStore` is for tests only and is not thread-safe.
-- **Idiomatic Kotlin**: Implements `enum class ScoreName`, `data class` for DTOs and value types, default parameter values, and standard library collection operations.
-- **Differences from TypeScript Implementation**:
-  - The response for `GET /character/{id}` returns the sheet DTO directly rather than nested inside a `{ "success": true, "value": { "sheet": ... } }` wrapper.
-  - The character class field in the JSON response is named `"characterClass"` (TypeScript outputs `"class"`).
-  - Status pages and UUID validation return explicit 404 and 400 responses.
+### Errors
+
+| Status | When | Body |
+|---|---|---|
+| `400 Bad Request` | Missing or malformed id in the path | `Invalid character id` / `Invalid weapon id` |
+| `400 Bad Request` | Form validation failed | HTML form re-rendered with errors, or JSON `{ "errors": [ … ] }` |
+| `404 Not Found` | Unknown character or weapon | HTML page with a link to `/`, or JSON `{ "error": "No character with id: <uuid>" }` |
+| `500 Internal Server Error` | Unhandled exception | JSON `{ "error": "Internal server error" }` |
+
+## Rules Implemented
+
+- Ability modifier: `floor((score - 10) / 2)`
+- Proficiency bonus: +2 at levels 1–4, rising by 1 every 4 levels to +6 at 17–20
+- Saving throws: modifier, plus proficiency bonus for the class's two proficient saves
+- Hit points: full hit die + CON modifier at level 1, then `hitDie / 2 + 1` + CON modifier per level (minimum 1 per level)
+- Armour class: 10 + DEX modifier, unless an override is set
+
+## Differences from the TypeScript Implementation
+
+- `GET /character/{id}` returns the sheet directly rather than inside a `{ "success": true, "value": { "sheet": … } }` wrapper.
+- The character class field is `"characterClass"` (TypeScript uses `"class"`).
+- Invalid and unknown ids return explicit 400 and 404 responses.
