@@ -3,9 +3,9 @@
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
   <CurrentIssues>
     <ID>CyclomaticComplexMethod:Routing.kt$fun Application.configureRouting(useCases: UseCases)</ID>
-    <ID>LongMethod:CharacterFormView.kt$fun HTML.characterEditFormPage( characterId: Uuid, sheet: GetCharacterSheet.SheetDto, errors: List&lt;String&gt; = emptyList(), availableClasses: List&lt;String&gt; = CharacterInput.AVAILABLE_CLASSES, )</ID>
+    <ID>LongMethod:CharacterFormView.kt$fun HTML.characterEditFormPage( characterId: Uuid, sheet: GetCharacterSheet.CharacterSheet, errors: List&lt;String&gt; = emptyList(), availableClasses: List&lt;String&gt; = CharacterInput.AVAILABLE_CLASSES, )</ID>
     <ID>LongMethod:CharacterFormView.kt$fun HTML.characterFormPage( errors: List&lt;String&gt; = emptyList(), availableClasses: List&lt;String&gt; = CharacterInput.AVAILABLE_CLASSES, )</ID>
-    <ID>LongMethod:CharacterSheetView.kt$fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.SheetDto)</ID>
+    <ID>LongMethod:CharacterSheetView.kt$fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet)</ID>
     <ID>LongMethod:Routing.kt$fun Application.configureRouting(useCases: UseCases)</ID>
     <ID>LongMethod:WeaponFormView.kt$fun HTML.weaponFormPage( characterId: Uuid, action: String, title: String, values: WeaponFormValues = WeaponFormValues(), errors: List&lt;String&gt; = emptyList(), )</ID>
   </CurrentIssues>

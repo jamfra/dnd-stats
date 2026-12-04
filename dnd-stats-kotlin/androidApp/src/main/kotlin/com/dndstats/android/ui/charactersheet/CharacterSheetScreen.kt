@@ -112,7 +112,7 @@ fun CharacterSheetScreen(
 
 @Composable
 private fun CharacterSheetContent(
-    sheet: GetCharacterSheet.SheetDto,
+    sheet: GetCharacterSheet.CharacterSheet,
     onAddWeapon: () -> Unit,
     onEditWeapon: (String) -> Unit,
     onDeleteWeapon: (String) -> Unit,
@@ -174,7 +174,7 @@ private fun CharacterSheetContent(
 
 @Composable
 private fun WeaponRow(
-    weapon: GetCharacterSheet.WeaponDto,
+    weapon: GetCharacterSheet.WeaponSummary,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -195,7 +195,7 @@ private fun WeaponRow(
     }
 }
 
-private fun weaponDetails(weapon: GetCharacterSheet.WeaponDto): String {
+private fun weaponDetails(weapon: GetCharacterSheet.WeaponSummary): String {
     val magic = if (weapon.magicBonus > 0) " · +${weapon.magicBonus} magic" else ""
     val proficiency = if (weapon.proficient) " · proficient" else ""
     return "${weapon.damageDice} ${weapon.damageType} · ${weapon.ability}$magic$proficiency"

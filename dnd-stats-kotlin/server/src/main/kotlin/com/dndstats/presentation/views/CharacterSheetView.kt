@@ -4,7 +4,7 @@ import com.dndstats.usecases.GetCharacterSheet
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 
-fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.SheetDto) {
+fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
     body {
         p {
             a(href = "/") { +"Back to character list" }
@@ -101,10 +101,10 @@ fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.SheetDto) {
     }
 }
 
-fun HTML.characterSheetPage(sheet: GetCharacterSheet.SheetDto) =
+fun HTML.characterSheetPage(sheet: GetCharacterSheet.CharacterSheet) =
     characterSheetPage(Uuid.random(), sheet)
 
-private fun weaponSummary(weapon: GetCharacterSheet.WeaponDto): String {
+private fun weaponSummary(weapon: GetCharacterSheet.WeaponSummary): String {
     val magic = if (weapon.magicBonus > 0) ", +${weapon.magicBonus} magic" else ""
     val proficiency = if (weapon.proficient) ", proficient" else ""
     return "${weapon.name}: ${weapon.damageDice} ${weapon.damageType}, ${weapon.ability}$magic$proficiency"

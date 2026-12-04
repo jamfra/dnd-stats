@@ -114,7 +114,7 @@ class WeaponFormViewModel(
     }
 }
 
-private fun WeaponFormUiState.populatedFrom(weapon: GetCharacterSheet.WeaponDto) = copy(
+private fun WeaponFormUiState.populatedFrom(weapon: GetCharacterSheet.WeaponSummary) = copy(
     name = weapon.name,
     diceCount = weapon.diceCount.toString(),
     dieSize = weapon.dieSize,

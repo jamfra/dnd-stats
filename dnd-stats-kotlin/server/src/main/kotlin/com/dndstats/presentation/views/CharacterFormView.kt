@@ -176,7 +176,7 @@ fun HTML.characterFormPage(
 
 fun HTML.characterEditFormPage(
     characterId: Uuid,
-    sheet: GetCharacterSheet.SheetDto,
+    sheet: GetCharacterSheet.CharacterSheet,
     errors: List<String> = emptyList(),
     availableClasses: List<String> = CharacterInput.AVAILABLE_CLASSES,
 ) {

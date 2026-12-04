@@ -8,26 +8,26 @@ class GetCharacterSheet(private val store: CharacterStore) {
     data class Input(val id: Uuid)
 
     sealed interface Output {
-        data class Found(val sheet: SheetDto) : Output
+        data class Found(val sheet: CharacterSheet) : Output
 
         data object NotFound : Output
     }
 
-    data class SheetDto(
+    data class CharacterSheet(
         val name: String,
         val species: String,
         val level: Int,
         val characterClass: String,
         val proficiencyBonus: Int,
-        val abilityScores: Map<String, StatDto>,
+        val abilityScores: Map<String, AbilityStat>,
         val hitpoints: Int,
         val armourClass: Int,
         val armourClassOverride: Int? = null,
         val equipped: String? = null,
-        val weapons: List<WeaponDto> = emptyList(),
+        val weapons: List<WeaponSummary> = emptyList(),
     )
 
-    data class WeaponDto(
+    data class WeaponSummary(
         val id: String,
         val name: String,
         val diceCount: Int,
@@ -39,7 +39,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val proficient: Boolean,
     )
 
-    data class StatDto(
+    data class AbilityStat(
         val score: Int,
         val modifier: Int,
         val savingThrow: Int,
@@ -48,12 +48,12 @@ class GetCharacterSheet(private val store: CharacterStore) {
 
     fun execute(input: Input): Output = store.get(input.id)?.let { Output.Found(it.toSheet()) } ?: Output.NotFound
 
-    private fun Character.toSheet(): SheetDto {
+    private fun Character.toSheet(): CharacterSheet {
         val info = details()
 
         val abilityScores = ScoreName.entries.associate { scoreName ->
             val stat = getStat(scoreName)
-            scoreName.name.lowercase() to StatDto(
+            scoreName.name.lowercase() to AbilityStat(
                 score = stat.score,
                 modifier = stat.modifier,
                 savingThrow = stat.savingThrow,
@@ -61,7 +61,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             )
         }
 
-        return SheetDto(
+        return CharacterSheet(
             name = info.name,
             species = info.species,
             level = info.level,
@@ -73,7 +73,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             armourClassOverride = info.armourClassOverride,
             equipped = null,
             weapons = weapons().map { weapon ->
-                WeaponDto(
+                WeaponSummary(
                     id = weapon.id.toString(),
                     name = weapon.name,
                     diceCount = weapon.damageDice.count,

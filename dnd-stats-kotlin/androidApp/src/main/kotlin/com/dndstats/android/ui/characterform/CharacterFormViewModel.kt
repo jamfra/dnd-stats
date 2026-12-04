@@ -136,7 +136,7 @@ class CharacterFormViewModel(
     }
 }
 
-private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.SheetDto): CharacterFormUiState {
+private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.CharacterSheet): CharacterFormUiState {
     fun score(name: String) = sheet.abilityScores.getValue(name).score.toString()
     return copy(
         name = sheet.name,

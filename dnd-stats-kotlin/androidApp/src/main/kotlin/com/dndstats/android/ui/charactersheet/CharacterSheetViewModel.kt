@@ -21,8 +21,8 @@ import kotlin.uuid.Uuid
 sealed interface CharacterSheetUiState {
     data object Loading : CharacterSheetUiState
     data class Success(
-        val sheet: GetCharacterSheet.SheetDto,
-        val pendingDeleteWeapon: GetCharacterSheet.WeaponDto? = null,
+        val sheet: GetCharacterSheet.CharacterSheet,
+        val pendingDeleteWeapon: GetCharacterSheet.WeaponSummary? = null,
     ) : CharacterSheetUiState
     data class Error(val message: String) : CharacterSheetUiState
 }

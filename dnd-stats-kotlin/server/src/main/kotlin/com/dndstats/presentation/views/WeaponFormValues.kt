@@ -12,7 +12,7 @@ data class WeaponFormValues(
     val proficient: Boolean = true,
 ) {
     companion object {
-        fun from(weapon: GetCharacterSheet.WeaponDto) = WeaponFormValues(
+        fun from(weapon: GetCharacterSheet.WeaponSummary) = WeaponFormValues(
             name = weapon.name,
             diceCount = weapon.diceCount.toString(),
             dieSize = weapon.dieSize.toString(),

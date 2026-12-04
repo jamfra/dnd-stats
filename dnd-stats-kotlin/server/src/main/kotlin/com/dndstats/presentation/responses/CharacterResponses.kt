@@ -48,7 +48,7 @@ data class CharacterSummaryResponse(
     val level: Int,
 )
 
-fun GetCharacterSheet.SheetDto.toResponse() = CharacterSheetResponse(
+fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
     name = name,
     species = species,
     level = level,
