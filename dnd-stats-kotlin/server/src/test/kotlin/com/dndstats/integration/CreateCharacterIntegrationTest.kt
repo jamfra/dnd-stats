@@ -201,4 +201,24 @@ class CreateCharacterIntegrationTest {
             assertEquals(9, sheet["armourClass"]?.jsonPrimitive?.int)
         }
     }
+
+    @Test
+    fun `POST createCharacter with invalid inputs keeps the submitted values in the form`() = withApp {
+        val response = client.post("/createCharacter") {
+            contentType(ContentType.Application.FormUrlEncoded)
+            header(HttpHeaders.Accept, "text/html")
+            setBody(
+                "name=Bob&species=Dwarf&characterClass=Fighter&level=25&strength=18&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armourClassOverride=15"
+            )
+        }
+
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        val html = response.bodyAsText()
+        assertTrue(html.contains("value=\"Bob\""), html)
+        assertTrue(html.contains("value=\"Dwarf\""), html)
+        assertTrue(Regex("""<option value="Fighter" selected""").containsMatchIn(html), html)
+        assertTrue(html.contains("value=\"25\""), html)
+        assertTrue(html.contains("value=\"18\""), html)
+        assertTrue(html.contains("value=\"15\""), html)
+    }
 }

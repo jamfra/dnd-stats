@@ -1,6 +1,8 @@
 package com.dndstats.presentation.views
 
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.WeaponInput
+import io.ktor.http.*
 
 data class WeaponFormValues(
     val name: String = "",
@@ -12,6 +14,16 @@ data class WeaponFormValues(
     val proficient: Boolean = true,
 ) {
     companion object {
+        fun from(parameters: Parameters) = WeaponFormValues(
+            name = parameters["name"].orEmpty(),
+            diceCount = parameters["diceCount"].orEmpty(),
+            dieSize = parameters["dieSize"].orEmpty(),
+            damageType = parameters["damageType"].orEmpty(),
+            ability = parameters["ability"].orEmpty(),
+            magicBonus = parameters["magicBonus"].orEmpty(),
+            proficient = parameters["proficient"].let { it == "true" || it == "on" },
+        )
+
         fun from(weapon: GetCharacterSheet.WeaponSummary) = WeaponFormValues(
             name = weapon.name,
             diceCount = weapon.diceCount.toString(),
@@ -22,4 +34,14 @@ data class WeaponFormValues(
             proficient = weapon.proficient,
         )
     }
+
+    fun toInput() = WeaponInput(
+        name = name,
+        diceCount = diceCount.toIntOrNull() ?: 0,
+        dieSize = dieSize.toIntOrNull() ?: 0,
+        damageType = damageType,
+        ability = ability,
+        magicBonus = magicBonus.toIntOrNull() ?: -1,
+        proficient = proficient,
+    )
 }

@@ -26,6 +26,11 @@ data class CharacterInput(
 
     companion object {
         val AVAILABLE_CLASSES: List<String> = CharacterClass.entries.map { it.displayName }
+        val MAX_NAME_LENGTH: Int = CharacterDetails.MAX_NAME_LENGTH
+        val MAX_SPECIES_LENGTH: Int = CharacterDetails.MAX_SPECIES_LENGTH
+        val LEVEL_RANGE: IntRange = CharacterDetails.LEVEL_RANGE
+        val ABILITY_SCORE_RANGE: IntRange = AbilityScores.SCORE_RANGE
+        val ARMOUR_CLASS_OVERRIDE_RANGE: IntRange = CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE
     }
 
     internal fun toDetails(): Validated<CharacterDetails, CharacterInputError> {

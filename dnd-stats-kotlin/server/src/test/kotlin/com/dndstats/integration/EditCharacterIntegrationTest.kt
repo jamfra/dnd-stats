@@ -150,4 +150,26 @@ class EditCharacterIntegrationTest {
             "Expected error mentioning Armour class override"
         )
     }
+
+    @Test
+    fun `POST character edit with invalid inputs keeps the submitted values in the form`() = withApp {
+        val id = createCharacter(client)
+
+        val response = client.post("/character/$id/edit") {
+            contentType(ContentType.Application.FormUrlEncoded)
+            header(HttpHeaders.Accept, "text/html")
+            setBody(
+                "name=Aria+Renamed&species=Elf&characterClass=Bard&level=25&strength=17&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armourClassOverride=16"
+            )
+        }
+
+        assertEquals(HttpStatusCode.BadRequest, response.status)
+        val html = response.bodyAsText()
+        assertTrue(html.contains("value=\"Aria Renamed\""), html)
+        assertTrue(html.contains("value=\"Elf\""), html)
+        assertTrue(Regex("""<option value="Bard" selected""").containsMatchIn(html), html)
+        assertTrue(html.contains("value=\"25\""), html)
+        assertTrue(html.contains("value=\"17\""), html)
+        assertTrue(html.contains("value=\"16\""), html)
+    }
 }
