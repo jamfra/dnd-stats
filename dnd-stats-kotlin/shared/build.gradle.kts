@@ -1,7 +1,7 @@
 plugins {
-    kotlin("multiplatform")
-    id("com.android.library")
-    id("app.cash.sqldelight")
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -18,23 +18,23 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            api("app.cash.sqldelight:runtime:2.0.2")
+            api(libs.sqldelight.runtime)
         }
         androidMain.dependencies {
-            implementation("app.cash.sqldelight:android-driver:2.0.2")
+            implementation(libs.sqldelight.android.driver)
         }
         jvmMain.dependencies {
-            implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
+            implementation(libs.sqldelight.sqlite.driver)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
         jvmTest.dependencies {
-            implementation("app.cash.sqldelight:sqlite-driver:2.0.2")
-            implementation("com.lemonappdev:konsist:0.17.3")
-            implementation("io.mockk:mockk:1.13.13")
-            implementation("org.junit.jupiter:junit-jupiter:5.11.3")
-            runtimeOnly("org.junit.platform:junit-platform-launcher")
+            implementation(libs.sqldelight.sqlite.driver)
+            implementation(libs.konsist)
+            implementation(libs.mockk)
+            implementation(libs.junit.jupiter)
+            runtimeOnly(libs.junit.platform.launcher)
         }
     }
 }
@@ -51,9 +51,9 @@ sqldelight {
 
 android {
     namespace = "com.dndstats.shared"
-    compileSdk = 34
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
-        minSdk = 24
+        minSdk = libs.versions.android.minSdk.get().toInt()
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_21

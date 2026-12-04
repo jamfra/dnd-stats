@@ -58,6 +58,11 @@ Konsist tests enforce these rules (`*ArchitectureTest`, `SharedConventionsTest`,
   - ViewModel tests use `IoDispatcherGuard` to fail on store access off the IO dispatcher.
   - Reuse `ui/components/FormComponents.kt` for form UI.
 
+## Dependencies
+
+- Declare every plugin and library in `gradle/libs.versions.toml` and reference it through `libs.*` aliases. Build files contain no version strings.
+- In the root `subprojects { }` block, `libs` resolves against the subproject. Read catalog entries into a top-level `val` first.
+
 ## Style
 
 - No code comments or KDoc unless something genuinely needs explaining.

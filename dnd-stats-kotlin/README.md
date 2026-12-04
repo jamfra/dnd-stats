@@ -14,6 +14,8 @@ Kotlin implementation of the D&D 5e character statistics and character sheet ser
 - **Testing**: JUnit 5, `kotlin.test`, MockK, Ktor test host, `kotlinx-coroutines-test`, Konsist (architecture rules)
 - **Static analysis**: detekt 1.23.7 with detekt-formatting
 
+All plugin and library versions are defined once in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
+
 ## Modules
 
 | Module | Type | Contents |
