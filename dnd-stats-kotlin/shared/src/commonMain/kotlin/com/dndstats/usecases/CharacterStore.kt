@@ -10,7 +10,7 @@ data class StoredCharacter(
 
 interface CharacterStore {
     fun save(character: Character): Uuid
-    fun get(id: Uuid): Character
+    fun get(id: Uuid): Character?
     fun getAll(): List<StoredCharacter>
     fun delete(id: Uuid): Boolean
     fun update(id: Uuid, character: Character): Boolean

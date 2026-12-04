@@ -1,8 +1,11 @@
 package com.dndstats.android.ui.weaponform
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.id
+import com.dndstats.android.ui.weaponId
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -35,7 +39,7 @@ class WeaponFormViewModelTest {
         Dispatchers.setMain(testDispatcher)
         store = InMemoryCharacterStore()
         characterId = CreateCharacter(store).execute(
-            CreateCharacter.Input("Aria", "Elf", "Ranger", 2, CreateCharacter.Input.AbilityScoreInput(10, 16, 12, 10, 14, 8))
+            CreateCharacter.Input(CharacterInput("Aria", "Elf", "Ranger", 2, CharacterInput.AbilityScoreInput(10, 16, 12, 10, 14, 8)))
         ).id
     }
 
@@ -69,7 +73,7 @@ class WeaponFormViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.saved)
-        val weapon = store.get(characterId).weapons().single()
+        val weapon = assertNotNull(store.get(characterId)).weapons().single()
         assertEquals("Shortbow", weapon.name)
         assertEquals("1d6", weapon.damageDice.toString())
         assertEquals(2, weapon.magicBonus)
@@ -91,7 +95,7 @@ class WeaponFormViewModelTest {
         assertTrue(state.validationErrors.any { it.contains("dice", ignoreCase = true) })
         assertTrue(state.validationErrors.any { it.contains("Damage type") })
         assertTrue(state.validationErrors.any { it.contains("Magic bonus") })
-        assertTrue(store.get(characterId).weapons().isEmpty())
+        assertTrue(assertNotNull(store.get(characterId)).weapons().isEmpty())
     }
 
     @Test
@@ -116,7 +120,7 @@ class WeaponFormViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.saved)
-        val weapon = store.get(characterId).weapons().single()
+        val weapon = assertNotNull(store.get(characterId)).weapons().single()
         assertEquals(weaponId, weapon.id)
         assertEquals("Greatsword", weapon.name)
         assertEquals("2d6", weapon.damageDice.toString())

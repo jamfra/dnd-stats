@@ -3,10 +3,13 @@ package com.dndstats.android.ui.weaponform
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dndstats.android.ui.UNEXPECTED_ERROR
+import com.dndstats.android.ui.WEAPON_NOT_FOUND
+import com.dndstats.android.ui.characterNotFound
+import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.ValidationException
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -47,26 +50,18 @@ class WeaponFormViewModel(
     init {
         if (weaponId != null) {
             viewModelScope.launch {
-                runCatching {
-                    withContext(ioDispatcher) {
-                        getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))).sheet.weapons
-                    }.first { it.id == weaponId }
-                }.fold(
-                    onSuccess = { weapon ->
-                        _uiState.update {
-                            it.copy(
-                                name = weapon.name,
-                                diceCount = weapon.diceCount.toString(),
-                                dieSize = weapon.dieSize,
-                                damageType = weapon.damageType,
-                                ability = weapon.ability,
-                                magicBonus = weapon.magicBonus.toString(),
-                                proficient = weapon.proficient,
-                            )
-                        }
-                    },
-                    onFailure = { _uiState.update { it.copy(validationErrors = listOf("Weapon not found")) } },
-                )
+                val output = runCatching {
+                    withContext(
+                        ioDispatcher
+                    ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
+                }.getOrNull()
+                val weapon = when (output) {
+                    is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId }
+                    GetCharacterSheet.Output.NotFound, null -> null
+                }
+                _uiState.update { state ->
+                    weapon?.let { state.populatedFrom(it) } ?: state.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
+                }
             }
         }
     }
@@ -82,35 +77,27 @@ class WeaponFormViewModel(
     fun submit() {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
-            val state = _uiState.value
-            val input = WeaponInput(
-                name = state.name,
-                diceCount = state.diceCount.toIntOrNull() ?: 0,
-                dieSize = state.dieSize,
-                damageType = state.damageType,
-                ability = state.ability,
-                magicBonus = state.magicBonus.toIntOrNull() ?: -1,
-                proficient = state.proficient,
-            )
-            runCatching {
-                val characterUuid = Uuid.parse(characterId)
-                withContext(ioDispatcher) {
-                    if (weaponId == null) {
-                        addWeapon.execute(AddWeapon.Input(characterUuid, input))
-                    } else {
-                        editWeapon.execute(EditWeapon.Input(characterUuid, Uuid.parse(weaponId), input))
-                    }
-                }
-            }.fold(
-                onSuccess = { _uiState.update { it.copy(isSubmitting = false, saved = true) } },
-                onFailure = { e ->
-                    val errors = when (e) {
-                        is ValidationException -> e.errors
-                        else -> listOf(e.message ?: "An unexpected error occurred")
-                    }
-                    _uiState.update { it.copy(isSubmitting = false, validationErrors = errors) }
-                },
-            )
+            val input = _uiState.value.toWeaponInput()
+            val errors = runCatching { withContext(ioDispatcher) { save(input) } }.getOrElse { listOf(UNEXPECTED_ERROR) }
+            _uiState.update { it.copy(isSubmitting = false, saved = errors.isEmpty(), validationErrors = errors) }
+        }
+    }
+
+    private fun save(input: WeaponInput): List<String> {
+        val characterUuid = Uuid.parse(characterId)
+        return if (weaponId == null) {
+            when (val output = addWeapon.execute(AddWeapon.Input(characterUuid, input))) {
+                is AddWeapon.Output.Added -> emptyList()
+                is AddWeapon.Output.Invalid -> output.errors.map { it.message() }
+                AddWeapon.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
+            }
+        } else {
+            when (val output = editWeapon.execute(EditWeapon.Input(characterUuid, Uuid.parse(weaponId), input))) {
+                EditWeapon.Output.Edited -> emptyList()
+                is EditWeapon.Output.Invalid -> output.errors.map { it.message() }
+                EditWeapon.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
+                EditWeapon.Output.WeaponNotFound -> listOf(WEAPON_NOT_FOUND)
+            }
         }
     }
 
@@ -126,3 +113,23 @@ class WeaponFormViewModel(
             WeaponFormViewModel(addWeapon, editWeapon, getCharacterSheet, characterId, weaponId) as T
     }
 }
+
+private fun WeaponFormUiState.populatedFrom(weapon: GetCharacterSheet.WeaponDto) = copy(
+    name = weapon.name,
+    diceCount = weapon.diceCount.toString(),
+    dieSize = weapon.dieSize,
+    damageType = weapon.damageType,
+    ability = weapon.ability,
+    magicBonus = weapon.magicBonus.toString(),
+    proficient = weapon.proficient,
+)
+
+private fun WeaponFormUiState.toWeaponInput() = WeaponInput(
+    name = name,
+    diceCount = diceCount.toIntOrNull() ?: 0,
+    dieSize = dieSize,
+    damageType = damageType,
+    ability = ability,
+    magicBonus = magicBonus.toIntOrNull() ?: -1,
+    proficient = proficient,
+)

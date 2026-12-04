@@ -19,7 +19,7 @@ class WeaponTest {
         proficient = true,
     )
 
-    private val aria = Character("Aria", "Human", "Paladin", 1)
+    private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1))
 
     @Test
     fun `damage dice displays as count d size`() {
@@ -83,10 +83,12 @@ class WeaponTest {
     fun `withDetails keeps weapons`() {
         val sword = weapon("Sword")
 
-        val edited = aria.addWeapon(sword).withDetails("Aria", "Elf", "Bard", 4, AbilityScores.default(), 14)
+        val edited = aria.addWeapon(
+            sword
+        ).withDetails(CharacterDetails("Aria", "Elf", CharacterClass.BARD, 4, AbilityScores.default(), 14))
 
         assertEquals(listOf(sword), edited.weapons())
-        assertEquals("Bard", edited.basicInfo().characterClass)
+        assertEquals(CharacterClass.BARD, edited.details().characterClass)
         assertEquals(14, edited.armourClass())
     }
 }

@@ -4,15 +4,15 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
-import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.gateways.db.Character_record
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.gateways.db.Weapon_record
-import com.dndstats.usecases.CharacterNotFoundException
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
 import kotlin.uuid.Uuid
@@ -28,29 +28,28 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
-        val info = character.basicInfo()
+        val info = character.details()
         characters.insert(
             id = id.toString(),
             name = info.name,
             species = info.species,
-            character_class = info.characterClass,
+            character_class = info.characterClass.displayName,
             level = info.level.toLong(),
-            strength = character.score(ScoreName.STRENGTH),
-            dexterity = character.score(ScoreName.DEXTERITY),
-            constitution = character.score(ScoreName.CONSTITUTION),
-            intelligence = character.score(ScoreName.INTELLIGENCE),
-            wisdom = character.score(ScoreName.WISDOM),
-            charisma = character.score(ScoreName.CHARISMA),
+            strength = info.abilityScores.strength.toLong(),
+            dexterity = info.abilityScores.dexterity.toLong(),
+            constitution = info.abilityScores.constitution.toLong(),
+            intelligence = info.abilityScores.intelligence.toLong(),
+            wisdom = info.abilityScores.wisdom.toLong(),
+            charisma = info.abilityScores.charisma.toLong(),
             armour_class_override = info.armourClassOverride?.toLong(),
         )
         insertWeapons(id, character.weapons())
         id
     }
 
-    override fun get(id: Uuid): Character = database.transactionWithResult {
-        val record = characters.selectById(id.toString()).executeAsOneOrNull()
-            ?: throw CharacterNotFoundException(id)
-        record.toDomain(weapons.selectByCharacter(record.id).executeAsList())
+    override fun get(id: Uuid): Character? = database.transactionWithResult {
+        characters.selectById(id.toString()).executeAsOneOrNull()
+            ?.let { record -> record.toDomain(weapons.selectByCharacter(record.id).executeAsList()) }
     }
 
     override fun getAll(): List<StoredCharacter> = database.transactionWithResult {
@@ -66,18 +65,18 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     }
 
     override fun update(id: Uuid, character: Character): Boolean = database.transactionWithResult {
-        val info = character.basicInfo()
+        val info = character.details()
         characters.update(
             name = info.name,
             species = info.species,
-            character_class = info.characterClass,
+            character_class = info.characterClass.displayName,
             level = info.level.toLong(),
-            strength = character.score(ScoreName.STRENGTH),
-            dexterity = character.score(ScoreName.DEXTERITY),
-            constitution = character.score(ScoreName.CONSTITUTION),
-            intelligence = character.score(ScoreName.INTELLIGENCE),
-            wisdom = character.score(ScoreName.WISDOM),
-            charisma = character.score(ScoreName.CHARISMA),
+            strength = info.abilityScores.strength.toLong(),
+            dexterity = info.abilityScores.dexterity.toLong(),
+            constitution = info.abilityScores.constitution.toLong(),
+            intelligence = info.abilityScores.intelligence.toLong(),
+            wisdom = info.abilityScores.wisdom.toLong(),
+            charisma = info.abilityScores.charisma.toLong(),
             armour_class_override = info.armourClassOverride?.toLong(),
             id = id.toString(),
         )
@@ -113,22 +112,22 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             parameters = 0,
         ).value
 
-    private fun Character.score(name: ScoreName): Long = getStat(name).score.toLong()
-
     private fun Character_record.toDomain(weaponRecords: List<Weapon_record>) = Character(
-        name = name,
-        species = species,
-        characterClass = character_class,
-        level = level.toInt(),
-        abilityScores = AbilityScores(
-            strength = strength.toInt(),
-            dexterity = dexterity.toInt(),
-            constitution = constitution.toInt(),
-            intelligence = intelligence.toInt(),
-            wisdom = wisdom.toInt(),
-            charisma = charisma.toInt(),
+        details = CharacterDetails(
+            name = name,
+            species = species,
+            characterClass = CharacterClass.from(character_class) ?: error("Unknown character class in database: $character_class"),
+            level = level.toInt(),
+            abilityScores = AbilityScores(
+                strength = strength.toInt(),
+                dexterity = dexterity.toInt(),
+                constitution = constitution.toInt(),
+                intelligence = intelligence.toInt(),
+                wisdom = wisdom.toInt(),
+                charisma = charisma.toInt(),
+            ),
+            armourClassOverride = armour_class_override?.toInt(),
         ),
-        armourClassOverride = armour_class_override?.toInt(),
         weapons = weaponRecords.map { it.toDomain() },
     )
 

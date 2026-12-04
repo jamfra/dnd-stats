@@ -11,7 +11,6 @@ import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import kotlin.uuid.Uuid
 
 class EditWeaponTest {
@@ -28,14 +27,11 @@ class EditWeaponTest {
         every { store.get(characterId) } returns characterWith(weaponWithId(swordId), bow)
         every { store.update(characterId, capture(captured)) } returns true
 
-        editWeapon.execute(
-            EditWeapon.Input(
-                characterId,
-                swordId,
-                WeaponInput("Greatsword", 2, 6, "Slashing", "Dexterity", 3, false),
-            )
+        val output = editWeapon.execute(
+            EditWeapon.Input(characterId, swordId, WeaponInput("Greatsword", 2, 6, "Slashing", "Dexterity", 3, false)),
         )
 
+        assertEquals(EditWeapon.Output.Edited, output)
         val weapons = captured.captured.weapons()
         assertEquals(listOf(swordId, bow.id), weapons.map { it.id })
         val edited = weapons[0]
@@ -48,32 +44,43 @@ class EditWeaponTest {
     }
 
     @Test
-    fun `throws WeaponNotFoundException for unknown weapon`() {
+    fun `reports an unknown weapon without saving`() {
         every { store.get(characterId) } returns characterWith(bow)
 
-        assertThrows<WeaponNotFoundException> {
+        assertEquals(
+            EditWeapon.Output.WeaponNotFound,
             editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput))
-        }
+        )
         verify(exactly = 0) { store.update(any(), any()) }
     }
 
     @Test
-    fun `validates input before saving`() {
-        every { store.get(characterId) } returns characterWith(weaponWithId(swordId))
+    fun `reports an unknown character`() {
+        every { store.get(characterId) } returns null
 
-        assertThrows<ValidationException> {
-            editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput.copy(magicBonus = 5)))
-        }
+        assertEquals(
+            EditWeapon.Output.CharacterNotFound,
+            editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput))
+        )
+    }
+
+    @Test
+    fun `reports invalid input without touching the store`() {
+        val output = editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput.copy(magicBonus = 5)))
+
+        assertEquals(EditWeapon.Output.Invalid(listOf(WeaponInputError.MagicBonusOutOfRange(0..3))), output)
+        verify(exactly = 0) { store.get(any()) }
         verify(exactly = 0) { store.update(any(), any()) }
     }
 
     @Test
-    fun `throws CharacterNotFoundException when character is deleted before the update`() {
+    fun `reports character not found when it is deleted before the update`() {
         every { store.get(characterId) } returns characterWith(weaponWithId(swordId, "Sword"))
         every { store.update(characterId, any()) } returns false
 
-        assertThrows<CharacterNotFoundException> {
+        assertEquals(
+            EditWeapon.Output.CharacterNotFound,
             editWeapon.execute(EditWeapon.Input(characterId, swordId, validWeaponInput))
-        }
+        )
     }
 }

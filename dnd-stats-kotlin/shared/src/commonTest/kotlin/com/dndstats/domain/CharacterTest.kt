@@ -7,41 +7,43 @@ import kotlin.test.assertNull
 class CharacterTest {
 
     private val ariaScores = AbilityScores(15, 8, 13, 10, 12, 14)
-    private val aria = Character("Aria", "Human", "Paladin", 1, ariaScores)
+    private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, ariaScores))
 
     @Test
-    fun `has name`() = assertEquals("Aria", aria.basicInfo().name)
+    fun `has name`() = assertEquals("Aria", aria.details().name)
 
     @Test
-    fun `has species`() = assertEquals("Human", aria.basicInfo().species)
+    fun `has species`() = assertEquals("Human", aria.details().species)
 
     @Test
-    fun `has level`() = assertEquals(1, aria.basicInfo().level)
+    fun `has level`() = assertEquals(1, aria.details().level)
 
     @Test
-    fun `has class`() = assertEquals("Paladin", aria.basicInfo().characterClass)
+    fun `has class`() = assertEquals(CharacterClass.PALADIN, aria.details().characterClass)
 
     @Test
-    fun `has null armour class override by default`() = assertNull(aria.basicInfo().armourClassOverride)
+    fun `has null armour class override by default`() = assertNull(aria.details().armourClassOverride)
 
     @Test
     fun `has armour class override when provided`() {
-        val character = Character("Aria", "Human", "Paladin", 1, ariaScores, armourClassOverride = 15)
-        assertEquals(15, character.basicInfo().armourClassOverride)
+        val character = Character(
+            CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, ariaScores, armourClassOverride = 15)
+        )
+        assertEquals(15, character.details().armourClassOverride)
     }
 
     @Test
     fun `calculates proficiency bonus according to 5e rules`() {
-        assertEquals(2, Character("Aria", "Human", "Paladin", 1).proficiencyBonus())
-        assertEquals(2, Character("Aria", "Human", "Paladin", 4).proficiencyBonus())
-        assertEquals(3, Character("Aria", "Human", "Paladin", 5).proficiencyBonus())
-        assertEquals(3, Character("Aria", "Human", "Paladin", 8).proficiencyBonus())
-        assertEquals(4, Character("Aria", "Human", "Paladin", 9).proficiencyBonus())
-        assertEquals(4, Character("Aria", "Human", "Paladin", 12).proficiencyBonus())
-        assertEquals(5, Character("Aria", "Human", "Paladin", 13).proficiencyBonus())
-        assertEquals(5, Character("Aria", "Human", "Paladin", 16).proficiencyBonus())
-        assertEquals(6, Character("Aria", "Human", "Paladin", 17).proficiencyBonus())
-        assertEquals(6, Character("Aria", "Human", "Paladin", 20).proficiencyBonus())
+        assertEquals(2, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1)).proficiencyBonus())
+        assertEquals(2, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 4)).proficiencyBonus())
+        assertEquals(3, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 5)).proficiencyBonus())
+        assertEquals(3, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 8)).proficiencyBonus())
+        assertEquals(4, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 9)).proficiencyBonus())
+        assertEquals(4, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 12)).proficiencyBonus())
+        assertEquals(5, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 13)).proficiencyBonus())
+        assertEquals(5, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 16)).proficiencyBonus())
+        assertEquals(6, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 17)).proficiencyBonus())
+        assertEquals(6, Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 20)).proficiencyBonus())
     }
 
     @Test
@@ -56,7 +58,9 @@ class CharacterTest {
 
     @Test
     fun `returns override armour class when override is set`() {
-        val character = Character("Aria", "Human", "Paladin", 1, ariaScores, armourClassOverride = 18)
+        val character = Character(
+            CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, ariaScores, armourClassOverride = 18)
+        )
         assertEquals(18, character.armourClass())
     }
 
@@ -110,19 +114,25 @@ class CharacterTest {
 
     @Test
     fun `calculates hit points for wizard with d6 hit die`() {
-        val wizard = Character("Mage", "Elf", "Wizard", 1, AbilityScores(10, 10, 14, 16, 10, 10))
+        val wizard = Character(
+            CharacterDetails("Mage", "Elf", CharacterClass.WIZARD, 1, AbilityScores(10, 10, 14, 16, 10, 10))
+        )
         assertEquals(8, wizard.hitpoints())
     }
 
     @Test
     fun `calculates hit points for barbarian with d12 hit die`() {
-        val barb = Character("Conan", "Human", "Barbarian", 1, AbilityScores(16, 14, 16, 8, 12, 8))
+        val barb = Character(
+            CharacterDetails("Conan", "Human", CharacterClass.BARBARIAN, 1, AbilityScores(16, 14, 16, 8, 12, 8))
+        )
         assertEquals(15, barb.hitpoints())
     }
 
     @Test
     fun `marks proficient saving throws for wizard`() {
-        val wizard = Character("Mage", "Elf", "Wizard", 1, AbilityScores(10, 10, 10, 16, 14, 10))
+        val wizard = Character(
+            CharacterDetails("Mage", "Elf", CharacterClass.WIZARD, 1, AbilityScores(10, 10, 10, 16, 14, 10))
+        )
         assertEquals(
             Character.StatResult(score = 16, modifier = 3, savingThrow = 5, proficient = true),
             wizard.getStat(ScoreName.INTELLIGENCE),

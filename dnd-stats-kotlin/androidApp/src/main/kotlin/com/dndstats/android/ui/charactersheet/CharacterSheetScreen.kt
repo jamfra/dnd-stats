@@ -135,7 +135,7 @@ private fun CharacterSheetContent(
         SectionHeader("Vitals")
         InfoRow("Proficiency bonus", profSign)
         InfoRow("Hit points", sheet.hitpoints.toString())
-        InfoRow("Armor class", sheet.armourClass.toString())
+        InfoRow("Armour class", sheet.armourClass.toString())
 
         // ── Ability Scores ──────────────────────────────────────────────────
         SectionHeader("Ability Scores")

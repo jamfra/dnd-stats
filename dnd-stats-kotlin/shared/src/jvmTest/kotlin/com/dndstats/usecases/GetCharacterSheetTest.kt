@@ -2,17 +2,22 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import kotlin.test.assertIs
 import kotlin.uuid.Uuid
 
 class GetCharacterSheetTest {
 
     private val store = mockk<CharacterStore>()
     private val getCharacterSheet = GetCharacterSheet(store)
-    private val mockCharacter = Character("test", "human", "paladin", 1, AbilityScores.default())
+    private val mockCharacter = Character(
+        CharacterDetails("test", "human", CharacterClass.PALADIN, 1, AbilityScores.default())
+    )
 
     @Test
     fun `builds sheet from character`() {
@@ -25,7 +30,7 @@ class GetCharacterSheetTest {
                 name = "test",
                 species = "human",
                 level = 1,
-                characterClass = "paladin",
+                characterClass = "Paladin",
                 proficiencyBonus = 2,
                 abilityScores = mapOf(
                     "strength" to GetCharacterSheet.StatDto(15, 2, 2, false),
@@ -41,25 +46,37 @@ class GetCharacterSheetTest {
                 equipped = null,
                 weapons = emptyList(),
             ),
-            result.sheet,
+            assertIs<GetCharacterSheet.Output.Found>(result).sheet,
         )
     }
 
     @Test
     fun `includes armour class override when present`() {
         val characterWithOverride = Character(
-            "test",
-            "human",
-            "paladin",
-            1,
-            AbilityScores.default(),
-            armourClassOverride = 18
+            CharacterDetails(
+                "test",
+                "human",
+                CharacterClass.PALADIN,
+                1,
+                AbilityScores.default(),
+                armourClassOverride = 18
+            )
         )
         every { store.get(any()) } returns characterWithOverride
 
         val result = getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
 
-        assertEquals(18, result.sheet.armourClassOverride)
-        assertEquals(18, result.sheet.armourClass)
+        assertEquals(18, assertIs<GetCharacterSheet.Output.Found>(result).sheet.armourClassOverride)
+        assertEquals(18, assertIs<GetCharacterSheet.Output.Found>(result).sheet.armourClass)
+    }
+
+    @Test
+    fun `reports a character that does not exist`() {
+        every { store.get(any()) } returns null
+
+        assertEquals(
+            GetCharacterSheet.Output.NotFound,
+            getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
+        )
     }
 }

@@ -3,6 +3,8 @@ package com.dndstats.gateways
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Weapon
@@ -14,6 +16,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -41,7 +44,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         DndStatsDatabase.Schema.create(driver)
         val store = SqlDelightCharacterStore(driver)
         val weapons = DndStatsDatabase(driver).weaponRecordQueries
-        val id = store.save(Character("Aria", "Elf", "Paladin", 1).addWeapon(longsword))
+        val id = store.save(Character(CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1)).addWeapon(longsword))
         assertEquals(1, weapons.count().executeAsOne())
 
         store.delete(id)
@@ -65,9 +68,9 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
         val store = SqlDelightCharacterStore(driver)
         val stored = store.getAll().single()
-        assertEquals("Old Timer", stored.character.basicInfo().name)
+        assertEquals("Old Timer", stored.character.details().name)
         store.update(stored.id, stored.character.addWeapon(longsword))
-        assertEquals(listOf(longsword), store.get(stored.id).weapons())
+        assertEquals(listOf(longsword), assertNotNull(store.get(stored.id)).weapons())
     }
 
     @Test
@@ -106,7 +109,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
         val store = SqlDelightCharacterStore(driver)
         val weapons = DndStatsDatabase(driver).weaponRecordQueries
-        assertEquals(listOf(longsword.id), store.get(characterId).weapons().map { it.id })
+        assertEquals(listOf(longsword.id), assertNotNull(store.get(characterId)).weapons().map { it.id })
         assertEquals(1, weapons.count().executeAsOne())
         store.delete(characterId)
         assertEquals(0, weapons.count().executeAsOne())
@@ -136,12 +139,14 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
     fun `characters survive closing and reopening the database`() {
         val dbFile = File(tempDir, "dnd_stats.db")
         val character = Character(
-            name = "Borin",
-            species = "Dwarf",
-            characterClass = "Fighter",
-            level = 3,
-            abilityScores = AbilityScores(17, 12, 16, 9, 11, 8),
-            armourClassOverride = 16,
+            CharacterDetails(
+                name = "Borin",
+                species = "Dwarf",
+                characterClass = CharacterClass.FIGHTER,
+                level = 3,
+                abilityScores = AbilityScores(17, 12, 16, 9, 11, 8),
+                armourClassOverride = 16,
+            )
         )
 
         val (firstDriver, firstStore) = openFileStore(dbFile)

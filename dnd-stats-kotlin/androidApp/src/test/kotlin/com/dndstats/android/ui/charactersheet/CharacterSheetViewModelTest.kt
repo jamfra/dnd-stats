@@ -1,8 +1,11 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.id
+import com.dndstats.android.ui.weaponId
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.GetCharacterSheet
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -43,12 +47,12 @@ class CharacterSheetViewModelTest {
         assertEquals(emptyList(), io.violations)
     }
 
-    private fun defaultScores() = CreateCharacter.Input.AbilityScoreInput(15, 13, 14, 10, 12, 8)
+    private fun defaultScores() = CharacterInput.AbilityScoreInput(15, 13, 14, 10, 12, 8)
 
     @Test
     fun `loadSheet populates Success state for existing character`() = runTest {
         val output = createCharacter.execute(
-            CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
         )
         val viewModel =
             CharacterSheetViewModel(
@@ -87,7 +91,9 @@ class CharacterSheetViewModelTest {
 
     @Test
     fun `sheet lists the character's weapons`() = runTest {
-        val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
         addWeapon(id, "Axe")
         addWeapon(id, "Hammer")
 
@@ -106,7 +112,9 @@ class CharacterSheetViewModelTest {
 
     @Test
     fun `loadSheet picks up changes made elsewhere`() = runTest {
-        val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
         val viewModel =
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
@@ -126,7 +134,9 @@ class CharacterSheetViewModelTest {
 
     @Test
     fun `confirming weapon delete removes it`() = runTest {
-        val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
         val axeId = addWeapon(id, "Axe")
         addWeapon(id, "Hammer")
         val viewModel =
@@ -152,7 +162,9 @@ class CharacterSheetViewModelTest {
 
     @Test
     fun `cancelling weapon delete keeps it`() = runTest {
-        val id = createCharacter.execute(CreateCharacter.Input("Thorin", "Dwarf", "Fighter", 3, defaultScores())).id
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
         val axeId = addWeapon(id, "Axe")
         val viewModel =
             CharacterSheetViewModel(
@@ -169,6 +181,6 @@ class CharacterSheetViewModelTest {
 
         val state = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value)
         assertNull(state.pendingDeleteWeapon)
-        assertTrue(store.get(id).weapons().isNotEmpty())
+        assertTrue(assertNotNull(store.get(id)).weapons().isNotEmpty())
     }
 }

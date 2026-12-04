@@ -1,5 +1,6 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.Character
 import com.dndstats.domain.ScoreName
 import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
@@ -7,7 +8,11 @@ import kotlin.uuid.Uuid
 class GetCharacterSheet(private val store: CharacterStore) {
     data class Input(val id: Uuid)
 
-    data class Output(val sheet: SheetDto)
+    sealed interface Output {
+        data class Found(val sheet: SheetDto) : Output
+
+        data object NotFound : Output
+    }
 
     @Serializable
     data class SheetDto(
@@ -45,12 +50,13 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val proficient: Boolean,
     )
 
-    fun execute(input: Input): Output {
-        val character = store.get(input.id)
-        val info = character.basicInfo()
+    fun execute(input: Input): Output = store.get(input.id)?.let { Output.Found(it.toSheet()) } ?: Output.NotFound
+
+    private fun Character.toSheet(): SheetDto {
+        val info = details()
 
         val abilityScores = ScoreName.entries.associate { scoreName ->
-            val stat = character.getStat(scoreName)
+            val stat = getStat(scoreName)
             scoreName.name.lowercase() to StatDto(
                 score = stat.score,
                 modifier = stat.modifier,
@@ -59,32 +65,30 @@ class GetCharacterSheet(private val store: CharacterStore) {
             )
         }
 
-        return Output(
-            sheet = SheetDto(
-                name = info.name,
-                species = info.species,
-                level = info.level,
-                characterClass = info.characterClass,
-                proficiencyBonus = character.proficiencyBonus(),
-                abilityScores = abilityScores,
-                hitpoints = character.hitpoints(),
-                armourClass = character.armourClass(),
-                armourClassOverride = info.armourClassOverride,
-                equipped = null,
-                weapons = character.weapons().map { weapon ->
-                    WeaponDto(
-                        id = weapon.id.toString(),
-                        name = weapon.name,
-                        diceCount = weapon.damageDice.count,
-                        dieSize = weapon.damageDice.dieSize,
-                        damageDice = weapon.damageDice.toString(),
-                        damageType = weapon.damageType.displayName,
-                        ability = weapon.ability.displayName,
-                        magicBonus = weapon.magicBonus,
-                        proficient = weapon.proficient,
-                    )
-                },
-            )
+        return SheetDto(
+            name = info.name,
+            species = info.species,
+            level = info.level,
+            characterClass = info.characterClass.displayName,
+            proficiencyBonus = proficiencyBonus(),
+            abilityScores = abilityScores,
+            hitpoints = hitpoints(),
+            armourClass = armourClass(),
+            armourClassOverride = info.armourClassOverride,
+            equipped = null,
+            weapons = weapons().map { weapon ->
+                WeaponDto(
+                    id = weapon.id.toString(),
+                    name = weapon.name,
+                    diceCount = weapon.damageDice.count,
+                    dieSize = weapon.damageDice.dieSize,
+                    damageDice = weapon.damageDice.toString(),
+                    damageType = weapon.damageType.displayName,
+                    ability = weapon.ability.displayName,
+                    magicBonus = weapon.magicBonus,
+                    proficient = weapon.proficient,
+                )
+            },
         )
     }
 }

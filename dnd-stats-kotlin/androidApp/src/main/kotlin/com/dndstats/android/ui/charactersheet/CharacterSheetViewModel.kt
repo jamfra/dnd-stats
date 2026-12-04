@@ -3,6 +3,9 @@ package com.dndstats.android.ui.charactersheet
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dndstats.android.ui.UNEXPECTED_ERROR
+import com.dndstats.android.ui.WEAPON_NOT_FOUND
+import com.dndstats.android.ui.characterNotFound
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import kotlinx.coroutines.CoroutineDispatcher
@@ -43,14 +46,18 @@ class CharacterSheetViewModel(
             if (_uiState.value !is CharacterSheetUiState.Success) {
                 _uiState.update { CharacterSheetUiState.Loading }
             }
-            runCatching {
+            val output = runCatching {
                 withContext(
                     ioDispatcher
                 ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
-            }.fold(
-                onSuccess = { output -> _uiState.update { CharacterSheetUiState.Success(output.sheet) } },
-                onFailure = { e -> _uiState.update { CharacterSheetUiState.Error(e.message ?: "Unknown error") } },
-            )
+            }.getOrNull()
+            _uiState.update {
+                when (output) {
+                    is GetCharacterSheet.Output.Found -> CharacterSheetUiState.Success(output.sheet)
+                    GetCharacterSheet.Output.NotFound -> CharacterSheetUiState.Error(characterNotFound(characterId))
+                    null -> CharacterSheetUiState.Error(UNEXPECTED_ERROR)
+                }
+            }
         }
     }
 
@@ -63,15 +70,18 @@ class CharacterSheetViewModel(
     fun confirmDeleteWeapon() {
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
         viewModelScope.launch {
-            runCatching {
+            val output = runCatching {
                 withContext(
                     ioDispatcher
                 ) { deleteWeapon.execute(DeleteWeapon.Input(Uuid.parse(characterId), Uuid.parse(weapon.id))) }
-            }.onFailure { e ->
-                _uiState.update { CharacterSheetUiState.Error(e.message ?: "Unknown error") }
-                return@launch
+            }.getOrNull()
+            val error = when (output) {
+                DeleteWeapon.Output.Deleted -> null
+                DeleteWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
+                DeleteWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
+                null -> UNEXPECTED_ERROR
             }
-            loadSheet()
+            if (error == null) loadSheet() else _uiState.update { CharacterSheetUiState.Error(error) }
         }
     }
 

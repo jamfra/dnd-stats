@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Weapon
@@ -28,9 +30,11 @@ fun weaponWithId(id: Uuid, name: String = "Longsword") = Weapon(
 )
 
 fun characterWith(vararg weapons: Weapon) = Character(
-    name = "Aria",
-    species = "Elf",
-    characterClass = "Paladin",
-    level = 1,
-    weapons = weapons.toList(),
+    CharacterDetails(
+        name = "Aria",
+        species = "Elf",
+        characterClass = CharacterClass.PALADIN,
+        level = 1,
+    ),
+    weapons = weapons.toList()
 )

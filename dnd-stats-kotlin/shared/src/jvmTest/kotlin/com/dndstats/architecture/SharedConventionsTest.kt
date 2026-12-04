@@ -40,7 +40,9 @@ class SharedConventionsTest {
                 .single { it.name == "execute" }
                 .returnType
                 ?.name
-            returnType == null || returnType == "Unit" || (returnType == "Output" && useCase.hasClass { it.name == "Output" })
+            returnType == null ||
+                returnType == "Unit" ||
+                (returnType == "Output" && (useCase.hasClass { it.name == "Output" } || useCase.hasInterface { it.name == "Output" }))
         }
     }
 
@@ -71,5 +73,28 @@ class SharedConventionsTest {
             .files
             .withPackage("com.dndstats.domain..")
             .assertFalse { file -> file.text.contains("Uuid.random(") }
+    }
+
+    @Test
+    fun `use cases report outcomes instead of throwing`() {
+        Konsist.scopeFromProduction()
+            .files
+            .withPackage("com.dndstats.usecases..")
+            .assertFalse { file -> Regex("""\bthrow\b""").containsMatchIn(file.text) }
+    }
+
+    @Test
+    fun `domain and use cases define no exception types`() {
+        Konsist.scopeFromProduction()
+            .classes()
+            .withPackage("com.dndstats.domain..", "com.dndstats.usecases..")
+            .assertFalse {
+                it.hasParentWithName(
+                    "Exception",
+                    "RuntimeException",
+                    "IllegalStateException",
+                    "IllegalArgumentException"
+                )
+            }
     }
 }

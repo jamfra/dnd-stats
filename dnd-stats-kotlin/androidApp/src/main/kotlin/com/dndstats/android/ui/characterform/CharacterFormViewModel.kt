@@ -3,10 +3,13 @@ package com.dndstats.android.ui.characterform
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dndstats.android.ui.UNEXPECTED_ERROR
+import com.dndstats.android.ui.characterNotFound
+import com.dndstats.android.ui.message
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.ValidationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +31,7 @@ data class CharacterFormUiState(
     val intelligence: String = "10",
     val wisdom: String = "12",
     val charisma: String = "8",
-    val armorClassOverride: String = "",
+    val armourClassOverride: String = "",
     val validationErrors: List<String> = emptyList(),
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
@@ -49,18 +52,19 @@ class CharacterFormViewModel(
     init {
         if (editId != null) {
             viewModelScope.launch {
-                runCatching {
-                    withContext(
-                        ioDispatcher
-                    ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(editId))).sheet }
-                }.fold(
-                    onSuccess = { sheet -> _uiState.update { it.populatedFrom(sheet) } },
-                    onFailure = { e ->
-                        _uiState.update {
-                            it.copy(isLoading = false, validationErrors = listOf(e.message ?: "Character not found"))
-                        }
-                    },
-                )
+                val output = runCatching {
+                    withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(editId))) }
+                }.getOrNull()
+                _uiState.update {
+                    when (output) {
+                        is GetCharacterSheet.Output.Found -> it.populatedFrom(output.sheet)
+                        GetCharacterSheet.Output.NotFound -> it.copy(
+                            isLoading = false,
+                            validationErrors = listOf(characterNotFound(editId))
+                        )
+                        null -> it.copy(isLoading = false, validationErrors = listOf(UNEXPECTED_ERROR))
+                    }
+                }
             }
         }
     }
@@ -77,7 +81,7 @@ class CharacterFormViewModel(
     fun onIntelligenceChange(value: String) = _uiState.update { it.copy(intelligence = value) }
     fun onWisdomChange(value: String) = _uiState.update { it.copy(wisdom = value) }
     fun onCharismaChange(value: String) = _uiState.update { it.copy(charisma = value) }
-    fun onArmorClassOverrideChange(value: String) = _uiState.update { it.copy(armorClassOverride = value) }
+    fun onArmourClassOverrideChange(value: String) = _uiState.update { it.copy(armourClassOverride = value) }
 
     // ── Submit ───────────────────────────────────────────────────────────────
 
@@ -85,67 +89,39 @@ class CharacterFormViewModel(
         if (_uiState.value.isLoading) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
-            val state = _uiState.value
-            runCatching {
-                val abilityScores = CreateCharacter.Input.AbilityScoreInput(
-                    strength = state.strength.toIntOrNull() ?: 0,
-                    dexterity = state.dexterity.toIntOrNull() ?: 0,
-                    constitution = state.constitution.toIntOrNull() ?: 0,
-                    intelligence = state.intelligence.toIntOrNull() ?: 0,
-                    wisdom = state.wisdom.toIntOrNull() ?: 0,
-                    charisma = state.charisma.toIntOrNull() ?: 0,
-                )
-                val armorOverride = state.armorClassOverride.toIntOrNull()
-
-                withContext(ioDispatcher) {
-                    if (editId == null) {
-                        // Create
-                        val output = createCharacter.execute(
-                            CreateCharacter.Input(
-                                name = state.name,
-                                species = state.species,
-                                characterClass = state.characterClass,
-                                level = state.level.toIntOrNull() ?: 0,
-                                abilityScores = abilityScores,
-                            )
-                        )
-                        output.id.toString()
-                    } else {
-                        // Edit
-                        editCharacter.execute(
-                            EditCharacter.Input(
-                                id = Uuid.parse(editId),
-                                name = state.name,
-                                species = state.species,
-                                characterClass = state.characterClass,
-                                level = state.level.toIntOrNull() ?: 0,
-                                abilityScores = EditCharacter.Input.AbilityScoreInput(
-                                    strength = abilityScores.strength,
-                                    dexterity = abilityScores.dexterity,
-                                    constitution = abilityScores.constitution,
-                                    intelligence = abilityScores.intelligence,
-                                    wisdom = abilityScores.wisdom,
-                                    charisma = abilityScores.charisma,
-                                ),
-                                armorClassOverride = armorOverride,
-                            )
-                        )
-                        editId
-                    }
+            val input = _uiState.value.toCharacterInput()
+            val result = runCatching {
+                withContext(
+                    ioDispatcher
+                ) { save(input) }
+            }.getOrElse { SaveResult.Failed(listOf(UNEXPECTED_ERROR)) }
+            _uiState.update {
+                when (result) {
+                    is SaveResult.Saved -> it.copy(isSubmitting = false, submittedId = result.id)
+                    is SaveResult.Failed -> it.copy(isSubmitting = false, validationErrors = result.errors)
                 }
-            }.fold(
-                onSuccess = { resultId ->
-                    _uiState.update { it.copy(isSubmitting = false, submittedId = resultId) }
-                },
-                onFailure = { e ->
-                    val errors = when (e) {
-                        is ValidationException -> e.errors
-                        else -> listOf(e.message ?: "An unexpected error occurred")
-                    }
-                    _uiState.update { it.copy(isSubmitting = false, validationErrors = errors) }
-                },
-            )
+            }
         }
+    }
+
+    private fun save(input: CharacterInput): SaveResult =
+        if (editId == null) {
+            when (val output = createCharacter.execute(CreateCharacter.Input(input))) {
+                is CreateCharacter.Output.Created -> SaveResult.Saved(output.id.toString())
+                is CreateCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
+            }
+        } else {
+            when (val output = editCharacter.execute(EditCharacter.Input(Uuid.parse(editId), input))) {
+                EditCharacter.Output.Edited -> SaveResult.Saved(editId)
+                is EditCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
+                EditCharacter.Output.NotFound -> SaveResult.Failed(listOf(characterNotFound(editId)))
+            }
+        }
+
+    private sealed interface SaveResult {
+        data class Saved(val id: String) : SaveResult
+
+        data class Failed(val errors: List<String>) : SaveResult
     }
 
     class Factory(
@@ -173,7 +149,26 @@ private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.SheetDto
         intelligence = score("intelligence"),
         wisdom = score("wisdom"),
         charisma = score("charisma"),
-        armorClassOverride = sheet.armourClassOverride?.toString() ?: "",
+        armourClassOverride = sheet.armourClassOverride?.toString() ?: "",
         isLoading = false,
+    )
+}
+
+private fun CharacterFormUiState.toCharacterInput(): CharacterInput {
+    fun int(value: String) = value.toIntOrNull() ?: 0
+    return CharacterInput(
+        name = name,
+        species = species,
+        characterClass = characterClass,
+        level = int(level),
+        abilityScores = CharacterInput.AbilityScoreInput(
+            strength = int(strength),
+            dexterity = int(dexterity),
+            constitution = int(constitution),
+            intelligence = int(intelligence),
+            wisdom = int(wisdom),
+            charisma = int(charisma),
+        ),
+        armourClassOverride = if (armourClassOverride.isBlank()) null else armourClassOverride.toIntOrNull() ?: -1,
     )
 }

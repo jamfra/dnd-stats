@@ -1,0 +1,108 @@
+package com.dndstats.domain
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
+
+class CharacterDetailsTest {
+
+    private val validScores: Validated<AbilityScores, CharacterError> = Validated.Valid(AbilityScores.default())
+
+    private fun validate(
+        name: String = "Aria",
+        species: String = "Elf",
+        characterClass: String = "Paladin",
+        level: Int = 1,
+        abilityScores: Validated<AbilityScores, CharacterError> = validScores,
+        armourClassOverride: Int? = null,
+    ) = CharacterDetails.validate(name, species, characterClass, level, abilityScores, armourClassOverride)
+
+    private fun errorsOf(result: Validated<CharacterDetails, CharacterError>): List<CharacterError> =
+        assertIs<Validated.Invalid<CharacterError>>(result).errors
+
+    @Test
+    fun `valid input produces trimmed details with a parsed class`() {
+        val result = validate(
+            name = "  Aria ",
+            species = " Elf ",
+            characterClass = " paladin ",
+            armourClassOverride = 16
+        )
+
+        assertEquals(
+            CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, AbilityScores.default(), 16),
+            assertIs<Validated.Valid<CharacterDetails>>(result).value,
+        )
+    }
+
+    @Test
+    fun `rejects blank name`() = assertEquals(listOf(CharacterError.NameRequired), errorsOf(validate(name = "   ")))
+
+    @Test
+    fun `rejects name over 50 characters`() =
+        assertEquals(listOf(CharacterError.NameTooLong(50)), errorsOf(validate(name = "a".repeat(51))))
+
+    @Test
+    fun `rejects species over 50 characters`() =
+        assertEquals(listOf(CharacterError.SpeciesTooLong(50)), errorsOf(validate(species = "a".repeat(51))))
+
+    @Test
+    fun `rejects unknown class`() = assertEquals(
+        listOf(CharacterError.UnknownClass),
+        errorsOf(validate(characterClass = "Pirate"))
+    )
+
+    @Test
+    fun `rejects level outside 1 to 20`() {
+        assertEquals(listOf(CharacterError.LevelOutOfRange(1..20)), errorsOf(validate(level = 0)))
+        assertEquals(listOf(CharacterError.LevelOutOfRange(1..20)), errorsOf(validate(level = 21)))
+    }
+
+    @Test
+    fun `rejects armour class override outside 1 to 30`() {
+        assertEquals(
+            listOf(CharacterError.ArmourClassOverrideOutOfRange(1..30)),
+            errorsOf(validate(armourClassOverride = 0))
+        )
+        assertEquals(
+            listOf(CharacterError.ArmourClassOverrideOutOfRange(1..30)),
+            errorsOf(validate(armourClassOverride = 31))
+        )
+    }
+
+    @Test
+    fun `reports every error in field order including ability score errors`() {
+        val scoreError = CharacterError.AbilityScoreOutOfRange(ScoreName.STRENGTH, 1..30)
+
+        val result = validate(
+            name = "",
+            species = "a".repeat(51),
+            characterClass = "",
+            level = 25,
+            abilityScores = Validated.Invalid(listOf(scoreError)),
+            armourClassOverride = 35,
+        )
+
+        assertEquals(
+            listOf(
+                CharacterError.NameRequired,
+                CharacterError.SpeciesTooLong(50),
+                CharacterError.UnknownClass,
+                CharacterError.LevelOutOfRange(1..20),
+                scoreError,
+                CharacterError.ArmourClassOverrideOutOfRange(1..30),
+            ),
+            errorsOf(result),
+        )
+    }
+
+    @Test
+    fun `cannot be constructed with invalid values`() {
+        assertFailsWith<IllegalArgumentException> { CharacterDetails("", "Elf", CharacterClass.PALADIN, 1) }
+        assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 0) }
+        assertFailsWith<IllegalArgumentException> {
+            CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, armourClassOverride = 31)
+        }
+    }
+}

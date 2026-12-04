@@ -2,17 +2,19 @@ package com.dndstats.gateways
 
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
-import com.dndstats.usecases.CharacterNotFoundException
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -21,10 +23,12 @@ abstract class CharacterStoreContractTest {
     abstract fun createStore(): CharacterStore
 
     private fun createCharacter(name: String) = Character(
-        name = name,
-        species = "Human",
-        characterClass = "Paladin",
-        level = 1,
+        CharacterDetails(
+            name = name,
+            species = "Human",
+            characterClass = CharacterClass.PALADIN,
+            level = 1,
+        )
     )
 
     @Test
@@ -43,11 +47,11 @@ abstract class CharacterStoreContractTest {
         val all = store.getAll()
         assertEquals(3, all.size)
         assertEquals(id1, all[0].id)
-        assertEquals("Aria", all[0].character.basicInfo().name)
+        assertEquals("Aria", all[0].character.details().name)
         assertEquals(id2, all[1].id)
-        assertEquals("Borin", all[1].character.basicInfo().name)
+        assertEquals("Borin", all[1].character.details().name)
         assertEquals(id3, all[2].id)
-        assertEquals("Cass", all[2].character.basicInfo().name)
+        assertEquals("Cass", all[2].character.details().name)
     }
 
     @Test
@@ -58,9 +62,7 @@ abstract class CharacterStoreContractTest {
         val deleted = store.delete(id)
         assertTrue(deleted)
         assertTrue(store.getAll().isEmpty())
-        assertFailsWith<CharacterNotFoundException> {
-            store.get(id)
-        }
+        assertNull(store.get(id))
     }
 
     @Test
@@ -79,7 +81,7 @@ abstract class CharacterStoreContractTest {
         val result = store.update(id, updatedCharacter)
 
         assertTrue(result)
-        assertEquals("Aria the Great", store.get(id).basicInfo().name)
+        assertEquals("Aria the Great", assertNotNull(store.get(id)).details().name)
     }
 
     @Test
@@ -94,17 +96,19 @@ abstract class CharacterStoreContractTest {
     fun `get returns saved character with all stats intact`() {
         val store = createStore()
         val character = Character(
-            name = "Aria",
-            species = "Elf",
-            characterClass = "Wizard",
-            level = 7,
-            abilityScores = AbilityScores(8, 14, 13, 18, 12, 10),
-            armourClassOverride = 15,
+            CharacterDetails(
+                name = "Aria",
+                species = "Elf",
+                characterClass = CharacterClass.WIZARD,
+                level = 7,
+                abilityScores = AbilityScores(8, 14, 13, 18, 12, 10),
+                armourClassOverride = 15,
+            )
         )
 
         val id = store.save(character)
 
-        val loaded = store.get(id)
+        val loaded = assertNotNull(store.get(id))
         assertEquals(character, loaded)
         assertEquals(18, loaded.getStat(ScoreName.INTELLIGENCE).score)
         assertEquals(15, loaded.armourClass())
@@ -115,13 +119,13 @@ abstract class CharacterStoreContractTest {
         val store = createStore()
         val id = store.save(createCharacter("Aria"))
 
-        assertEquals(null, store.get(id).basicInfo().armourClassOverride)
+        assertEquals(null, assertNotNull(store.get(id)).details().armourClassOverride)
     }
 
     @Test
-    fun `get unknown id throws`() {
+    fun `get unknown id returns null`() {
         val store = createStore()
-        assertFailsWith<CharacterNotFoundException> { store.get(Uuid.random()) }
+        assertNull(store.get(Uuid.random()))
     }
 
     @Test
@@ -129,12 +133,14 @@ abstract class CharacterStoreContractTest {
         val store = createStore()
         val id = store.save(createCharacter("Aria"))
         val updated = Character(
-            name = "Aria",
-            species = "Human",
-            characterClass = "Paladin",
-            level = 5,
-            abilityScores = AbilityScores(16, 10, 14, 8, 12, 17),
-            armourClassOverride = 18,
+            CharacterDetails(
+                name = "Aria",
+                species = "Human",
+                characterClass = CharacterClass.PALADIN,
+                level = 5,
+                abilityScores = AbilityScores(16, 10, 14, 8, 12, 17),
+                armourClassOverride = 18,
+            )
         )
 
         store.update(id, updated)
@@ -160,7 +166,7 @@ abstract class CharacterStoreContractTest {
 
         val id = store.save(createCharacter("Aria").addWeapon(bow).addWeapon(dagger))
 
-        assertEquals(listOf(bow, dagger), store.get(id).weapons())
+        assertEquals(listOf(bow, dagger), assertNotNull(store.get(id)).weapons())
         assertEquals(listOf(bow, dagger), store.getAll().single().character.weapons())
     }
 
@@ -174,7 +180,7 @@ abstract class CharacterStoreContractTest {
 
         store.update(id, character.removeWeapon(bow.id).replaceWeapon(dagger.copy(name = "Stiletto")))
 
-        assertEquals(listOf(dagger.copy(name = "Stiletto")), store.get(id).weapons())
+        assertEquals(listOf(dagger.copy(name = "Stiletto")), assertNotNull(store.get(id)).weapons())
     }
 
     @Test
@@ -184,8 +190,8 @@ abstract class CharacterStoreContractTest {
         val ariaId = store.save(createCharacter("Aria").addWeapon(bow))
         val borinId = store.save(createCharacter("Borin"))
 
-        assertEquals(listOf(bow), store.get(ariaId).weapons())
-        assertTrue(store.get(borinId).weapons().isEmpty())
+        assertEquals(listOf(bow), assertNotNull(store.get(ariaId)).weapons())
+        assertTrue(assertNotNull(store.get(borinId)).weapons().isEmpty())
     }
 }
 

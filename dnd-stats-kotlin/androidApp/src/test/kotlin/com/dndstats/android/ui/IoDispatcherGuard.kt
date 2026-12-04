@@ -30,7 +30,7 @@ class IoDispatcherGuard(delegate: CoroutineDispatcher) {
 
     fun guard(store: CharacterStore): CharacterStore = object : CharacterStore {
         override fun save(character: Character): Uuid = check("save") { store.save(character) }
-        override fun get(id: Uuid): Character = check("get") { store.get(id) }
+        override fun get(id: Uuid): Character? = check("get") { store.get(id) }
         override fun getAll(): List<StoredCharacter> = check("getAll") { store.getAll() }
         override fun delete(id: Uuid): Boolean = check("delete") { store.delete(id) }
         override fun update(id: Uuid, character: Character): Boolean = check("update") { store.update(id, character) }

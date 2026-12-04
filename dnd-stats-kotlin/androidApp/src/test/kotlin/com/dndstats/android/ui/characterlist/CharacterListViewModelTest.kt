@@ -1,7 +1,9 @@
 package com.dndstats.android.ui.characterlist
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
@@ -44,16 +46,18 @@ class CharacterListViewModelTest {
         assertEquals(emptyList(), io.violations)
     }
 
-    private fun defaultScores() = CreateCharacter.Input.AbilityScoreInput(15, 13, 14, 10, 12, 8)
+    private fun defaultScores() = CharacterInput.AbilityScoreInput(15, 13, 14, 10, 12, 8)
 
     private fun createTestCharacter(name: String = "Aragorn") =
         createCharacter.execute(
             CreateCharacter.Input(
-                name = name,
-                species = "Human",
-                characterClass = "Fighter",
-                level = 5,
-                abilityScores = defaultScores(),
+                CharacterInput(
+                    name = name,
+                    species = "Human",
+                    characterClass = "Fighter",
+                    level = 5,
+                    abilityScores = defaultScores()
+                )
             )
         )
 

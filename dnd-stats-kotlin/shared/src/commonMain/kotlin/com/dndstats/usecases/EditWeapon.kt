@@ -1,18 +1,31 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.Validated
+import com.dndstats.domain.Weapon
 import kotlin.uuid.Uuid
 
 class EditWeapon(private val store: CharacterStore) {
     data class Input(val characterId: Uuid, val weaponId: Uuid, val weapon: WeaponInput)
 
-    fun execute(input: Input) {
-        val weapon = input.weapon.toWeapon(input.weaponId)
-        val character = store.get(input.characterId)
-        if (!character.hasWeapon(input.weaponId)) {
-            throw WeaponNotFoundException(input.weaponId)
-        }
-        if (!store.update(input.characterId, character.replaceWeapon(weapon))) {
-            throw CharacterNotFoundException(input.characterId)
-        }
+    sealed interface Output {
+        data object Edited : Output
+
+        data class Invalid(val errors: List<WeaponInputError>) : Output
+
+        data object CharacterNotFound : Output
+
+        data object WeaponNotFound : Output
+    }
+
+    fun execute(input: Input): Output = when (val weapon = input.weapon.toWeapon(input.weaponId)) {
+        is Validated.Invalid -> Output.Invalid(weapon.errors)
+        is Validated.Valid -> replace(input.characterId, weapon.value)
+    }
+
+    private fun replace(characterId: Uuid, weapon: Weapon): Output {
+        val character = store.get(characterId) ?: return Output.CharacterNotFound
+        if (!character.hasWeapon(weapon.id)) return Output.WeaponNotFound
+        val updated = store.update(characterId, character.replaceWeapon(weapon))
+        return if (updated) Output.Edited else Output.CharacterNotFound
     }
 }

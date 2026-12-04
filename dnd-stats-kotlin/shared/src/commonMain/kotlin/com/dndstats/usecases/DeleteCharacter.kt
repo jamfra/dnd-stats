@@ -3,13 +3,13 @@ package com.dndstats.usecases
 import kotlin.uuid.Uuid
 
 class DeleteCharacter(private val store: CharacterStore) {
-
     data class Input(val id: Uuid)
 
-    fun execute(input: Input) {
-        val deleted = store.delete(input.id)
-        if (!deleted) {
-            throw CharacterNotFoundException(input.id)
-        }
+    sealed interface Output {
+        data object Deleted : Output
+
+        data object NotFound : Output
     }
+
+    fun execute(input: Input): Output = if (store.delete(input.id)) Output.Deleted else Output.NotFound
 }

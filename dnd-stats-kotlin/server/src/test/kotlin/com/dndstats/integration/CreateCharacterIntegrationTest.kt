@@ -5,6 +5,7 @@ import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -59,6 +60,26 @@ class CreateCharacterIntegrationTest {
             Regex("""^/character/[0-9a-f-]{36}$""").matches(location),
             "Expected UUID redirect, got: $location",
         )
+    }
+
+    @Test
+    fun `POST createCharacter with an armour class override uses it on the sheet`() = withApp {
+        val created = client.post("/createCharacter") {
+            contentType(ContentType.Application.FormUrlEncoded)
+            setBody(
+                "name=Bob&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armourClassOverride=17"
+            )
+        }
+        val location = created.headers[HttpHeaders.Location]!!
+
+        val html = client.get(location) { header(HttpHeaders.Accept, "text/html") }.bodyAsText()
+
+        assertTrue(html.contains("Armour class: 17"), html)
+    }
+
+    @Test
+    fun `GET createCharacter includes an armour class override field`() = withApp {
+        assertTrue(client.get("/createCharacter").bodyAsText().contains("name=\"armourClassOverride\""))
     }
 
     @Test
@@ -121,7 +142,7 @@ class CreateCharacterIntegrationTest {
 
             assertTrue(html.contains("Proficiency bonus: +2"))
             assertTrue(html.contains("Hit points: 11"))
-            assertTrue(html.contains("Armor class: 9"))
+            assertTrue(html.contains("Armour class: 9"))
 
             assertTrue(html.contains("Strength: 15 (+2)"))
             assertTrue(html.contains("Dexterity: 8 (-1)"))
@@ -145,15 +166,18 @@ class CreateCharacterIntegrationTest {
     fun `full create and get character flow via JSON API`() {
         val store = InMemoryCharacterStore()
         val useCases = buildUseCases(store)
-        val id = useCases.createCharacter.execute(
+        val output = useCases.createCharacter.execute(
             CreateCharacter.Input(
-                name = "test",
-                species = "human",
-                characterClass = "paladin",
-                level = 1,
-                abilityScores = CreateCharacter.Input.AbilityScoreInput(15, 8, 13, 10, 12, 14),
+                CharacterInput(
+                    name = "test",
+                    species = "human",
+                    characterClass = "paladin",
+                    level = 1,
+                    abilityScores = CharacterInput.AbilityScoreInput(15, 8, 13, 10, 12, 14),
+                ),
             )
-        ).id
+        )
+        val id = (output as CreateCharacter.Output.Created).id
 
         testApplication {
             application {
@@ -171,7 +195,7 @@ class CreateCharacterIntegrationTest {
             val sheet = json["sheet"]?.jsonObject ?: json
 
             assertEquals("test", sheet["name"]?.jsonPrimitive?.content)
-            assertEquals("paladin", sheet["characterClass"]?.jsonPrimitive?.content)
+            assertEquals("Paladin", sheet["characterClass"]?.jsonPrimitive?.content)
             assertEquals(2, sheet["proficiencyBonus"]?.jsonPrimitive?.int)
             assertEquals(11, sheet["hitpoints"]?.jsonPrimitive?.int)
             assertEquals(9, sheet["armourClass"]?.jsonPrimitive?.int)

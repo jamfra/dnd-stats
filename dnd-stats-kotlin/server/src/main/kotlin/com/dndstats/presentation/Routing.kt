@@ -8,22 +8,20 @@ import com.dndstats.presentation.views.characterSheetPage
 import com.dndstats.presentation.views.deleteConfirmationPage
 import com.dndstats.presentation.views.weaponFormPage
 import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.ValidationException
 import com.dndstats.usecases.WeaponInput
-import com.dndstats.usecases.WeaponNotFoundException
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import kotlinx.html.HTML
 
 fun Application.configureRouting(useCases: UseCases) {
     routing {
@@ -45,125 +43,53 @@ fun Application.configureRouting(useCases: UseCases) {
         }
 
         post("/createCharacter") {
-            val params = call.receiveParameters()
-            val name = params["name"].orEmpty()
-            val species = params["species"].orEmpty()
-            val characterClass = params["characterClass"] ?: params["class"].orEmpty()
-            val level = params["level"]?.toIntOrNull() ?: 0
-            val strength = params["strength"]?.toIntOrNull() ?: 0
-            val dexterity = params["dexterity"]?.toIntOrNull() ?: 0
-            val constitution = params["constitution"]?.toIntOrNull() ?: 0
-            val intelligence = params["intelligence"]?.toIntOrNull() ?: 0
-            val wisdom = params["wisdom"]?.toIntOrNull() ?: 0
-            val charisma = params["charisma"]?.toIntOrNull() ?: 0
-
-            try {
-                val result = useCases.createCharacter.execute(
-                    CreateCharacter.Input(
-                        name = name,
-                        species = species,
-                        characterClass = characterClass,
-                        level = level,
-                        abilityScores = CreateCharacter.Input.AbilityScoreInput(
-                            strength = strength,
-                            dexterity = dexterity,
-                            constitution = constitution,
-                            intelligence = intelligence,
-                            wisdom = wisdom,
-                            charisma = charisma,
-                        ),
-                    )
-                )
-
-                call.respondRedirect("/character/${result.id}")
-            } catch (e: ValidationException) {
-                if (call.acceptsJson()) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("errors" to e.errors))
-                } else {
-                    call.respondHtml(HttpStatusCode.BadRequest) {
-                        characterFormPage(errors = e.errors)
-                    }
+            val input = call.receiveParameters().toCharacterInput()
+            when (val output = useCases.createCharacter.execute(CreateCharacter.Input(input))) {
+                is CreateCharacter.Output.Created -> call.respondRedirect("/character/${output.id}")
+                is CreateCharacter.Output.Invalid -> {
+                    val messages = output.errors.map { it.message() }
+                    call.respondValidationErrors(messages) { characterFormPage(errors = messages) }
                 }
             }
         }
 
         get("/character/{id}") {
             val id = call.receiveUuid() ?: return@get
-            val output = useCases.getCharacterSheet.execute(
-                GetCharacterSheet.Input(id = id)
-            )
-
-            if (call.acceptsHtml()) {
-                call.respondHtml(HttpStatusCode.OK) {
-                    characterSheetPage(id, output.sheet)
-                }
-            } else {
-                call.respond(HttpStatusCode.OK, output.sheet)
+            when (val output = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+                is GetCharacterSheet.Output.Found ->
+                    if (call.acceptsHtml()) {
+                        call.respondHtml(HttpStatusCode.OK) { characterSheetPage(id, output.sheet) }
+                    } else {
+                        call.respond(HttpStatusCode.OK, output.sheet)
+                    }
+                GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
             }
         }
 
         get("/character/{id}/edit") {
             val id = call.receiveUuid() ?: return@get
-            val output = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id = id))
-            call.respondHtml(HttpStatusCode.OK) {
-                characterEditFormPage(id, output.sheet)
+            when (val output = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+                is GetCharacterSheet.Output.Found -> call.respondHtml(
+                    HttpStatusCode.OK
+                ) { characterEditFormPage(id, output.sheet) }
+                GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
             }
         }
 
         post("/character/{id}/edit") {
             val id = call.receiveUuid() ?: return@post
-            val params = call.receiveParameters()
-            val name = params["name"].orEmpty()
-            val species = params["species"].orEmpty()
-            val characterClass = params["characterClass"] ?: params["class"].orEmpty()
-            val level = params["level"]?.toIntOrNull() ?: 0
-            val strength = params["strength"]?.toIntOrNull() ?: 0
-            val dexterity = params["dexterity"]?.toIntOrNull() ?: 0
-            val constitution = params["constitution"]?.toIntOrNull() ?: 0
-            val intelligence = params["intelligence"]?.toIntOrNull() ?: 0
-            val wisdom = params["wisdom"]?.toIntOrNull() ?: 0
-            val charisma = params["charisma"]?.toIntOrNull() ?: 0
-            val acOverrideParam = params["armorClassOverride"] ?: params["armourClassOverride"]
-            val armorClassOverride = when {
-                acOverrideParam.isNullOrBlank() -> null
-                else -> acOverrideParam.toIntOrNull() ?: -1
-            }
-
-            try {
-                useCases.editCharacter.execute(
-                    EditCharacter.Input(
-                        id = id,
-                        name = name,
-                        species = species,
-                        characterClass = characterClass,
-                        level = level,
-                        abilityScores = EditCharacter.Input.AbilityScoreInput(
-                            strength = strength,
-                            dexterity = dexterity,
-                            constitution = constitution,
-                            intelligence = intelligence,
-                            wisdom = wisdom,
-                            charisma = charisma,
-                        ),
-                        armorClassOverride = armorClassOverride,
-                    )
-                )
-                call.respondRedirect("/character/$id")
-            } catch (e: ValidationException) {
-                if (call.acceptsJson()) {
-                    call.respond(HttpStatusCode.BadRequest, mapOf("errors" to e.errors))
-                } else {
-                    val sheet = runCatching {
-                        useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id)).sheet
-                    }.getOrNull()
-                    if (sheet != null) {
-                        call.respondHtml(HttpStatusCode.BadRequest) {
-                            characterEditFormPage(id, sheet, errors = e.errors)
-                        }
-                    } else {
-                        call.respondHtml(HttpStatusCode.BadRequest) {
-                            characterFormPage(errors = e.errors)
-                        }
+            val input = call.receiveParameters().toCharacterInput()
+            when (val output = useCases.editCharacter.execute(EditCharacter.Input(id = id, character = input))) {
+                EditCharacter.Output.Edited -> call.respondRedirect("/character/$id")
+                EditCharacter.Output.NotFound -> call.respondCharacterNotFound(id)
+                is EditCharacter.Output.Invalid -> {
+                    val messages = output.errors.map { it.message() }
+                    when (val sheet = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+                        is GetCharacterSheet.Output.Found ->
+                            call.respondValidationErrors(
+                                messages
+                            ) { characterEditFormPage(id, sheet.sheet, errors = messages) }
+                        GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
                     }
                 }
             }
@@ -171,42 +97,53 @@ fun Application.configureRouting(useCases: UseCases) {
 
         get("/character/{id}/delete") {
             val id = call.receiveUuid() ?: return@get
-            val output = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id = id))
-
-            call.respondHtml(HttpStatusCode.OK) {
-                deleteConfirmationPage(id, output.sheet.name)
+            when (val output = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+                is GetCharacterSheet.Output.Found -> call.respondHtml(
+                    HttpStatusCode.OK
+                ) { deleteConfirmationPage(id, output.sheet.name) }
+                GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
             }
         }
 
         post("/character/{id}/delete") {
             val id = call.receiveUuid() ?: return@post
-            useCases.deleteCharacter.execute(DeleteCharacter.Input(id = id))
-            call.respondRedirect("/")
+            when (useCases.deleteCharacter.execute(DeleteCharacter.Input(id))) {
+                DeleteCharacter.Output.Deleted -> call.respondRedirect("/")
+                DeleteCharacter.Output.NotFound -> call.respondCharacterNotFound(id)
+            }
         }
 
         get("/character/{id}/weapons/new") {
             val id = call.receiveUuid() ?: return@get
-            useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id = id))
-            call.respondHtml(HttpStatusCode.OK) {
-                weaponFormPage(id, action = "/character/$id/weapons/new", title = "Add Weapon")
+            when (useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+                is GetCharacterSheet.Output.Found -> call.respondHtml(HttpStatusCode.OK) {
+                    weaponFormPage(id, action = "/character/$id/weapons/new", title = "Add Weapon")
+                }
+                GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
             }
         }
 
         post("/character/{id}/weapons/new") {
             val id = call.receiveUuid() ?: return@post
             val values = call.receiveWeaponForm()
-            try {
-                useCases.addWeapon.execute(AddWeapon.Input(characterId = id, weapon = values.toInput()))
-                call.respondRedirect("/character/$id")
-            } catch (e: ValidationException) {
-                call.respondWeaponErrors(e) {
-                    weaponFormPage(
-                        id,
-                        action = "/character/$id/weapons/new",
-                        title = "Add Weapon",
-                        values = values,
-                        errors = e.errors
-                    )
+            when (
+                val output = useCases.addWeapon.execute(
+                    AddWeapon.Input(characterId = id, weapon = values.toInput())
+                )
+            ) {
+                is AddWeapon.Output.Added -> call.respondRedirect("/character/$id")
+                AddWeapon.Output.CharacterNotFound -> call.respondCharacterNotFound(id)
+                is AddWeapon.Output.Invalid -> {
+                    val messages = output.errors.map { it.message() }
+                    call.respondValidationErrors(messages) {
+                        weaponFormPage(
+                            id,
+                            action = "/character/$id/weapons/new",
+                            title = "Add Weapon",
+                            values = values,
+                            errors = messages
+                        )
+                    }
                 }
             }
         }
@@ -214,16 +151,23 @@ fun Application.configureRouting(useCases: UseCases) {
         get("/character/{id}/weapons/{weaponId}/edit") {
             val id = call.receiveUuid() ?: return@get
             val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@get
-            val sheet = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id = id)).sheet
-            val weapon = sheet.weapons.firstOrNull { it.id == weaponId.toString() }
-                ?: throw WeaponNotFoundException(weaponId)
-            call.respondHtml(HttpStatusCode.OK) {
-                weaponFormPage(
-                    id,
-                    action = "/character/$id/weapons/$weaponId/edit",
-                    title = "Edit Weapon",
-                    values = WeaponFormValues.from(weapon),
-                )
+            when (val output = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+                is GetCharacterSheet.Output.Found -> {
+                    val weapon = output.sheet.weapons.firstOrNull { it.id == weaponId.toString() }
+                    if (weapon == null) {
+                        call.respondWeaponNotFound(weaponId)
+                    } else {
+                        call.respondHtml(HttpStatusCode.OK) {
+                            weaponFormPage(
+                                id,
+                                action = "/character/$id/weapons/$weaponId/edit",
+                                title = "Edit Weapon",
+                                values = WeaponFormValues.from(weapon),
+                            )
+                        }
+                    }
+                }
+                GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
             }
         }
 
@@ -231,20 +175,22 @@ fun Application.configureRouting(useCases: UseCases) {
             val id = call.receiveUuid() ?: return@post
             val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@post
             val values = call.receiveWeaponForm()
-            try {
-                useCases.editWeapon.execute(
-                    EditWeapon.Input(characterId = id, weaponId = weaponId, weapon = values.toInput())
-                )
-                call.respondRedirect("/character/$id")
-            } catch (e: ValidationException) {
-                call.respondWeaponErrors(e) {
-                    weaponFormPage(
-                        id,
-                        action = "/character/$id/weapons/$weaponId/edit",
-                        title = "Edit Weapon",
-                        values = values,
-                        errors = e.errors
-                    )
+            val input = EditWeapon.Input(characterId = id, weaponId = weaponId, weapon = values.toInput())
+            when (val output = useCases.editWeapon.execute(input)) {
+                EditWeapon.Output.Edited -> call.respondRedirect("/character/$id")
+                EditWeapon.Output.CharacterNotFound -> call.respondCharacterNotFound(id)
+                EditWeapon.Output.WeaponNotFound -> call.respondWeaponNotFound(weaponId)
+                is EditWeapon.Output.Invalid -> {
+                    val messages = output.errors.map { it.message() }
+                    call.respondValidationErrors(messages) {
+                        weaponFormPage(
+                            id,
+                            action = "/character/$id/weapons/$weaponId/edit",
+                            title = "Edit Weapon",
+                            values = values,
+                            errors = messages,
+                        )
+                    }
                 }
             }
         }
@@ -252,10 +198,33 @@ fun Application.configureRouting(useCases: UseCases) {
         post("/character/{id}/weapons/{weaponId}/delete") {
             val id = call.receiveUuid() ?: return@post
             val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@post
-            useCases.deleteWeapon.execute(DeleteWeapon.Input(characterId = id, weaponId = weaponId))
-            call.respondRedirect("/character/$id")
+            when (useCases.deleteWeapon.execute(DeleteWeapon.Input(characterId = id, weaponId = weaponId))) {
+                DeleteWeapon.Output.Deleted -> call.respondRedirect("/character/$id")
+                DeleteWeapon.Output.CharacterNotFound -> call.respondCharacterNotFound(id)
+                DeleteWeapon.Output.WeaponNotFound -> call.respondWeaponNotFound(weaponId)
+            }
         }
     }
+}
+
+private fun Parameters.toCharacterInput(): CharacterInput {
+    fun int(key: String) = this[key]?.toIntOrNull() ?: 0
+    val armourClassOverride = this["armourClassOverride"]
+    return CharacterInput(
+        name = this["name"].orEmpty(),
+        species = this["species"].orEmpty(),
+        characterClass = this["characterClass"] ?: this["class"].orEmpty(),
+        level = int("level"),
+        abilityScores = CharacterInput.AbilityScoreInput(
+            strength = int("strength"),
+            dexterity = int("dexterity"),
+            constitution = int("constitution"),
+            intelligence = int("intelligence"),
+            wisdom = int("wisdom"),
+            charisma = int("charisma"),
+        ),
+        armourClassOverride = if (armourClassOverride.isNullOrBlank()) null else armourClassOverride.toIntOrNull() ?: -1,
+    )
 }
 
 private suspend fun ApplicationCall.receiveWeaponForm(): WeaponFormValues {
@@ -280,11 +249,3 @@ private fun WeaponFormValues.toInput() = WeaponInput(
     magicBonus = magicBonus.toIntOrNull() ?: -1,
     proficient = proficient,
 )
-
-private suspend fun ApplicationCall.respondWeaponErrors(e: ValidationException, page: HTML.() -> Unit) {
-    if (acceptsJson()) {
-        respond(HttpStatusCode.BadRequest, mapOf("errors" to e.errors))
-    } else {
-        respondHtml(HttpStatusCode.BadRequest, page)
-    }
-}

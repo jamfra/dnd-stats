@@ -36,7 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.CharacterInput
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -139,11 +139,11 @@ fun CharacterFormScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Optional armor class override
+                // Optional armour class override
                 OutlinedTextField(
-                    value = uiState.armorClassOverride,
-                    onValueChange = viewModel::onArmorClassOverrideChange,
-                    label = { Text("Armor Class Override (optional, 1–30)") },
+                    value = uiState.armourClassOverride,
+                    onValueChange = viewModel::onArmourClassOverrideChange,
+                    label = { Text("Armour Class Override (optional, 1–30)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -192,7 +192,7 @@ private fun ClassDropdown(
             expanded = expanded,
             onDismissRequest = { expanded = false },
         ) {
-            CreateCharacter.AVAILABLE_CLASSES.forEach { className ->
+            CharacterInput.AVAILABLE_CLASSES.forEach { className ->
                 DropdownMenuItem(
                     text = { Text(className) },
                     onClick = {

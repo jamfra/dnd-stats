@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -26,8 +28,8 @@ class ListCharactersTest {
     fun `returns characters in creation order with summary fields`() {
         val id1 = Uuid.random()
         val id2 = Uuid.random()
-        val char1 = Character("Aria", "Human", "Paladin", 1)
-        val char2 = Character("Borin", "Dwarf", "Fighter", 5)
+        val char1 = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1))
+        val char2 = Character(CharacterDetails("Borin", "Dwarf", CharacterClass.FIGHTER, 5))
 
         every { store.getAll() } returns listOf(
             StoredCharacter(id1, char1),

@@ -2,9 +2,8 @@ package com.dndstats.usecases
 
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.verify
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import kotlin.uuid.Uuid
 
 class DeleteCharacterTest {
@@ -13,22 +12,18 @@ class DeleteCharacterTest {
     private val deleteCharacter = DeleteCharacter(store)
 
     @Test
-    fun `calls delete on store with given id`() {
+    fun `deletes the character`() {
         val id = Uuid.random()
         every { store.delete(id) } returns true
 
-        deleteCharacter.execute(DeleteCharacter.Input(id))
-
-        verify { store.delete(id) }
+        assertEquals(DeleteCharacter.Output.Deleted, deleteCharacter.execute(DeleteCharacter.Input(id)))
     }
 
     @Test
-    fun `throws CharacterNotFoundException when character to delete is not found`() {
+    fun `reports a character that does not exist`() {
         val id = Uuid.random()
         every { store.delete(id) } returns false
 
-        assertThrows<CharacterNotFoundException> {
-            deleteCharacter.execute(DeleteCharacter.Input(id))
-        }
+        assertEquals(DeleteCharacter.Output.NotFound, deleteCharacter.execute(DeleteCharacter.Input(id)))
     }
 }

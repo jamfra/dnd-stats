@@ -58,7 +58,7 @@ class EditCharacterIntegrationTest {
     }
 
     @Test
-    fun `GET character edit responds with edit form containing pre-populated fields and armor class override`() = withApp {
+    fun `GET character edit responds with edit form containing pre-populated fields and armour class override`() = withApp {
         val characterId = createCharacter(client)
 
         val response = client.get("/character/$characterId/edit")
@@ -73,8 +73,8 @@ class EditCharacterIntegrationTest {
         assertTrue(html.contains("value=\"15\""), "Expected pre-populated strength '15'")
         assertTrue(html.contains("value=\"8\""), "Expected pre-populated dexterity '8'")
         assertTrue(
-            html.contains("name=\"armorClassOverride\"") || html.contains("name=\"armourClassOverride\""),
-            "Expected armor class override field"
+            html.contains("name=\"armourClassOverride\"") || html.contains("name=\"armourClassOverride\""),
+            "Expected armour class override field"
         )
     }
 
@@ -102,18 +102,18 @@ class EditCharacterIntegrationTest {
         assertTrue(html.contains("Level: 5"), "Expected updated level")
         assertTrue(html.contains("Proficiency bonus: +3"), "Expected recalculated proficiency bonus +3 for level 5")
         assertTrue(html.contains("Hit points: 12"), "Expected recalculated hitpoints (10 + con mod +2 = 12)")
-        assertTrue(html.contains("Armor class: 12"), "Expected recalculated armor class (10 + dex mod +2 = 12)")
+        assertTrue(html.contains("Armour class: 12"), "Expected recalculated armour class (10 + dex mod +2 = 12)")
         assertTrue(html.contains("Dexterity: 14 (+2)"), "Expected updated dexterity score and modifier")
     }
 
     @Test
-    fun `POST character edit with armor class override replaces calculated armor class`() = withApp {
+    fun `POST character edit with armour class override replaces calculated armour class`() = withApp {
         val characterId = createCharacter(client)
 
         val editResponse = client.post("/character/$characterId/edit") {
             contentType(ContentType.Application.FormUrlEncoded)
             setBody(
-                "name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armorClassOverride=18"
+                "name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armourClassOverride=18"
             )
         }
         assertEquals(HttpStatusCode.Found, editResponse.status)
@@ -125,7 +125,7 @@ class EditCharacterIntegrationTest {
         assertEquals(HttpStatusCode.OK, sheetResponse.status)
         val html = sheetResponse.bodyAsText()
 
-        assertTrue(html.contains("Armor class: 18"), "Expected overridden armor class 18")
+        assertTrue(html.contains("Armour class: 18"), "Expected overridden armour class 18")
     }
 
     @Test
@@ -135,7 +135,7 @@ class EditCharacterIntegrationTest {
         val editResponse = client.post("/character/$characterId/edit") {
             contentType(ContentType.Application.FormUrlEncoded)
             setBody(
-                "name=&species=Human&characterClass=&level=25&strength=0&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armorClassOverride=35"
+                "name=&species=Human&characterClass=&level=25&strength=0&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armourClassOverride=35"
             )
         }
         assertEquals(HttpStatusCode.BadRequest, editResponse.status)
@@ -146,8 +146,8 @@ class EditCharacterIntegrationTest {
         assertTrue(body.contains("Level"), "Expected error mentioning Level")
         assertTrue(body.contains("Strength"), "Expected error mentioning Strength")
         assertTrue(
-            body.contains("Armor class") || body.contains("Armour class"),
-            "Expected error mentioning Armor class override"
+            body.contains("Armour class") || body.contains("Armour class"),
+            "Expected error mentioning Armour class override"
         )
     }
 }

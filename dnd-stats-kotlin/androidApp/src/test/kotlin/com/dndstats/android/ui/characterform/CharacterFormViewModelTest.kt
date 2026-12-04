@@ -1,7 +1,9 @@
 package com.dndstats.android.ui.characterform
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
@@ -73,6 +75,30 @@ class CharacterFormViewModelTest {
     }
 
     @Test
+    fun `create saves the armour class override`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm()
+        viewModel.onArmourClassOverrideChange("17")
+        viewModel.submit()
+        advanceUntilIdle()
+
+        val id = Uuid.parse(assertNotNull(viewModel.uiState.value.submittedId))
+        assertEquals(17, assertNotNull(store.get(id)).details().armourClassOverride)
+    }
+
+    @Test
+    fun `non-numeric armour class override is reported rather than ignored`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm()
+        viewModel.onArmourClassOverrideChange("abc")
+        viewModel.submit()
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.submittedId)
+        assertEquals(listOf("Armour class override must be between 1 and 30"), viewModel.uiState.value.validationErrors)
+    }
+
+    @Test
     fun `submit with valid input creates character and sets submittedId`() = runTest {
         val viewModel = buildViewModel()
         viewModel.fillValidForm()
@@ -125,11 +151,13 @@ class CharacterFormViewModelTest {
         // First create a character
         val created = createCharacter.execute(
             CreateCharacter.Input(
-                name = "Sauron",
-                species = "Maia",
-                characterClass = "Warlock",
-                level = 20,
-                abilityScores = CreateCharacter.Input.AbilityScoreInput(20, 14, 20, 20, 16, 20),
+                CharacterInput(
+                    name = "Sauron",
+                    species = "Maia",
+                    characterClass = "Warlock",
+                    level = 20,
+                    abilityScores = CharacterInput.AbilityScoreInput(20, 14, 20, 20, 16, 20)
+                )
             )
         )
         val id = created.id.toString()
@@ -153,7 +181,7 @@ class CharacterFormViewModelTest {
         viewModel.onClassChange("Fighter")
         viewModel.onLevelChange("7")
         viewModel.onStrengthChange("18")
-        viewModel.onArmorClassOverrideChange("15")
+        viewModel.onArmourClassOverrideChange("15")
 
         val state = viewModel.uiState.value
         assertEquals("Gimli", state.name)
@@ -161,29 +189,33 @@ class CharacterFormViewModelTest {
         assertEquals("Fighter", state.characterClass)
         assertEquals("7", state.level)
         assertEquals("18", state.strength)
-        assertEquals("15", state.armorClassOverride)
+        assertEquals("15", state.armourClassOverride)
     }
 
     @Test
     fun `edit mode pre-fills the form with the existing character`() = runTest {
         val id = createCharacter.execute(
             CreateCharacter.Input(
-                name = "Legolas",
-                species = "Elf",
-                characterClass = "Ranger",
-                level = 6,
-                abilityScores = CreateCharacter.Input.AbilityScoreInput(11, 18, 12, 13, 15, 9),
+                CharacterInput(
+                    name = "Legolas",
+                    species = "Elf",
+                    characterClass = "Ranger",
+                    level = 6,
+                    abilityScores = CharacterInput.AbilityScoreInput(11, 18, 12, 13, 15, 9)
+                )
             )
         ).id
         editCharacter.execute(
             EditCharacter.Input(
                 id = id,
-                name = "Legolas",
-                species = "Elf",
-                characterClass = "Ranger",
-                level = 6,
-                abilityScores = EditCharacter.Input.AbilityScoreInput(11, 18, 12, 13, 15, 9),
-                armorClassOverride = 17,
+                character = CharacterInput(
+                    name = "Legolas",
+                    species = "Elf",
+                    characterClass = "Ranger",
+                    level = 6,
+                    abilityScores = CharacterInput.AbilityScoreInput(11, 18, 12, 13, 15, 9),
+                    armourClassOverride = 17
+                ),
             )
         )
 
@@ -203,7 +235,7 @@ class CharacterFormViewModelTest {
         assertEquals("13", state.intelligence)
         assertEquals("15", state.wisdom)
         assertEquals("9", state.charisma)
-        assertEquals("17", state.armorClassOverride)
+        assertEquals("17", state.armourClassOverride)
     }
 
     @Test
@@ -222,11 +254,13 @@ class CharacterFormViewModelTest {
     fun `submit is ignored while the character is still loading`() = runTest {
         val id = createCharacter.execute(
             CreateCharacter.Input(
-                "Gandalf",
-                "Maia",
-                "Wizard",
-                20,
-                CreateCharacter.Input.AbilityScoreInput(10, 12, 14, 20, 18, 16)
+                CharacterInput(
+                    "Gandalf",
+                    "Maia",
+                    "Wizard",
+                    20,
+                    CharacterInput.AbilityScoreInput(10, 12, 14, 20, 18, 16)
+                )
             )
         ).id
 
@@ -235,7 +269,7 @@ class CharacterFormViewModelTest {
         advanceUntilIdle()
 
         assertNull(viewModel.uiState.value.submittedId)
-        assertEquals("Gandalf", store.get(id).basicInfo().name)
+        assertEquals("Gandalf", assertNotNull(store.get(id)).details().name)
     }
 
     @Test

@@ -1,13 +1,13 @@
 package com.dndstats.presentation.views
 
-import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.GetCharacterSheet
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 
 fun HTML.characterFormPage(
     errors: List<String> = emptyList(),
-    availableClasses: List<String> = CreateCharacter.AVAILABLE_CLASSES,
+    availableClasses: List<String> = CharacterInput.AVAILABLE_CLASSES,
 ) {
     body {
         p {
@@ -157,6 +157,18 @@ fun HTML.characterFormPage(
                 }
             }
 
+            div {
+                label {
+                    htmlFor = "armourClassOverride"
+                    +"Armour class override: "
+                }
+                numberInput(name = "armourClassOverride") {
+                    id = "armourClassOverride"
+                    min = "1"
+                    max = "30"
+                }
+            }
+
             submitInput { value = "Submit" }
         }
     }
@@ -166,7 +178,7 @@ fun HTML.characterEditFormPage(
     characterId: Uuid,
     sheet: GetCharacterSheet.SheetDto,
     errors: List<String> = emptyList(),
-    availableClasses: List<String> = CreateCharacter.AVAILABLE_CLASSES,
+    availableClasses: List<String> = CharacterInput.AVAILABLE_CLASSES,
 ) {
     body {
         p {
@@ -271,11 +283,11 @@ fun HTML.characterEditFormPage(
 
             div {
                 label {
-                    htmlFor = "armorClassOverride"
-                    +"Armor class override: "
+                    htmlFor = "armourClassOverride"
+                    +"Armour class override: "
                 }
-                numberInput(name = "armorClassOverride") {
-                    id = "armorClassOverride"
+                numberInput(name = "armourClassOverride") {
+                    id = "armourClassOverride"
                     min = "1"
                     max = "30"
                     sheet.armourClassOverride?.let { value = "$it" }

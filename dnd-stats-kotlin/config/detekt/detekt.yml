@@ -6,6 +6,7 @@ complexity:
     threshold: 60
   LongParameterList:
     ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true
   CyclomaticComplexMethod:
     threshold: 15
   TooManyFunctions:
@@ -20,6 +21,8 @@ style:
   MaxLineLength:
     maxLineLength: 140
     excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**']
+  ReturnCount:
+    excludeGuardClauses: true
   MagicNumber:
     ignoreEnums: true
     ignorePropertyDeclaration: true
@@ -31,6 +34,10 @@ style:
       - 'kotlinx.html.*'
 
 formatting:
+  ArgumentListWrapping:
+    maxLineLength: 140
+  ParameterListWrapping:
+    maxLineLength: 140
   MaximumLineLength:
     active: false
   NoWildcardImports:

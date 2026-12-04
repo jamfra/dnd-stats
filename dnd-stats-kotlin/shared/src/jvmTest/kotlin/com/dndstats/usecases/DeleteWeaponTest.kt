@@ -7,7 +7,6 @@ import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.assertThrows
 import kotlin.uuid.Uuid
 
 class DeleteWeaponTest {
@@ -24,28 +23,39 @@ class DeleteWeaponTest {
         every { store.get(characterId) } returns characterWith(sword, bow)
         every { store.update(characterId, capture(captured)) } returns true
 
-        deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id))
-
+        assertEquals(DeleteWeapon.Output.Deleted, deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id)))
         assertEquals(listOf(bow), captured.captured.weapons())
     }
 
     @Test
-    fun `throws WeaponNotFoundException for unknown weapon`() {
+    fun `reports an unknown weapon without saving`() {
         every { store.get(characterId) } returns characterWith(bow)
 
-        assertThrows<WeaponNotFoundException> {
+        assertEquals(
+            DeleteWeapon.Output.WeaponNotFound,
             deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id))
-        }
+        )
         verify(exactly = 0) { store.update(any(), any()) }
     }
 
     @Test
-    fun `throws CharacterNotFoundException when character is deleted before the update`() {
+    fun `reports an unknown character`() {
+        every { store.get(characterId) } returns null
+
+        assertEquals(
+            DeleteWeapon.Output.CharacterNotFound,
+            deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id))
+        )
+    }
+
+    @Test
+    fun `reports character not found when it is deleted before the update`() {
         every { store.get(characterId) } returns characterWith(sword)
         every { store.update(characterId, any()) } returns false
 
-        assertThrows<CharacterNotFoundException> {
+        assertEquals(
+            DeleteWeapon.Output.CharacterNotFound,
             deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id))
-        }
+        )
     }
 }

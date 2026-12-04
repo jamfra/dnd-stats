@@ -2,8 +2,10 @@ package com.dndstats.presentation
 
 import io.ktor.http.*
 import io.ktor.server.application.*
+import io.ktor.server.html.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
+import kotlinx.html.*
 import kotlin.uuid.Uuid
 
 suspend fun ApplicationCall.receiveUuid(paramName: String = "id", label: String = "character"): Uuid? {
@@ -15,8 +17,45 @@ suspend fun ApplicationCall.receiveUuid(paramName: String = "id", label: String 
     return uuid
 }
 
-fun ApplicationCall.acceptsHtml(): Boolean =
-    request.acceptItems().any { it.value.contains("text/html") }
+fun ApplicationCall.acceptsHtml(): Boolean = request.acceptItems().any { it.value.contains("text/html") }
 
-fun ApplicationCall.acceptsJson(): Boolean =
-    request.acceptItems().any { it.value.equals("application/json", ignoreCase = true) }
+fun ApplicationCall.acceptsJson(): Boolean = request.acceptItems().any {
+    it.value.equals(
+        "application/json",
+        ignoreCase = true
+    )
+}
+
+suspend fun ApplicationCall.respondCharacterNotFound(id: Uuid) = respondNotFound(
+    "Character not found",
+    "No character with id: $id"
+)
+
+suspend fun ApplicationCall.respondWeaponNotFound(id: Uuid) = respondNotFound(
+    "Weapon not found",
+    "No weapon with id: $id"
+)
+
+suspend fun ApplicationCall.respondValidationErrors(messages: List<String>, page: HTML.() -> Unit) {
+    if (acceptsJson()) {
+        respond(HttpStatusCode.BadRequest, mapOf("errors" to messages))
+    } else {
+        respondHtml(HttpStatusCode.BadRequest, page)
+    }
+}
+
+private suspend fun ApplicationCall.respondNotFound(title: String, message: String) {
+    if (acceptsHtml()) {
+        respondHtml(HttpStatusCode.NotFound) {
+            body {
+                h1 { +title }
+                p { +message }
+                p {
+                    a(href = "/") { +"Back to character list" }
+                }
+            }
+        }
+    } else {
+        respond(HttpStatusCode.NotFound, mapOf("error" to message))
+    }
+}

@@ -16,11 +16,11 @@ class ListCharacters(private val store: CharacterStore) {
 
     fun execute(): Output {
         val summaries = store.getAll().map { stored ->
-            val info = stored.character.basicInfo()
+            val info = stored.character.details()
             CharacterSummary(
                 id = stored.id.toString(),
                 name = info.name,
-                characterClass = info.characterClass,
+                characterClass = info.characterClass.displayName,
                 level = info.level,
             )
         }

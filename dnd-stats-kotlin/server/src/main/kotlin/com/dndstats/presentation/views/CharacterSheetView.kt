@@ -27,7 +27,7 @@ fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.SheetDto) {
             val profSign = if (sheet.proficiencyBonus >= 0) "+${sheet.proficiencyBonus}" else "${sheet.proficiencyBonus}"
             p { +"Proficiency bonus: $profSign" }
             p { +"Hit points: ${sheet.hitpoints}" }
-            p { +"Armor class: ${sheet.armourClass}" }
+            p { +"Armour class: ${sheet.armourClass}" }
         }
 
         div(classes = "ability-scores") {
