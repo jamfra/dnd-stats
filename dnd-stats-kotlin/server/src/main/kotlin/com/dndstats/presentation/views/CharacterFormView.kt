@@ -36,15 +36,11 @@ private fun HTML.characterPage(page: FormPage, values: CharacterFormValues, erro
     body {
         p { a(href = page.backHref) { +page.backText } }
         h1 { +page.title }
-        if (errors.isNotEmpty()) {
-            div(classes = "errors") {
-                errors.forEach { error -> p(classes = "error") { +error } }
-            }
-        }
+        errorList(errors)
         form(action = page.action, method = FormMethod.post) {
             textField("name", "Name", values.name, CharacterInput.MAX_NAME_LENGTH)
             textField("species", "Species", values.species, CharacterInput.MAX_SPECIES_LENGTH)
-            classSelect(values.characterClass)
+            selectField("characterClass", "Class", CharacterInput.AVAILABLE_CLASSES, values.characterClass, placeholder = "Select a class")
             numberField("level", "Level", values.level, CharacterInput.LEVEL_RANGE)
             div {
                 h2 { +"Ability Scores" }
@@ -59,53 +55,6 @@ private fun HTML.characterPage(page: FormPage, values: CharacterFormValues, erro
                 range = CharacterInput.ARMOUR_CLASS_OVERRIDE_RANGE,
             )
             submitInput { value = page.submitLabel }
-        }
-    }
-}
-
-private fun FlowContent.textField(key: String, label: String, current: String, maxChars: Int) = div {
-    label {
-        htmlFor = key
-        +"$label: "
-    }
-    textInput(name = key) {
-        id = key
-        value = current
-        maxLength = "$maxChars"
-    }
-}
-
-private fun FlowContent.numberField(key: String, label: String, current: String, range: IntRange) = div {
-    label {
-        htmlFor = key
-        +"$label: "
-    }
-    numberInput(name = key) {
-        id = key
-        min = "${range.first}"
-        max = "${range.last}"
-        if (current.isNotEmpty()) value = current
-    }
-}
-
-private fun FlowContent.classSelect(current: String) = div {
-    label {
-        htmlFor = "characterClass"
-        +"Class: "
-    }
-    select {
-        id = "characterClass"
-        name = "characterClass"
-        option {
-            value = ""
-            +"Select a class"
-        }
-        CharacterInput.AVAILABLE_CLASSES.forEach { className ->
-            option {
-                value = className
-                selected = className.equals(current, ignoreCase = true)
-                +className
-            }
         }
     }
 }

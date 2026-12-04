@@ -24,80 +24,16 @@ fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
 
         div(classes = "vitals") {
             h2 { +"Vitals" }
-            val profSign = if (sheet.proficiencyBonus >= 0) "+${sheet.proficiencyBonus}" else "${sheet.proficiencyBonus}"
-            p { +"Proficiency bonus: $profSign" }
+            p { +"Proficiency bonus: ${signed(sheet.proficiencyBonus)}" }
             p { +"Hit points: ${sheet.hitpoints}" }
             p { +"Armour class: ${sheet.armourClass}" }
         }
 
-        div(classes = "ability-scores") {
-            h2 { +"Ability Scores" }
-            ul {
-                val scoreNames = listOf(
-                    "strength" to "Strength",
-                    "dexterity" to "Dexterity",
-                    "constitution" to "Constitution",
-                    "intelligence" to "Intelligence",
-                    "wisdom" to "Wisdom",
-                    "charisma" to "Charisma",
-                )
-                scoreNames.forEach { (key, label) ->
-                    val stat = sheet.abilityScores[key]
-                    if (stat != null) {
-                        val modSign = if (stat.modifier >= 0) "+${stat.modifier}" else "${stat.modifier}"
-                        li { +"$label: ${stat.score} ($modSign)" }
-                    }
-                }
-            }
+        abilityList("ability-scores", "Ability Scores", sheet) { stat -> "${stat.score} (${signed(stat.modifier)})" }
+        abilityList("saving-throws", "Saving Throws", sheet) { stat ->
+            signed(stat.savingThrow) + if (stat.proficient) " (proficient)" else ""
         }
-
-        div(classes = "saving-throws") {
-            h2 { +"Saving Throws" }
-            ul {
-                val scoreNames = listOf(
-                    "strength" to "Strength",
-                    "dexterity" to "Dexterity",
-                    "constitution" to "Constitution",
-                    "intelligence" to "Intelligence",
-                    "wisdom" to "Wisdom",
-                    "charisma" to "Charisma",
-                )
-                scoreNames.forEach { (key, label) ->
-                    val stat = sheet.abilityScores[key]
-                    if (stat != null) {
-                        val saveSign = if (stat.savingThrow >= 0) "+${stat.savingThrow}" else "${stat.savingThrow}"
-                        val profStr = if (stat.proficient) " (proficient)" else ""
-                        li { +"$label: $saveSign$profStr" }
-                    }
-                }
-            }
-        }
-
-        div(classes = "weapons") {
-            h2 { +"Weapons" }
-            p { +"No weapon equipped" }
-            if (sheet.weapons.isEmpty()) {
-                p { +"No weapons" }
-            } else {
-                ul {
-                    sheet.weapons.forEach { weapon ->
-                        li(classes = "weapon") {
-                            +weaponSummary(weapon)
-                            +" "
-                            a(href = "/character/$id/weapons/${weapon.id}/edit") { +"Edit" }
-                            +" "
-                            form(action = "/character/$id/weapons/${weapon.id}/delete", method = FormMethod.post) {
-                                style = "display:inline"
-                                submitInput { value = "Delete" }
-                            }
-                        }
-                    }
-                }
-            }
-            p {
-                a(href = "/character/$id/weapons/new") { +"Add weapon" }
-            }
-        }
+        weaponsSection(id, sheet.weapons)
     }
 }
 
@@ -109,3 +45,45 @@ private fun weaponSummary(weapon: GetCharacterSheet.WeaponSummary): String {
     val proficiency = if (weapon.proficient) ", proficient" else ""
     return "${weapon.name}: ${weapon.damageDice} ${weapon.damageType}, ${weapon.ability}$magic$proficiency"
 }
+
+private fun FlowContent.abilityList(
+    cssClass: String,
+    title: String,
+    sheet: GetCharacterSheet.CharacterSheet,
+    describe: (GetCharacterSheet.AbilityStat) -> String,
+) = div(classes = cssClass) {
+    h2 { +title }
+    ul {
+        CharacterFormValues.ABILITY_SCORES.forEach { (key, label) ->
+            sheet.abilityScores[key]?.let { stat -> li { +"$label: ${describe(stat)}" } }
+        }
+    }
+}
+
+private fun FlowContent.weaponsSection(id: Uuid, weapons: List<GetCharacterSheet.WeaponSummary>) = div(classes = "weapons") {
+    h2 { +"Weapons" }
+    p { +"No weapon equipped" }
+    if (weapons.isEmpty()) {
+        p { +"No weapons" }
+    } else {
+        ul {
+            weapons.forEach { weapon -> weaponItem(id, weapon) }
+        }
+    }
+    p {
+        a(href = "/character/$id/weapons/new") { +"Add weapon" }
+    }
+}
+
+private fun UL.weaponItem(id: Uuid, weapon: GetCharacterSheet.WeaponSummary) = li(classes = "weapon") {
+    +weaponSummary(weapon)
+    +" "
+    a(href = "/character/$id/weapons/${weapon.id}/edit") { +"Edit" }
+    +" "
+    form(action = "/character/$id/weapons/${weapon.id}/delete", method = FormMethod.post) {
+        style = "display:inline"
+        submitInput { value = "Delete" }
+    }
+}
+
+private fun signed(value: Int) = if (value >= 0) "+$value" else "$value"

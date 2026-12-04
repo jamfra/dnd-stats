@@ -49,11 +49,11 @@ class WeaponFormViewModelTest {
         assertEquals(emptyList(), io.violations)
     }
 
-    private fun viewModel(weaponId: String? = null) = WeaponFormViewModel(
+    private fun viewModel(weaponId: Uuid? = null) = WeaponFormViewModel(
         AddWeapon(io.guard(store)),
         EditWeapon(io.guard(store)),
         GetCharacterSheet(io.guard(store)),
-        characterId.toString(),
+        characterId,
         weaponId,
         io.dispatcher,
     )
@@ -104,7 +104,7 @@ class WeaponFormViewModelTest {
             AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
         ).weaponId
 
-        val vm = viewModel(weaponId.toString())
+        val vm = viewModel(weaponId)
         advanceUntilIdle()
         val loaded = vm.uiState.value
         assertTrue(loaded.isEdit)
@@ -128,7 +128,7 @@ class WeaponFormViewModelTest {
 
     @Test
     fun `edit mode with unknown weapon reports it`() = runTest {
-        val vm = viewModel(Uuid.random().toString())
+        val vm = viewModel(Uuid.random())
         advanceUntilIdle()
 
         assertEquals(listOf("Weapon not found"), vm.uiState.value.validationErrors)

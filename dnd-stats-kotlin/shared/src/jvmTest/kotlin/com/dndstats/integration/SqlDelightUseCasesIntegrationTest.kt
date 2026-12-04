@@ -73,7 +73,7 @@ class SqlDelightUseCasesIntegrationTest {
 
         withStore { store ->
             val list = ListCharacters(store).execute().characters
-            assertEquals(listOf(keptId.toString()), list.map { it.id })
+            assertEquals(listOf(keptId), list.map { it.id })
 
             val sheet = assertIs<GetCharacterSheet.Output.Found>(
                 GetCharacterSheet(store).execute(GetCharacterSheet.Input(keptId))

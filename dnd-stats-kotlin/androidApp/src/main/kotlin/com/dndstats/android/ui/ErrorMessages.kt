@@ -4,11 +4,12 @@ import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponInputError
+import kotlin.uuid.Uuid
 
 const val UNEXPECTED_ERROR = "An unexpected error occurred"
 const val WEAPON_NOT_FOUND = "Weapon not found"
 
-fun characterNotFound(id: String) = "No character with id: $id"
+fun characterNotFound(id: Uuid) = "No character with id: $id"
 
 fun CharacterInputError.message(): String = when (this) {
     CharacterInputError.NameRequired -> "Name is required"

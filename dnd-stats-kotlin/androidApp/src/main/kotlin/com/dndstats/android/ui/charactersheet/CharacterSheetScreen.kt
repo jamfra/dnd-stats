@@ -9,13 +9,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -23,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -31,16 +28,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.dndstats.android.ui.components.BackTopBar
 import com.dndstats.usecases.GetCharacterSheet
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterSheetScreen(
     viewModel: CharacterSheetViewModel,
     onNavigateBack: () -> Unit,
     onNavigateToEdit: () -> Unit,
     onNavigateToAddWeapon: () -> Unit,
-    onNavigateToEditWeapon: (String) -> Unit,
+    onNavigateToEditWeapon: (Uuid) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -50,16 +48,7 @@ fun CharacterSheetScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Character Sheet") },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-            )
-        },
+        topBar = { BackTopBar("Character Sheet", onNavigateBack) },
         floatingActionButton = {
             if (uiState is CharacterSheetUiState.Success) {
                 FloatingActionButton(onClick = onNavigateToEdit) {
@@ -92,17 +81,7 @@ fun CharacterSheetScreen(
                         onDeleteWeapon = viewModel::requestDeleteWeapon,
                     )
                     state.pendingDeleteWeapon?.let { weapon ->
-                        AlertDialog(
-                            onDismissRequest = viewModel::cancelDeleteWeapon,
-                            title = { Text("Delete weapon") },
-                            text = { Text("Are you sure you want to delete ${weapon.name}?") },
-                            confirmButton = {
-                                TextButton(onClick = viewModel::confirmDeleteWeapon) { Text("Delete") }
-                            },
-                            dismissButton = {
-                                TextButton(onClick = viewModel::cancelDeleteWeapon) { Text("Cancel") }
-                            },
-                        )
+                        DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
                     }
                 }
             }
@@ -111,64 +90,83 @@ fun CharacterSheetScreen(
 }
 
 @Composable
+private fun DeleteWeaponDialog(weapon: GetCharacterSheet.WeaponSummary, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete weapon") },
+        text = { Text("Are you sure you want to delete ${weapon.name}?") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
+}
+
+@Composable
 private fun CharacterSheetContent(
     sheet: GetCharacterSheet.CharacterSheet,
     onAddWeapon: () -> Unit,
-    onEditWeapon: (String) -> Unit,
-    onDeleteWeapon: (String) -> Unit,
+    onEditWeapon: (Uuid) -> Unit,
+    onDeleteWeapon: (Uuid) -> Unit,
 ) {
-    val profSign = formatModifier(sheet.proficiencyBonus)
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
-        // ── Info panel ──────────────────────────────────────────────────────
         SectionHeader("Character Info")
         InfoRow("Name", sheet.name)
         InfoRow("Species", sheet.species)
         InfoRow("Class", sheet.characterClass)
         InfoRow("Level", sheet.level.toString())
 
-        // ── Vitals ──────────────────────────────────────────────────────────
         SectionHeader("Vitals")
-        InfoRow("Proficiency bonus", profSign)
+        InfoRow("Proficiency bonus", formatModifier(sheet.proficiencyBonus))
         InfoRow("Hit points", sheet.hitpoints.toString())
         InfoRow("Armour class", sheet.armourClass.toString())
 
-        // ── Ability Scores ──────────────────────────────────────────────────
-        SectionHeader("Ability Scores")
-        listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma").forEach { key ->
-            val stat = sheet.abilityScores[key] ?: return@forEach
-            InfoRow(key.replaceFirstChar { it.uppercase() }, "${stat.score} (${formatModifier(stat.modifier)})")
-        }
+        AbilitySection(sheet)
+        WeaponsSection(sheet.weapons, onAddWeapon, onEditWeapon, onDeleteWeapon)
+    }
+}
 
-        // ── Saving Throws ───────────────────────────────────────────────────
-        SectionHeader("Saving Throws")
-        listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma").forEach { key ->
-            val stat = sheet.abilityScores[key] ?: return@forEach
-            val profStr = if (stat.proficient) " ✦" else ""
-            InfoRow(key.replaceFirstChar { it.uppercase() }, "${formatModifier(stat.savingThrow)}$profStr")
-        }
+@Composable
+private fun AbilitySection(sheet: GetCharacterSheet.CharacterSheet) {
+    val stats = ABILITIES.mapNotNull { key ->
+        sheet.abilityScores[key]?.let { key.replaceFirstChar(Char::uppercase) to it }
+    }
 
-        // ── Weapons ─────────────────────────────────────────────────────────
-        SectionHeader("Weapons")
-        if (sheet.weapons.isEmpty()) {
-            Text("No weapons", style = MaterialTheme.typography.bodyMedium)
-        } else {
-            sheet.weapons.forEach { weapon ->
-                WeaponRow(
-                    weapon = weapon,
-                    onEdit = { onEditWeapon(weapon.id) },
-                    onDelete = { onDeleteWeapon(weapon.id) },
-                )
-            }
+    SectionHeader("Ability Scores")
+    stats.forEach { (label, stat) -> InfoRow(label, "${stat.score} (${formatModifier(stat.modifier)})") }
+
+    SectionHeader("Saving Throws")
+    stats.forEach { (label, stat) ->
+        val profStr = if (stat.proficient) " ✦" else ""
+        InfoRow(label, "${formatModifier(stat.savingThrow)}$profStr")
+    }
+}
+
+@Composable
+private fun WeaponsSection(
+    weapons: List<GetCharacterSheet.WeaponSummary>,
+    onAddWeapon: () -> Unit,
+    onEditWeapon: (Uuid) -> Unit,
+    onDeleteWeapon: (Uuid) -> Unit,
+) {
+    SectionHeader("Weapons")
+    if (weapons.isEmpty()) {
+        Text("No weapons", style = MaterialTheme.typography.bodyMedium)
+    } else {
+        weapons.forEach { weapon ->
+            WeaponRow(
+                weapon = weapon,
+                onEdit = { onEditWeapon(weapon.id) },
+                onDelete = { onDeleteWeapon(weapon.id) },
+            )
         }
-        TextButton(onClick = onAddWeapon) {
-            Icon(Icons.Default.Add, contentDescription = null)
-            Text("Add weapon")
-        }
+    }
+    TextButton(onClick = onAddWeapon) {
+        Icon(Icons.Default.Add, contentDescription = null)
+        Text("Add weapon")
     }
 }
 
@@ -218,5 +216,7 @@ private fun InfoRow(label: String, value: String) {
         modifier = Modifier.padding(vertical = 2.dp),
     )
 }
+
+private val ABILITIES = listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
 
 private fun formatModifier(value: Int) = if (value >= 0) "+$value" else "$value"

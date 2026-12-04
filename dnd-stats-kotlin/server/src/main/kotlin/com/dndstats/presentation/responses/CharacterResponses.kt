@@ -61,7 +61,7 @@ fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
     equipped = equipped,
     weapons = weapons.map { weapon ->
         WeaponResponse(
-            id = weapon.id,
+            id = weapon.id.toString(),
             name = weapon.name,
             diceCount = weapon.diceCount,
             dieSize = weapon.dieSize,
@@ -75,7 +75,7 @@ fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
 )
 
 fun ListCharacters.CharacterSummary.toResponse() = CharacterSummaryResponse(
-    id = id,
+    id = id.toString(),
     name = name,
     characterClass = characterClass,
     level = level,

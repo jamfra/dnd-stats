@@ -88,7 +88,7 @@ class CharacterListViewModelTest {
     @Test
     fun `requestDelete sets pendingDeleteId`() = runTest {
         val output = createTestCharacter()
-        val id = output.id.toString()
+        val id = output.id
 
         val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
@@ -104,7 +104,7 @@ class CharacterListViewModelTest {
         val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()
 
-        viewModel.requestDelete(output.id.toString())
+        viewModel.requestDelete(output.id)
         viewModel.cancelDelete()
 
         assertNull(viewModel.uiState.value.pendingDeleteId)
@@ -113,7 +113,7 @@ class CharacterListViewModelTest {
     @Test
     fun `confirmDelete removes character and refreshes list`() = runTest {
         val output = createTestCharacter("Legolas")
-        val id = output.id.toString()
+        val id = output.id
 
         val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
         advanceUntilIdle()

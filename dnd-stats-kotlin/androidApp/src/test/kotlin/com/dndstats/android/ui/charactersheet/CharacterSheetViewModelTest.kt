@@ -25,6 +25,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CharacterSheetViewModelTest {
@@ -58,7 +59,7 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
-                output.id.toString(),
+                output.id,
                 io.dispatcher
             )
         advanceUntilIdle()
@@ -77,7 +78,7 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
-                "00000000-0000-0000-0000-000000000000",
+                Uuid.NIL,
                 io.dispatcher
             )
         advanceUntilIdle()
@@ -85,7 +86,7 @@ class CharacterSheetViewModelTest {
         assertIs<CharacterSheetUiState.Error>(viewModel.uiState.value)
     }
 
-    private fun addWeapon(characterId: kotlin.uuid.Uuid, name: String) = AddWeapon(store).execute(
+    private fun addWeapon(characterId: Uuid, name: String) = AddWeapon(store).execute(
         AddWeapon.Input(characterId, WeaponInput(name, 1, 8, "slashing", "Strength", 0, true))
     ).weaponId
 
@@ -101,7 +102,7 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
-                id.toString(),
+                id,
                 io.dispatcher
             )
         advanceUntilIdle()
@@ -119,7 +120,7 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
-                id.toString(),
+                id,
                 io.dispatcher
             )
         advanceUntilIdle()
@@ -143,12 +144,12 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
-                id.toString(),
+                id,
                 io.dispatcher
             )
         advanceUntilIdle()
 
-        viewModel.requestDeleteWeapon(axeId.toString())
+        viewModel.requestDeleteWeapon(axeId)
         val pending = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).pendingDeleteWeapon
         assertEquals("Axe", pending?.name)
 
@@ -170,12 +171,12 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
-                id.toString(),
+                id,
                 io.dispatcher
             )
         advanceUntilIdle()
 
-        viewModel.requestDeleteWeapon(axeId.toString())
+        viewModel.requestDeleteWeapon(axeId)
         viewModel.cancelDeleteWeapon()
         advanceUntilIdle()
 

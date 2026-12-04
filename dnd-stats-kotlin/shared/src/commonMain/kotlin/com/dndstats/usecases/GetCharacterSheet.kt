@@ -28,7 +28,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
     )
 
     data class WeaponSummary(
-        val id: String,
+        val id: Uuid,
         val name: String,
         val diceCount: Int,
         val dieSize: Int,
@@ -74,7 +74,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             equipped = null,
             weapons = weapons().map { weapon ->
                 WeaponSummary(
-                    id = weapon.id.toString(),
+                    id = weapon.id,
                     name = weapon.name,
                     diceCount = weapon.damageDice.count,
                     dieSize = weapon.damageDice.dieSize,

@@ -47,7 +47,7 @@ class CharacterFormViewModelTest {
         assertEquals(emptyList(), io.violations)
     }
 
-    private fun buildViewModel(editId: String? = null) =
+    private fun buildViewModel(editId: Uuid? = null) =
         CharacterFormViewModel(
             CreateCharacter(io.guard(store)),
             EditCharacter(io.guard(store)),
@@ -82,7 +82,7 @@ class CharacterFormViewModelTest {
         viewModel.submit()
         advanceUntilIdle()
 
-        val id = Uuid.parse(assertNotNull(viewModel.uiState.value.submittedId))
+        val id = assertNotNull(viewModel.uiState.value.submittedId)
         assertEquals(17, assertNotNull(store.get(id)).details().armourClassOverride)
     }
 
@@ -160,7 +160,7 @@ class CharacterFormViewModelTest {
                 )
             )
         )
-        val id = created.id.toString()
+        val id = created.id
 
         val viewModel = buildViewModel(editId = id)
         advanceUntilIdle()
@@ -219,7 +219,7 @@ class CharacterFormViewModelTest {
             )
         )
 
-        val viewModel = buildViewModel(editId = id.toString())
+        val viewModel = buildViewModel(editId = id)
         assertTrue(viewModel.uiState.value.isLoading)
         advanceUntilIdle()
 
@@ -242,7 +242,7 @@ class CharacterFormViewModelTest {
     fun `edit mode with unknown character reports an error`() = runTest {
         val id = Uuid.random()
 
-        val viewModel = buildViewModel(editId = id.toString())
+        val viewModel = buildViewModel(editId = id)
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
@@ -264,7 +264,7 @@ class CharacterFormViewModelTest {
             )
         ).id
 
-        val viewModel = buildViewModel(editId = id.toString())
+        val viewModel = buildViewModel(editId = id)
         viewModel.submit()
         advanceUntilIdle()
 

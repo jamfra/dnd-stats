@@ -51,7 +51,7 @@ private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWea
         val id = call.receiveUuid() ?: return@get
         val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@get
         val weapon = when (val output = getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
-            is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId.toString() }
+            is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId }
             GetCharacterSheet.Output.NotFound -> return@get call.respondCharacterNotFound(id)
         } ?: return@get call.respondWeaponNotFound(weaponId)
         call.respondHtml(HttpStatusCode.OK) {

@@ -1,8 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
-  <CurrentIssues>
-    <ID>LongMethod:CharacterSheetView.kt$fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet)</ID>
-    <ID>LongMethod:WeaponFormView.kt$fun HTML.weaponFormPage( characterId: Uuid, action: String, title: String, values: WeaponFormValues = WeaponFormValues(), errors: List&lt;String&gt; = emptyList(), )</ID>
-  </CurrentIssues>
+  <CurrentIssues></CurrentIssues>
 </SmellBaseline>

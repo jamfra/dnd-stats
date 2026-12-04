@@ -30,7 +30,7 @@ sealed interface CharacterSheetUiState {
 class CharacterSheetViewModel(
     private val getCharacterSheet: GetCharacterSheet,
     private val deleteWeapon: DeleteWeapon,
-    private val characterId: String,
+    private val characterId: Uuid,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -49,7 +49,7 @@ class CharacterSheetViewModel(
             val output = runCatching {
                 withContext(
                     ioDispatcher
-                ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
+                ) { getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
             }.getOrNull()
             _uiState.update {
                 when (output) {
@@ -61,7 +61,7 @@ class CharacterSheetViewModel(
         }
     }
 
-    fun requestDeleteWeapon(weaponId: String) = updateSuccess { state ->
+    fun requestDeleteWeapon(weaponId: Uuid) = updateSuccess { state ->
         state.copy(pendingDeleteWeapon = state.sheet.weapons.firstOrNull { it.id == weaponId })
     }
 
@@ -73,7 +73,7 @@ class CharacterSheetViewModel(
             val output = runCatching {
                 withContext(
                     ioDispatcher
-                ) { deleteWeapon.execute(DeleteWeapon.Input(Uuid.parse(characterId), Uuid.parse(weapon.id))) }
+                ) { deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id)) }
             }.getOrNull()
             val error = when (output) {
                 DeleteWeapon.Output.Deleted -> null
@@ -91,7 +91,7 @@ class CharacterSheetViewModel(
     class Factory(
         private val getCharacterSheet: GetCharacterSheet,
         private val deleteWeapon: DeleteWeapon,
-        private val characterId: String,
+        private val characterId: Uuid,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =

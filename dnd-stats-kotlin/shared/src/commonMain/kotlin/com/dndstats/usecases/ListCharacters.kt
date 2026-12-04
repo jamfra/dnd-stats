@@ -1,11 +1,13 @@
 package com.dndstats.usecases
 
+import kotlin.uuid.Uuid
+
 class ListCharacters(private val store: CharacterStore) {
 
     data class Output(val characters: List<CharacterSummary>)
 
     data class CharacterSummary(
-        val id: String,
+        val id: Uuid,
         val name: String,
         val characterClass: String,
         val level: Int,
@@ -15,7 +17,7 @@ class ListCharacters(private val store: CharacterStore) {
         val summaries = store.getAll().map { stored ->
             val info = stored.character.details()
             CharacterSummary(
-                id = stored.id.toString(),
+                id = stored.id,
                 name = info.name,
                 characterClass = info.characterClass.displayName,
                 level = info.level,

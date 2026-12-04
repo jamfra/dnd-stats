@@ -41,7 +41,7 @@ class ListCharactersTest {
         assertEquals(2, result.characters.size)
         assertEquals(
             ListCharacters.CharacterSummary(
-                id = id1.toString(),
+                id = id1,
                 name = "Aria",
                 characterClass = "Paladin",
                 level = 1,
@@ -50,7 +50,7 @@ class ListCharactersTest {
         )
         assertEquals(
             ListCharacters.CharacterSummary(
-                id = id2.toString(),
+                id = id2,
                 name = "Borin",
                 characterClass = "Fighter",
                 level = 5,

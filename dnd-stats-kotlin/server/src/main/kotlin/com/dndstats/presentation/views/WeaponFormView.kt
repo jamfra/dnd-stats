@@ -4,6 +4,10 @@ import com.dndstats.usecases.WeaponInput
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 
+private const val MAX_NAME_LENGTH = 50
+private val DICE_COUNT_RANGE = 1..10
+private val MAGIC_BONUS_RANGE = 0..3
+
 fun HTML.weaponFormPage(
     characterId: Uuid,
     action: String,
@@ -15,121 +19,43 @@ fun HTML.weaponFormPage(
         p {
             a(href = "/character/$characterId") { +"Back to character sheet" }
         }
-
         h1 { +title }
-
-        if (errors.isNotEmpty()) {
-            div(classes = "errors") {
-                errors.forEach { error ->
-                    p(classes = "error") { +error }
-                }
-            }
-        }
-
+        errorList(errors)
         form(action = action, method = FormMethod.post) {
-            div {
-                label {
-                    htmlFor = "name"
-                    +"Name: "
-                }
-                textInput(name = "name") {
-                    id = "name"
-                    maxLength = "50"
-                    value = values.name
-                }
-            }
-
-            div {
-                label {
-                    htmlFor = "diceCount"
-                    +"Damage dice: "
-                }
-                numberInput(name = "diceCount") {
-                    id = "diceCount"
-                    min = "1"
-                    max = "10"
-                    value = values.diceCount
-                }
-                +" d "
-                select {
-                    id = "dieSize"
-                    name = "dieSize"
-                    WeaponInput.AVAILABLE_DIE_SIZES.forEach { size ->
-                        option {
-                            value = "$size"
-                            selected = values.dieSize == "$size"
-                            +"$size"
-                        }
-                    }
-                }
-            }
-
-            div {
-                label {
-                    htmlFor = "damageType"
-                    +"Damage type: "
-                }
-                select {
-                    id = "damageType"
-                    name = "damageType"
-                    option {
-                        value = ""
-                        +"Select a damage type"
-                    }
-                    WeaponInput.AVAILABLE_DAMAGE_TYPES.forEach { type ->
-                        option {
-                            value = type
-                            selected = type.equals(values.damageType, ignoreCase = true)
-                            +type
-                        }
-                    }
-                }
-            }
-
-            div {
-                label {
-                    htmlFor = "ability"
-                    +"Ability: "
-                }
-                select {
-                    id = "ability"
-                    name = "ability"
-                    WeaponInput.AVAILABLE_ABILITIES.forEach { ability ->
-                        option {
-                            value = ability
-                            selected = ability.equals(values.ability, ignoreCase = true)
-                            +ability
-                        }
-                    }
-                }
-            }
-
-            div {
-                label {
-                    htmlFor = "magicBonus"
-                    +"Magic bonus: "
-                }
-                numberInput(name = "magicBonus") {
-                    id = "magicBonus"
-                    min = "0"
-                    max = "3"
-                    value = values.magicBonus
-                }
-            }
-
-            div {
-                label {
-                    htmlFor = "proficient"
-                    +"Proficient: "
-                }
-                checkBoxInput(name = "proficient") {
-                    id = "proficient"
-                    value = "true"
-                    checked = values.proficient
-                }
-            }
-
+            textField("name", "Name", values.name, MAX_NAME_LENGTH)
+            damageDiceField(values)
+            selectField(
+                key = "damageType",
+                label = "Damage type",
+                options = WeaponInput.AVAILABLE_DAMAGE_TYPES,
+                current = values.damageType,
+                placeholder = "Select a damage type",
+            )
+            selectField("ability", "Ability", WeaponInput.AVAILABLE_ABILITIES, values.ability)
+            numberField("magicBonus", "Magic bonus", values.magicBonus, MAGIC_BONUS_RANGE)
+            proficientField(values.proficient)
             submitInput { value = "Save" }
         }
+    }
+}
+
+private fun FlowContent.damageDiceField(values: WeaponFormValues) = div {
+    fieldLabel("diceCount", "Damage dice")
+    numberInput(name = "diceCount") {
+        id = "diceCount"
+        min = "${DICE_COUNT_RANGE.first}"
+        max = "${DICE_COUNT_RANGE.last}"
+        value = values.diceCount
+    }
+    +" d "
+    selectInput("dieSize", WeaponInput.AVAILABLE_DIE_SIZES.map { "$it" }, values.dieSize)
+}
+
+private fun FlowContent.proficientField(proficient: Boolean) = div {
+    fieldLabel("proficient", "Proficient")
+    checkBoxInput(name = "proficient") {
+        id = "proficient"
+        value = "true"
+        checked = proficient
     }
 }

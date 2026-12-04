@@ -25,33 +25,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dndstats.usecases.ListCharacters
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterListScreen(
     viewModel: CharacterListViewModel,
-    onNavigateToSheet: (String) -> Unit,
+    onNavigateToSheet: (Uuid) -> Unit,
     onNavigateToCreate: () -> Unit,
 ) {
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                viewModel.loadCharacters()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.loadCharacters()
+        onPauseOrDispose { }
     }
 
     val uiState by viewModel.uiState.collectAsState()
@@ -71,53 +63,57 @@ fun CharacterListScreen(
         ) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
-
-                uiState.characters.isEmpty() -> {
-                    Column(
-                        modifier = Modifier.align(Alignment.Center),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text("No characters yet")
-                        TextButton(onClick = onNavigateToCreate) {
-                            Text("Create your first character")
-                        }
-                    }
-                }
-
-                else -> {
-                    LazyColumn(modifier = Modifier.fillMaxSize()) {
-                        items(uiState.characters, key = { it.id }) { character ->
-                            CharacterRow(
-                                character = character,
-                                onClick = { onNavigateToSheet(character.id) },
-                                onDelete = { viewModel.requestDelete(character.id) },
-                            )
-                        }
-                    }
-                }
+                uiState.characters.isEmpty() -> EmptyCharacterList(onNavigateToCreate, Modifier.align(Alignment.Center))
+                else -> CharacterList(uiState.characters, onNavigateToSheet, onDelete = viewModel::requestDelete)
             }
         }
 
-        // Delete confirmation dialog
         uiState.pendingDeleteId?.let { id ->
-            val character = uiState.characters.find { it.id == id }
-            AlertDialog(
-                onDismissRequest = { viewModel.cancelDelete() },
-                title = { Text("Delete character") },
-                text = { Text("Are you sure you want to delete ${character?.name ?: "this character"}?") },
-                confirmButton = {
-                    TextButton(onClick = { viewModel.confirmDelete() }) {
-                        Text("Delete")
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { viewModel.cancelDelete() }) {
-                        Text("Cancel")
-                    }
-                },
+            DeleteCharacterDialog(
+                name = uiState.characters.find { it.id == id }?.name,
+                onConfirm = viewModel::confirmDelete,
+                onDismiss = viewModel::cancelDelete,
             )
         }
     }
+}
+
+@Composable
+private fun EmptyCharacterList(onNavigateToCreate: () -> Unit, modifier: Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("No characters yet")
+        TextButton(onClick = onNavigateToCreate) {
+            Text("Create your first character")
+        }
+    }
+}
+
+@Composable
+private fun CharacterList(
+    characters: List<ListCharacters.CharacterSummary>,
+    onNavigateToSheet: (Uuid) -> Unit,
+    onDelete: (Uuid) -> Unit,
+) {
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        items(characters, key = { it.id.toString() }) { character ->
+            CharacterRow(
+                character = character,
+                onClick = { onNavigateToSheet(character.id) },
+                onDelete = { onDelete(character.id) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun DeleteCharacterDialog(name: String?, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Delete character") },
+        text = { Text("Are you sure you want to delete ${name ?: "this character"}?") },
+        confirmButton = { TextButton(onClick = onConfirm) { Text("Delete") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+    )
 }
 
 @Composable

@@ -18,7 +18,7 @@ import kotlin.uuid.Uuid
 data class CharacterListUiState(
     val characters: List<ListCharacters.CharacterSummary> = emptyList(),
     val isLoading: Boolean = false,
-    val pendingDeleteId: String? = null,
+    val pendingDeleteId: Uuid? = null,
 )
 
 class CharacterListViewModel(
@@ -42,7 +42,7 @@ class CharacterListViewModel(
         }
     }
 
-    fun requestDelete(id: String) {
+    fun requestDelete(id: Uuid) {
         _uiState.update { it.copy(pendingDeleteId = id) }
     }
 
@@ -53,7 +53,7 @@ class CharacterListViewModel(
     fun confirmDelete() {
         val id = _uiState.value.pendingDeleteId ?: return
         viewModelScope.launch {
-            runCatching { withContext(ioDispatcher) { deleteCharacter.execute(DeleteCharacter.Input(Uuid.parse(id))) } }
+            runCatching { withContext(ioDispatcher) { deleteCharacter.execute(DeleteCharacter.Input(id)) } }
             _uiState.update { it.copy(pendingDeleteId = null) }
             loadCharacters()
         }

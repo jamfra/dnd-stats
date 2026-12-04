@@ -1,11 +1,5 @@
 <?xml version="1.0" ?>
 <SmellBaseline>
   <ManuallySuppressedIssues></ManuallySuppressedIssues>
-  <CurrentIssues>
-    <ID>LongMethod:CharacterFormScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CharacterFormScreen( viewModel: CharacterFormViewModel, onSuccess: (String) -&gt; Unit, onNavigateBack: () -&gt; Unit, )</ID>
-    <ID>LongMethod:CharacterListScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CharacterListScreen( viewModel: CharacterListViewModel, onNavigateToSheet: (String) -&gt; Unit, onNavigateToCreate: () -&gt; Unit, )</ID>
-    <ID>LongMethod:CharacterSheetScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun CharacterSheetScreen( viewModel: CharacterSheetViewModel, onNavigateBack: () -&gt; Unit, onNavigateToEdit: () -&gt; Unit, onNavigateToAddWeapon: () -&gt; Unit, onNavigateToEditWeapon: (String) -&gt; Unit, )</ID>
-    <ID>LongMethod:DndStatsApp.kt$@Composable fun DndStatsApp(container: AppContainer)</ID>
-    <ID>LongMethod:WeaponFormScreen.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable fun WeaponFormScreen( viewModel: WeaponFormViewModel, onSaved: () -&gt; Unit, onNavigateBack: () -&gt; Unit, )</ID>
-  </CurrentIssues>
+  <CurrentIssues></CurrentIssues>
 </SmellBaseline>

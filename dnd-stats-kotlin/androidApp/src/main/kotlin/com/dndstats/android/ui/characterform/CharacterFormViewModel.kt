@@ -35,14 +35,14 @@ data class CharacterFormUiState(
     val validationErrors: List<String> = emptyList(),
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
-    val submittedId: String? = null, // non-null signals navigation after success
+    val submittedId: Uuid? = null,
 )
 
 class CharacterFormViewModel(
     private val createCharacter: CreateCharacter,
     private val editCharacter: EditCharacter,
     getCharacterSheet: GetCharacterSheet,
-    private val editId: String?,
+    private val editId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -53,7 +53,7 @@ class CharacterFormViewModel(
         if (editId != null) {
             viewModelScope.launch {
                 val output = runCatching {
-                    withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(editId))) }
+                    withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(editId)) }
                 }.getOrNull()
                 _uiState.update {
                     when (output) {
@@ -107,11 +107,11 @@ class CharacterFormViewModel(
     private fun save(input: CharacterInput): SaveResult =
         if (editId == null) {
             when (val output = createCharacter.execute(CreateCharacter.Input(input))) {
-                is CreateCharacter.Output.Created -> SaveResult.Saved(output.id.toString())
+                is CreateCharacter.Output.Created -> SaveResult.Saved(output.id)
                 is CreateCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
             }
         } else {
-            when (val output = editCharacter.execute(EditCharacter.Input(Uuid.parse(editId), input))) {
+            when (val output = editCharacter.execute(EditCharacter.Input(editId, input))) {
                 EditCharacter.Output.Edited -> SaveResult.Saved(editId)
                 is EditCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
                 EditCharacter.Output.NotFound -> SaveResult.Failed(listOf(characterNotFound(editId)))
@@ -119,7 +119,7 @@ class CharacterFormViewModel(
         }
 
     private sealed interface SaveResult {
-        data class Saved(val id: String) : SaveResult
+        data class Saved(val id: Uuid) : SaveResult
 
         data class Failed(val errors: List<String>) : SaveResult
     }
@@ -128,7 +128,7 @@ class CharacterFormViewModel(
         private val createCharacter: CreateCharacter,
         private val editCharacter: EditCharacter,
         private val getCharacterSheet: GetCharacterSheet,
-        private val editId: String?,
+        private val editId: Uuid?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =

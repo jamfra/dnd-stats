@@ -39,8 +39,8 @@ class WeaponFormViewModel(
     private val addWeapon: AddWeapon,
     private val editWeapon: EditWeapon,
     getCharacterSheet: GetCharacterSheet,
-    private val characterId: String,
-    private val weaponId: String?,
+    private val characterId: Uuid,
+    private val weaponId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
@@ -53,7 +53,7 @@ class WeaponFormViewModel(
                 val output = runCatching {
                     withContext(
                         ioDispatcher
-                    ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
+                    ) { getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
                 }.getOrNull()
                 val weapon = when (output) {
                     is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId }
@@ -83,30 +83,28 @@ class WeaponFormViewModel(
         }
     }
 
-    private fun save(input: WeaponInput): List<String> {
-        val characterUuid = Uuid.parse(characterId)
-        return if (weaponId == null) {
-            when (val output = addWeapon.execute(AddWeapon.Input(characterUuid, input))) {
+    private fun save(input: WeaponInput): List<String> =
+        if (weaponId == null) {
+            when (val output = addWeapon.execute(AddWeapon.Input(characterId, input))) {
                 is AddWeapon.Output.Added -> emptyList()
                 is AddWeapon.Output.Invalid -> output.errors.map { it.message() }
                 AddWeapon.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
             }
         } else {
-            when (val output = editWeapon.execute(EditWeapon.Input(characterUuid, Uuid.parse(weaponId), input))) {
+            when (val output = editWeapon.execute(EditWeapon.Input(characterId, weaponId, input))) {
                 EditWeapon.Output.Edited -> emptyList()
                 is EditWeapon.Output.Invalid -> output.errors.map { it.message() }
                 EditWeapon.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
                 EditWeapon.Output.WeaponNotFound -> listOf(WEAPON_NOT_FOUND)
             }
         }
-    }
 
     class Factory(
         private val addWeapon: AddWeapon,
         private val editWeapon: EditWeapon,
         private val getCharacterSheet: GetCharacterSheet,
-        private val characterId: String,
-        private val weaponId: String?,
+        private val characterId: Uuid,
+        private val weaponId: Uuid?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
