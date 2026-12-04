@@ -8,7 +8,9 @@ import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteWeapon
+import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,6 +61,8 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
                 output.id,
                 io.dispatcher
             )
@@ -78,6 +82,8 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
                 Uuid.NIL,
                 io.dispatcher
             )
@@ -102,6 +108,8 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
                 id,
                 io.dispatcher
             )
@@ -120,6 +128,8 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
                 id,
                 io.dispatcher
             )
@@ -144,6 +154,8 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
                 id,
                 io.dispatcher
             )
@@ -171,6 +183,8 @@ class CharacterSheetViewModelTest {
             CharacterSheetViewModel(
                 GetCharacterSheet(io.guard(store)),
                 DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
                 id,
                 io.dispatcher
             )
@@ -183,5 +197,63 @@ class CharacterSheetViewModelTest {
         val state = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value)
         assertNull(state.pendingDeleteWeapon)
         assertTrue(assertNotNull(store.get(id)).weapons().isNotEmpty())
+    }
+
+    private fun sheetViewModel(id: Uuid) = CharacterSheetViewModel(
+        GetCharacterSheet(io.guard(store)),
+        DeleteWeapon(io.guard(store)),
+        EquipWeapon(io.guard(store)),
+        UnequipWeapon(io.guard(store)),
+        id,
+        io.dispatcher,
+    )
+
+    @Test
+    fun `equipping a weapon shows its attack and damage`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
+        val axeId = addWeapon(id, "Axe")
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+
+        viewModel.equip(axeId)
+        advanceUntilIdle()
+
+        val equipped = assertNotNull(assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.equipped)
+        assertEquals("Axe", equipped.name)
+        assertEquals(4, equipped.attackBonus)
+        assertEquals(2, equipped.damageBonus)
+    }
+
+    @Test
+    fun `unequipping clears the equipped weapon`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
+        val axeId = addWeapon(id, "Axe")
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+        viewModel.equip(axeId)
+        advanceUntilIdle()
+
+        viewModel.unequip()
+        advanceUntilIdle()
+
+        assertNull(assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.equipped)
+    }
+
+    @Test
+    fun `equipping a weapon that no longer exists reports it`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+
+        viewModel.equip(Uuid.random())
+        advanceUntilIdle()
+
+        assertEquals(CharacterSheetUiState.Error("Weapon not found"), viewModel.uiState.value)
     }
 }

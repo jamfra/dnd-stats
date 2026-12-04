@@ -1,7 +1,9 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.Attack
 import com.dndstats.domain.Character
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.attackWith
 import kotlin.uuid.Uuid
 
 class GetCharacterSheet(private val store: CharacterStore) {
@@ -23,7 +25,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val hitpoints: Int,
         val armourClass: Int,
         val armourClassOverride: Int? = null,
-        val equipped: String? = null,
+        val equipped: EquippedWeapon? = null,
         val weapons: List<WeaponSummary> = emptyList(),
     )
 
@@ -37,6 +39,15 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val ability: String,
         val magicBonus: Int,
         val proficient: Boolean,
+    )
+
+    data class EquippedWeapon(
+        val weaponId: Uuid,
+        val name: String,
+        val attackBonus: Int,
+        val damageDice: String,
+        val damageBonus: Int,
+        val damageType: String,
     )
 
     data class AbilityStat(
@@ -71,7 +82,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             hitpoints = hitpoints(),
             armourClass = armourClass(),
             armourClassOverride = info.armourClassOverride,
-            equipped = null,
+            equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
             weapons = weapons().map { weapon ->
                 WeaponSummary(
                     id = weapon.id,
@@ -87,4 +98,13 @@ class GetCharacterSheet(private val store: CharacterStore) {
             },
         )
     }
+
+    private fun Attack.toEquippedWeapon() = EquippedWeapon(
+        weaponId = weapon.id,
+        name = weapon.name,
+        attackBonus = attackBonus,
+        damageDice = weapon.damageDice.toString(),
+        damageBonus = damageBonus,
+        damageType = weapon.damageType.displayName,
+    )
 }

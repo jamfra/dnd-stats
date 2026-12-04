@@ -7,7 +7,9 @@ import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.usecases.DeleteWeapon
+import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.UnequipWeapon
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,6 +32,8 @@ sealed interface CharacterSheetUiState {
 class CharacterSheetViewModel(
     private val getCharacterSheet: GetCharacterSheet,
     private val deleteWeapon: DeleteWeapon,
+    private val equipWeapon: EquipWeapon,
+    private val unequipWeapon: UnequipWeapon,
     private val characterId: Uuid,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
@@ -69,18 +73,33 @@ class CharacterSheetViewModel(
 
     fun confirmDeleteWeapon() {
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
-        viewModelScope.launch {
-            val output = runCatching {
-                withContext(
-                    ioDispatcher
-                ) { deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id)) }
-            }.getOrNull()
-            val error = when (output) {
+        runThenReload {
+            when (deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id))) {
                 DeleteWeapon.Output.Deleted -> null
                 DeleteWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
                 DeleteWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
-                null -> UNEXPECTED_ERROR
             }
+        }
+    }
+
+    fun equip(weaponId: Uuid) = runThenReload {
+        when (equipWeapon.execute(EquipWeapon.Input(characterId, weaponId))) {
+            EquipWeapon.Output.Equipped -> null
+            EquipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
+            EquipWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
+        }
+    }
+
+    fun unequip() = runThenReload {
+        when (unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
+            UnequipWeapon.Output.Unequipped -> null
+            UnequipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
+        }
+    }
+
+    private fun runThenReload(action: () -> String?) {
+        viewModelScope.launch {
+            val error = runCatching { withContext(ioDispatcher) { action() } }.getOrElse { UNEXPECTED_ERROR }
             if (error == null) loadSheet() else _uiState.update { CharacterSheetUiState.Error(error) }
         }
     }
@@ -91,10 +110,12 @@ class CharacterSheetViewModel(
     class Factory(
         private val getCharacterSheet: GetCharacterSheet,
         private val deleteWeapon: DeleteWeapon,
+        private val equipWeapon: EquipWeapon,
+        private val unequipWeapon: UnequipWeapon,
         private val characterId: Uuid,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            CharacterSheetViewModel(getCharacterSheet, deleteWeapon, characterId) as T
+            CharacterSheetViewModel(getCharacterSheet, deleteWeapon, equipWeapon, unequipWeapon, characterId) as T
     }
 }

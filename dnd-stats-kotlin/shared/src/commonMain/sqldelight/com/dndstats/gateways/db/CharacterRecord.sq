@@ -11,15 +11,16 @@ CREATE TABLE character_record (
     intelligence INTEGER NOT NULL,
     wisdom INTEGER NOT NULL,
     charisma INTEGER NOT NULL,
-    armour_class_override INTEGER
+    armour_class_override INTEGER,
+    equipped_weapon_id TEXT
 );
 
 insert:
 INSERT INTO character_record (
     id, name, species, character_class, level,
     strength, dexterity, constitution, intelligence, wisdom, charisma,
-    armour_class_override
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    armour_class_override, equipped_weapon_id
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 selectById:
 SELECT * FROM character_record WHERE id = ?;
@@ -31,7 +32,7 @@ update:
 UPDATE character_record SET
     name = ?, species = ?, character_class = ?, level = ?,
     strength = ?, dexterity = ?, constitution = ?, intelligence = ?, wisdom = ?, charisma = ?,
-    armour_class_override = ?
+    armour_class_override = ?, equipped_weapon_id = ?
 WHERE id = ?;
 
 deleteById:

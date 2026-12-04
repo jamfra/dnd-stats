@@ -71,6 +71,26 @@ class GetCharacterSheetTest {
     }
 
     @Test
+    fun `shows the equipped weapon's attack and damage`() {
+        val sword = weaponWithId(Uuid.random(), "Sword")
+        every { store.get(any()) } returns characterWith(sword, weaponWithId(Uuid.random(), "Axe")).equip(sword.id)
+
+        val result = getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
+
+        assertEquals(
+            GetCharacterSheet.EquippedWeapon(
+                weaponId = sword.id,
+                name = "Sword",
+                attackBonus = 5,
+                damageDice = "1d8",
+                damageBonus = 3,
+                damageType = "slashing",
+            ),
+            assertIs<GetCharacterSheet.Output.Found>(result).sheet.equipped,
+        )
+    }
+
+    @Test
     fun `reports a character that does not exist`() {
         every { store.get(any()) } returns null
 

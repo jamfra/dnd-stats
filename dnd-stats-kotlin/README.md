@@ -135,7 +135,9 @@ Character form fields: `name`, `species`, `characterClass`, `level`, `strength`,
 | `POST` | `/character/{id}/weapons/new` | Add a weapon, redirect to `/character/{id}` |
 | `GET` | `/character/{id}/weapons/{weaponId}/edit` | Edit weapon form, pre-filled (HTML) |
 | `POST` | `/character/{id}/weapons/{weaponId}/edit` | Update a weapon, redirect to `/character/{id}` |
-| `POST` | `/character/{id}/weapons/{weaponId}/delete` | Delete a weapon, redirect to `/character/{id}` |
+| `POST` | `/character/{id}/weapons/{weaponId}/delete` | Delete a weapon (unequipping it if equipped), redirect to `/character/{id}` |
+| `POST` | `/character/{id}/weapons/{weaponId}/equip` | Equip a weapon, replacing any equipped one, redirect to `/character/{id}` |
+| `POST` | `/character/{id}/weapons/unequip` | Unequip the equipped weapon, redirect to `/character/{id}` |
 
 Weapon form fields: `name`, `diceCount`, `dieSize`, `damageType`, `ability`, `magicBonus`, and `proficient` (`true`/`on` when checked).
 
@@ -154,7 +156,14 @@ Weapon form fields: `name`, `diceCount`, `dieSize`, `damageType`, `ability`, `ma
   "hitpoints": 28,
   "armourClass": 18,
   "armourClassOverride": 18,
-  "equipped": null,
+  "equipped": {
+    "weaponId": "…",
+    "name": "Longsword",
+    "attackBonus": 6,
+    "damageDice": "1d8",
+    "damageBonus": 4,
+    "damageType": "slashing"
+  },
   "weapons": [
     {
       "id": "…",
@@ -164,14 +173,14 @@ Weapon form fields: `name`, `diceCount`, `dieSize`, `damageType`, `ability`, `ma
       "damageDice": "1d8",
       "damageType": "slashing",
       "ability": "Strength",
-      "magicBonus": 0,
+      "magicBonus": 1,
       "proficient": true
     }
   ]
 }
 ```
 
-`abilityScores` contains all six abilities (shortened above).
+`abilityScores` contains all six abilities (shortened above). `equipped` is `null` when no weapon is equipped.
 
 ### Errors
 
@@ -189,6 +198,8 @@ Weapon form fields: `name`, `diceCount`, `dieSize`, `damageType`, `ability`, `ma
 - Saving throws: modifier, plus proficiency bonus for the class's two proficient saves
 - Hit points: full hit die + CON modifier at level 1, then `hitDie / 2 + 1` + CON modifier per level (minimum 1 per level)
 - Armour class: 10 + DEX modifier, unless an override is set
+- Attack bonus (equipped weapon): weapon ability modifier + proficiency bonus (if proficient with the weapon) + magic bonus
+- Damage (equipped weapon): weapon dice + weapon ability modifier + magic bonus
 
 ## Differences from the TypeScript Implementation
 

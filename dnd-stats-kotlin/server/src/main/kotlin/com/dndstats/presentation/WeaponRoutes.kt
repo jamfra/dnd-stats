@@ -5,7 +5,9 @@ import com.dndstats.presentation.views.weaponFormPage
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditWeapon
+import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.UnequipWeapon
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
@@ -17,6 +19,7 @@ fun Route.weaponRoutes(useCases: UseCases) {
     addWeaponRoutes(useCases.getCharacterSheet, useCases.addWeapon)
     editWeaponRoutes(useCases.getCharacterSheet, useCases.editWeapon)
     deleteWeaponRoute(useCases.deleteWeapon)
+    equipWeaponRoutes(useCases.equipWeapon, useCases.unequipWeapon)
 }
 
 private fun Route.addWeaponRoutes(getCharacterSheet: GetCharacterSheet, addWeapon: AddWeapon) {
@@ -96,6 +99,26 @@ private fun Route.deleteWeaponRoute(deleteWeapon: DeleteWeapon) {
             DeleteWeapon.Output.Deleted -> call.respondRedirect("/character/$id")
             DeleteWeapon.Output.CharacterNotFound -> call.respondCharacterNotFound(id)
             DeleteWeapon.Output.WeaponNotFound -> call.respondWeaponNotFound(weaponId)
+        }
+    }
+}
+
+private fun Route.equipWeaponRoutes(equipWeapon: EquipWeapon, unequipWeapon: UnequipWeapon) {
+    post("/character/{id}/weapons/unequip") {
+        val id = call.receiveUuid() ?: return@post
+        when (unequipWeapon.execute(UnequipWeapon.Input(id))) {
+            UnequipWeapon.Output.Unequipped -> call.respondRedirect("/character/$id")
+            UnequipWeapon.Output.CharacterNotFound -> call.respondCharacterNotFound(id)
+        }
+    }
+
+    post("/character/{id}/weapons/{weaponId}/equip") {
+        val id = call.receiveUuid() ?: return@post
+        val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@post
+        when (equipWeapon.execute(EquipWeapon.Input(characterId = id, weaponId = weaponId))) {
+            EquipWeapon.Output.Equipped -> call.respondRedirect("/character/$id")
+            EquipWeapon.Output.CharacterNotFound -> call.respondCharacterNotFound(id)
+            EquipWeapon.Output.WeaponNotFound -> call.respondWeaponNotFound(weaponId)
         }
     }
 }

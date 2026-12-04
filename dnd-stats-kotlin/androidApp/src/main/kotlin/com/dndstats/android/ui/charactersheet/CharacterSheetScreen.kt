@@ -76,9 +76,13 @@ fun CharacterSheetScreen(
                 is CharacterSheetUiState.Success -> {
                     CharacterSheetContent(
                         sheet = state.sheet,
-                        onAddWeapon = onNavigateToAddWeapon,
-                        onEditWeapon = onNavigateToEditWeapon,
-                        onDeleteWeapon = viewModel::requestDeleteWeapon,
+                        actions = WeaponActions(
+                            onAdd = onNavigateToAddWeapon,
+                            onEdit = onNavigateToEditWeapon,
+                            onDelete = viewModel::requestDeleteWeapon,
+                            onEquip = viewModel::equip,
+                            onUnequip = viewModel::unequip,
+                        ),
                     )
                     state.pendingDeleteWeapon?.let { weapon ->
                         DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
@@ -100,18 +104,21 @@ private fun DeleteWeaponDialog(weapon: GetCharacterSheet.WeaponSummary, onConfir
     )
 }
 
+private class WeaponActions(
+    val onAdd: () -> Unit,
+    val onEdit: (Uuid) -> Unit,
+    val onDelete: (Uuid) -> Unit,
+    val onEquip: (Uuid) -> Unit,
+    val onUnequip: () -> Unit,
+)
+
 @Composable
-private fun CharacterSheetContent(
-    sheet: GetCharacterSheet.CharacterSheet,
-    onAddWeapon: () -> Unit,
-    onEditWeapon: (Uuid) -> Unit,
-    onDeleteWeapon: (Uuid) -> Unit,
-) {
+private fun CharacterSheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions) {
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 88.dp),
     ) {
         SectionHeader("Character Info")
         InfoRow("Name", sheet.name)
@@ -125,7 +132,8 @@ private fun CharacterSheetContent(
         InfoRow("Armour class", sheet.armourClass.toString())
 
         AbilitySection(sheet)
-        WeaponsSection(sheet.weapons, onAddWeapon, onEditWeapon, onDeleteWeapon)
+        EquippedSection(sheet.equipped, actions.onUnequip)
+        WeaponsSection(sheet.weapons, sheet.equipped?.weaponId, actions)
     }
 }
 
@@ -146,12 +154,20 @@ private fun AbilitySection(sheet: GetCharacterSheet.CharacterSheet) {
 }
 
 @Composable
-private fun WeaponsSection(
-    weapons: List<GetCharacterSheet.WeaponSummary>,
-    onAddWeapon: () -> Unit,
-    onEditWeapon: (Uuid) -> Unit,
-    onDeleteWeapon: (Uuid) -> Unit,
-) {
+private fun EquippedSection(equipped: GetCharacterSheet.EquippedWeapon?, onUnequip: () -> Unit) {
+    SectionHeader("Equipped Weapon")
+    if (equipped == null) {
+        Text("No weapon equipped", style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    InfoRow("Weapon", equipped.name)
+    InfoRow("Attack bonus", formatModifier(equipped.attackBonus))
+    InfoRow("Damage", "${formatDamage(equipped.damageDice, equipped.damageBonus)} ${equipped.damageType}")
+    TextButton(onClick = onUnequip) { Text("Unequip") }
+}
+
+@Composable
+private fun WeaponsSection(weapons: List<GetCharacterSheet.WeaponSummary>, equippedId: Uuid?, actions: WeaponActions) {
     SectionHeader("Weapons")
     if (weapons.isEmpty()) {
         Text("No weapons", style = MaterialTheme.typography.bodyMedium)
@@ -159,12 +175,14 @@ private fun WeaponsSection(
         weapons.forEach { weapon ->
             WeaponRow(
                 weapon = weapon,
-                onEdit = { onEditWeapon(weapon.id) },
-                onDelete = { onDeleteWeapon(weapon.id) },
+                equipped = weapon.id == equippedId,
+                onEquip = { actions.onEquip(weapon.id) },
+                onEdit = { actions.onEdit(weapon.id) },
+                onDelete = { actions.onDelete(weapon.id) },
             )
         }
     }
-    TextButton(onClick = onAddWeapon) {
+    TextButton(onClick = actions.onAdd) {
         Icon(Icons.Default.Add, contentDescription = null)
         Text("Add weapon")
     }
@@ -173,6 +191,8 @@ private fun WeaponsSection(
 @Composable
 private fun WeaponRow(
     weapon: GetCharacterSheet.WeaponSummary,
+    equipped: Boolean,
+    onEquip: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -183,6 +203,11 @@ private fun WeaponRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(weapon.name, style = MaterialTheme.typography.titleMedium)
             Text(weaponDetails(weapon), style = MaterialTheme.typography.bodySmall)
+        }
+        if (equipped) {
+            Text("Equipped", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp))
+        } else {
+            TextButton(onClick = onEquip) { Text("Equip") }
         }
         IconButton(onClick = onEdit) {
             Icon(Icons.Default.Edit, contentDescription = "Edit ${weapon.name}")
@@ -220,3 +245,9 @@ private fun InfoRow(label: String, value: String) {
 private val ABILITIES = listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
 
 private fun formatModifier(value: Int) = if (value >= 0) "+$value" else "$value"
+
+private fun formatDamage(dice: String, bonus: Int) = when {
+    bonus > 0 -> "$dice + $bonus"
+    bonus < 0 -> "$dice - ${-bonus}"
+    else -> dice
+}

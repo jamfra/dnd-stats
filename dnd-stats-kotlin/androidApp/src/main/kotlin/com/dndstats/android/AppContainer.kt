@@ -7,8 +7,10 @@ import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.EditWeapon
+import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.UnequipWeapon
 
 /**
  * Manual dependency container following hexagonal architecture:
@@ -24,4 +26,6 @@ class AppContainer(store: CharacterStore) {
     val addWeapon = AddWeapon(store)
     val editWeapon = EditWeapon(store)
     val deleteWeapon = DeleteWeapon(store)
+    val equipWeapon = EquipWeapon(store)
+    val unequipWeapon = UnequipWeapon(store)
 }

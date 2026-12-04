@@ -5,7 +5,12 @@ import kotlin.uuid.Uuid
 data class Character(
     private val details: CharacterDetails,
     private val weapons: List<Weapon> = emptyList(),
+    private val equippedWeaponId: Uuid? = null,
 ) {
+    init {
+        require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
+    }
+
     data class StatResult(
         val score: Int,
         val modifier: Int,
@@ -25,7 +30,19 @@ data class Character(
         weapons = weapons.map { if (it.id == weapon.id) weapon else it }
     )
 
-    fun removeWeapon(id: Uuid): Character = copy(weapons = weapons.filterNot { it.id == id })
+    fun removeWeapon(id: Uuid): Character = copy(
+        weapons = weapons.filterNot { it.id == id },
+        equippedWeaponId = equippedWeaponId.takeUnless { it == id },
+    )
+
+    fun equippedWeapon(): Weapon? = weapons.firstOrNull { it.id == equippedWeaponId }
+
+    fun equip(id: Uuid): Character {
+        require(hasWeapon(id)) { "Cannot equip weapon $id that is not carried" }
+        return copy(equippedWeaponId = id)
+    }
+
+    fun unequip(): Character = copy(equippedWeaponId = null)
 
     fun withDetails(details: CharacterDetails): Character = copy(details = details)
 

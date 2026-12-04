@@ -15,7 +15,7 @@ data class CharacterSheetResponse(
     val hitpoints: Int,
     val armourClass: Int,
     val armourClassOverride: Int?,
-    val equipped: String?,
+    val equipped: EquippedWeaponResponse?,
     val weapons: List<WeaponResponse>,
 )
 
@@ -41,6 +41,16 @@ data class WeaponResponse(
 )
 
 @Serializable
+data class EquippedWeaponResponse(
+    val weaponId: String,
+    val name: String,
+    val attackBonus: Int,
+    val damageDice: String,
+    val damageBonus: Int,
+    val damageType: String,
+)
+
+@Serializable
 data class CharacterSummaryResponse(
     val id: String,
     val name: String,
@@ -58,7 +68,16 @@ fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
     hitpoints = hitpoints,
     armourClass = armourClass,
     armourClassOverride = armourClassOverride,
-    equipped = equipped,
+    equipped = equipped?.let {
+        EquippedWeaponResponse(
+            weaponId = it.weaponId.toString(),
+            name = it.name,
+            attackBonus = it.attackBonus,
+            damageDice = it.damageDice,
+            damageBonus = it.damageBonus,
+            damageType = it.damageType,
+        )
+    },
     weapons = weapons.map { weapon ->
         WeaponResponse(
             id = weapon.id.toString(),

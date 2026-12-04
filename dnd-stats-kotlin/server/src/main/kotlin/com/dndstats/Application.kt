@@ -12,8 +12,10 @@ import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.EditWeapon
+import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.UnequipWeapon
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
 
@@ -26,6 +28,8 @@ fun buildUseCases(store: CharacterStore) = UseCases(
     addWeapon = AddWeapon(store),
     editWeapon = EditWeapon(store),
     deleteWeapon = DeleteWeapon(store),
+    equipWeapon = EquipWeapon(store),
+    unequipWeapon = UnequipWeapon(store),
 )
 
 fun main() {

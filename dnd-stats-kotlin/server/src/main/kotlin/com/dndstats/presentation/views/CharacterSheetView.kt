@@ -33,7 +33,8 @@ fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
         abilityList("saving-throws", "Saving Throws", sheet) { stat ->
             signed(stat.savingThrow) + if (stat.proficient) " (proficient)" else ""
         }
-        weaponsSection(id, sheet.weapons)
+        equippedSection(id, sheet.equipped)
+        weaponsSection(id, sheet.weapons, sheet.equipped?.weaponId)
     }
 }
 
@@ -60,14 +61,31 @@ private fun FlowContent.abilityList(
     }
 }
 
-private fun FlowContent.weaponsSection(id: Uuid, weapons: List<GetCharacterSheet.WeaponSummary>) = div(classes = "weapons") {
+private fun FlowContent.equippedSection(id: Uuid, equipped: GetCharacterSheet.EquippedWeapon?) = div(classes = "equipped") {
+    h2 { +"Equipped Weapon" }
+    if (equipped == null) {
+        p { +"No weapon equipped" }
+        return@div
+    }
+    p { +"Equipped: ${equipped.name}" }
+    p { +"Attack bonus: ${signed(equipped.attackBonus)}" }
+    p { +"Damage: ${damage(equipped.damageDice, equipped.damageBonus)} ${equipped.damageType}" }
+    form(action = "/character/$id/weapons/unequip", method = FormMethod.post) {
+        submitInput { value = "Unequip" }
+    }
+}
+
+private fun FlowContent.weaponsSection(
+    id: Uuid,
+    weapons: List<GetCharacterSheet.WeaponSummary>,
+    equippedId: Uuid?,
+) = div(classes = "weapons") {
     h2 { +"Weapons" }
-    p { +"No weapon equipped" }
     if (weapons.isEmpty()) {
         p { +"No weapons" }
     } else {
         ul {
-            weapons.forEach { weapon -> weaponItem(id, weapon) }
+            weapons.forEach { weapon -> weaponItem(id, weapon, equipped = weapon.id == equippedId) }
         }
     }
     p {
@@ -75,15 +93,29 @@ private fun FlowContent.weaponsSection(id: Uuid, weapons: List<GetCharacterSheet
     }
 }
 
-private fun UL.weaponItem(id: Uuid, weapon: GetCharacterSheet.WeaponSummary) = li(classes = "weapon") {
+private fun UL.weaponItem(id: Uuid, weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean) = li(classes = "weapon") {
     +weaponSummary(weapon)
     +" "
+    if (equipped) {
+        +"(equipped) "
+    } else {
+        inlinePostButton("/character/$id/weapons/${weapon.id}/equip", "Equip")
+        +" "
+    }
     a(href = "/character/$id/weapons/${weapon.id}/edit") { +"Edit" }
     +" "
-    form(action = "/character/$id/weapons/${weapon.id}/delete", method = FormMethod.post) {
-        style = "display:inline"
-        submitInput { value = "Delete" }
-    }
+    inlinePostButton("/character/$id/weapons/${weapon.id}/delete", "Delete")
+}
+
+private fun FlowContent.inlinePostButton(action: String, label: String) = form(action = action, method = FormMethod.post) {
+    style = "display:inline"
+    submitInput { value = label }
 }
 
 private fun signed(value: Int) = if (value >= 0) "+$value" else "$value"
+
+private fun damage(dice: String, bonus: Int) = when {
+    bonus > 0 -> "$dice + $bonus"
+    bonus < 0 -> "$dice - ${-bonus}"
+    else -> dice
+}

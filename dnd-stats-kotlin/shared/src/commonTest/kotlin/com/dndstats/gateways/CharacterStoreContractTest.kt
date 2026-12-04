@@ -184,6 +184,33 @@ abstract class CharacterStoreContractTest {
     }
 
     @Test
+    fun `equipped weapon round trips`() {
+        val store = createStore()
+        val bow = weapon("Bow")
+        val dagger = weapon("Dagger")
+
+        val id = store.save(createCharacter("Aria").addWeapon(bow).addWeapon(dagger).equip(dagger.id))
+
+        assertEquals(dagger, assertNotNull(store.get(id)).equippedWeapon())
+        assertEquals(dagger, store.getAll().single().character.equippedWeapon())
+    }
+
+    @Test
+    fun `update changes and clears the equipped weapon`() {
+        val store = createStore()
+        val bow = weapon("Bow")
+        val dagger = weapon("Dagger")
+        val character = createCharacter("Aria").addWeapon(bow).addWeapon(dagger).equip(bow.id)
+        val id = store.save(character)
+
+        store.update(id, character.equip(dagger.id))
+        assertEquals(dagger, assertNotNull(store.get(id)).equippedWeapon())
+
+        store.update(id, character.unequip())
+        assertNull(assertNotNull(store.get(id)).equippedWeapon())
+    }
+
+    @Test
     fun `weapons stay with their own character`() {
         val store = createStore()
         val bow = weapon("Bow")

@@ -41,6 +41,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             wisdom = info.abilityScores.wisdom.toLong(),
             charisma = info.abilityScores.charisma.toLong(),
             armour_class_override = info.armourClassOverride?.toLong(),
+            equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
         )
         insertWeapons(id, character.weapons())
         id
@@ -77,6 +78,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             wisdom = info.abilityScores.wisdom.toLong(),
             charisma = info.abilityScores.charisma.toLong(),
             armour_class_override = info.armourClassOverride?.toLong(),
+            equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0
@@ -112,6 +114,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         ).value
 
     private fun Character_record.toDomain(weaponRecords: List<Weapon_record>) = Character(
+        equippedWeaponId = equipped_weapon_id?.let(Uuid::parse),
         details = CharacterDetails(
             name = name,
             species = species,
