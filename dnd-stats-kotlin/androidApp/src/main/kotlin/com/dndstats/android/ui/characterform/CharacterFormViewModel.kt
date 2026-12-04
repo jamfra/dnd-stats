@@ -32,7 +32,7 @@ data class CharacterFormUiState(
     val validationErrors: List<String> = emptyList(),
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
-    val submittedId: String? = null,  // non-null signals navigation after success
+    val submittedId: String? = null, // non-null signals navigation after success
 )
 
 class CharacterFormViewModel(
@@ -50,7 +50,9 @@ class CharacterFormViewModel(
         if (editId != null) {
             viewModelScope.launch {
                 runCatching {
-                    withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(editId))).sheet }
+                    withContext(
+                        ioDispatcher
+                    ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(editId))).sheet }
                 }.fold(
                     onSuccess = { sheet -> _uiState.update { it.populatedFrom(sheet) } },
                     onFailure = { e ->

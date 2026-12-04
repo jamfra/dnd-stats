@@ -1,7 +1,7 @@
 package com.dndstats.integration
 
-import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.buildUseCases
+import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
@@ -13,7 +13,6 @@ import io.ktor.server.testing.*
 import kotlinx.serialization.json.*
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
-import kotlin.uuid.Uuid
 
 class CreateCharacterIntegrationTest {
 
@@ -50,7 +49,9 @@ class CreateCharacterIntegrationTest {
     fun `POST createCharacter creates character and redirects`() = withApp {
         val response = client.post("/createCharacter") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=Bob&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14")
+            setBody(
+                "name=Bob&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14"
+            )
         }
         assertEquals(HttpStatusCode.Found, response.status)
         val location = response.headers[HttpHeaders.Location] ?: ""
@@ -64,7 +65,9 @@ class CreateCharacterIntegrationTest {
     fun `POST createCharacter with invalid inputs returns bad request naming fields at fault`() = withApp {
         val response = client.post("/createCharacter") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=&species=Human&characterClass=&level=21&strength=0&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14")
+            setBody(
+                "name=&species=Human&characterClass=&level=21&strength=0&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14"
+            )
         }
         assertEquals(HttpStatusCode.BadRequest, response.status)
         val body = response.bodyAsText()
@@ -86,7 +89,9 @@ class CreateCharacterIntegrationTest {
 
             val postResponse = client.post("/createCharacter") {
                 contentType(ContentType.Application.FormUrlEncoded)
-                setBody("name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14")
+                setBody(
+                    "name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14"
+                )
             }
             assertEquals(HttpStatusCode.Found, postResponse.status)
             val location = postResponse.headers[HttpHeaders.Location]!!

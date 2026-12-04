@@ -263,7 +263,7 @@ fun HTML.characterEditFormPage(
                             id = key
                             min = "1"
                             max = "30"
-                            value = "${sheet.abilityScores[key]?.score ?: 10}"
+                            value = sheet.abilityScores[key]?.score?.toString().orEmpty()
                         }
                     }
                 }

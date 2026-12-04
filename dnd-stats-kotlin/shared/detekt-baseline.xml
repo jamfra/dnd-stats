@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues></ManuallySuppressedIssues>
+  <CurrentIssues>
+    <ID>LongParameterList:Character.kt$Character$( name: String, species: String, characterClass: String, level: Int, abilityScores: AbilityScores, armourClassOverride: Int?, )</ID>
+    <ID>LongParameterList:Character.kt$Character$( private val name: String, private val species: String, private val characterClass: String, private val level: Int, private val abilityScores: AbilityScores = AbilityScores.default(), private val armourClassOverride: Int? = null, private val weapons: List&lt;Weapon&gt; = emptyList(), )</ID>
+    <ID>TooManyFunctions:Character.kt$Character</ID>
+  </CurrentIssues>
+</SmellBaseline>

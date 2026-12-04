@@ -19,6 +19,10 @@ data class WeaponInput(
         val AVAILABLE_DIE_SIZES: List<Int> = DamageDice.DIE_SIZES
         val AVAILABLE_DAMAGE_TYPES: List<String> = DamageType.entries.map { it.displayName }
         val AVAILABLE_ABILITIES: List<String> = WeaponAbility.entries.map { it.displayName }
+
+        private const val MAX_NAME_LENGTH = 50
+        private val DICE_COUNT_RANGE = 1..10
+        private val MAGIC_BONUS_RANGE = 0..3
     }
 
     internal fun toWeapon(id: Uuid): Weapon {
@@ -26,12 +30,12 @@ data class WeaponInput(
 
         if (name.isBlank()) {
             errors.add("Weapon name is required")
-        } else if (name.trim().length > 50) {
-            errors.add("Weapon name must be 50 characters or fewer")
+        } else if (name.trim().length > MAX_NAME_LENGTH) {
+            errors.add("Weapon name must be $MAX_NAME_LENGTH characters or fewer")
         }
 
-        if (diceCount !in 1..10) {
-            errors.add("Number of damage dice must be between 1 and 10")
+        if (diceCount !in DICE_COUNT_RANGE) {
+            errors.add("Number of damage dice must be between ${DICE_COUNT_RANGE.first} and ${DICE_COUNT_RANGE.last}")
         }
 
         if (dieSize !in DamageDice.DIE_SIZES) {
@@ -48,8 +52,8 @@ data class WeaponInput(
             errors.add("Ability must be Strength or Dexterity")
         }
 
-        if (magicBonus !in 0..3) {
-            errors.add("Magic bonus must be between 0 and 3")
+        if (magicBonus !in MAGIC_BONUS_RANGE) {
+            errors.add("Magic bonus must be between ${MAGIC_BONUS_RANGE.first} and ${MAGIC_BONUS_RANGE.last}")
         }
 
         if (errors.isNotEmpty() || type == null || weaponAbility == null) {

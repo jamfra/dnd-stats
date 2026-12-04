@@ -11,11 +11,11 @@ import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterStore
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import kotlin.uuid.Uuid
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 

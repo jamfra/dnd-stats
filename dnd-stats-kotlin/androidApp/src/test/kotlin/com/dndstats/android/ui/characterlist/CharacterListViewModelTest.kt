@@ -1,10 +1,10 @@
 package com.dndstats.android.ui.characterlist
 
+import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
-import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

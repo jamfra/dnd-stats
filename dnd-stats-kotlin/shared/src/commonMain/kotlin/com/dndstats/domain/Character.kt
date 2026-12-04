@@ -56,7 +56,7 @@ class Character(
         armourClassOverride: Int?,
     ): Character = Character(name, species, characterClass, level, abilityScores, armourClassOverride, weapons)
 
-    fun proficiencyBonus(): Int = ((level - 1) / 4) + 2
+    fun proficiencyBonus(): Int = ((level - 1) / LEVELS_PER_PROFICIENCY_STEP) + BASE_PROFICIENCY_BONUS
 
     fun getStat(name: ScoreName): StatResult {
         val isProficient = proficiencies().contains(name)
@@ -73,9 +73,9 @@ class Character(
 
     fun hitpoints(): Int = hitDie() + abilityScores.get(ScoreName.CONSTITUTION).modifier
 
-    fun armourClass(): Int = armourClassOverride ?: (abilityScores.get(ScoreName.DEXTERITY).modifier + 10)
+    fun armourClass(): Int = armourClassOverride ?: (abilityScores.get(ScoreName.DEXTERITY).modifier + BASE_ARMOUR_CLASS)
 
-    private fun hitDie(): Int = dndClass?.hitDie ?: 10
+    private fun hitDie(): Int = dndClass?.hitDie ?: DEFAULT_HIT_DIE
 
     private fun proficiencies(): List<ScoreName> = dndClass?.savingThrows ?: emptyList()
 
@@ -103,5 +103,12 @@ class Character(
         result = 31 * result + (armourClassOverride?.hashCode() ?: 0)
         result = 31 * result + weapons.hashCode()
         return result
+    }
+
+    private companion object {
+        const val LEVELS_PER_PROFICIENCY_STEP = 4
+        const val BASE_PROFICIENCY_BONUS = 2
+        const val BASE_ARMOUR_CLASS = 10
+        const val DEFAULT_HIT_DIE = 10
     }
 }

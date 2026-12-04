@@ -17,7 +17,9 @@ enum class WeaponAbility(val displayName: String, val scoreName: ScoreName) {
     DEXTERITY("Dexterity", ScoreName.DEXTERITY);
 
     companion object {
-        fun from(value: String): WeaponAbility? = entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
+        fun from(
+            value: String
+        ): WeaponAbility? = entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
     }
 }
 

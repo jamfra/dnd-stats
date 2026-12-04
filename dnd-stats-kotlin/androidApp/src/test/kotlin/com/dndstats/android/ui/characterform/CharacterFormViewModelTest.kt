@@ -1,10 +1,10 @@
 package com.dndstats.android.ui.characterform
 
+import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.android.ui.IoDispatcherGuard
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -221,7 +221,13 @@ class CharacterFormViewModelTest {
     @Test
     fun `submit is ignored while the character is still loading`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input("Gandalf", "Maia", "Wizard", 20, CreateCharacter.Input.AbilityScoreInput(10, 12, 14, 20, 18, 16))
+            CreateCharacter.Input(
+                "Gandalf",
+                "Maia",
+                "Wizard",
+                20,
+                CreateCharacter.Input.AbilityScoreInput(10, 12, 14, 20, 18, 16)
+            )
         ).id
 
         val viewModel = buildViewModel(editId = id.toString())

@@ -29,20 +29,21 @@ class EditCharacter(private val store: CharacterStore) {
 
         if (input.name.isBlank()) {
             errors.add("Name is required")
-        } else if (input.name.length > 50) {
-            errors.add("Name must be 50 characters or fewer")
+        } else if (input.name.length > CharacterLimits.MAX_NAME_LENGTH) {
+            errors.add("Name must be ${CharacterLimits.MAX_NAME_LENGTH} characters or fewer")
         }
 
-        if (input.species.length > 50) {
-            errors.add("Species must be 50 characters or fewer")
+        if (input.species.length > CharacterLimits.MAX_SPECIES_LENGTH) {
+            errors.add("Species must be ${CharacterLimits.MAX_SPECIES_LENGTH} characters or fewer")
         }
 
         if (input.characterClass.isBlank() || CharacterClass.from(input.characterClass) == null) {
             errors.add("Class must be one of the 12 classes")
         }
 
-        if (input.level !in 1..20) {
-            errors.add("Level must be between 1 and 20")
+        val levelRange = CharacterLimits.LEVEL_RANGE
+        if (input.level !in levelRange) {
+            errors.add("Level must be between ${levelRange.first} and ${levelRange.last}")
         }
 
         validateScore("Strength", input.abilityScores.strength, errors)
@@ -52,8 +53,9 @@ class EditCharacter(private val store: CharacterStore) {
         validateScore("Wisdom", input.abilityScores.wisdom, errors)
         validateScore("Charisma", input.abilityScores.charisma, errors)
 
-        if (input.armorClassOverride != null && input.armorClassOverride !in 1..30) {
-            errors.add("Armor class override must be between 1 and 30")
+        if (input.armorClassOverride != null && input.armorClassOverride !in CharacterLimits.ARMOUR_CLASS_OVERRIDE_RANGE) {
+            val range = CharacterLimits.ARMOUR_CLASS_OVERRIDE_RANGE
+            errors.add("Armor class override must be between ${range.first} and ${range.last}")
         }
 
         if (errors.isNotEmpty()) {
@@ -87,8 +89,9 @@ class EditCharacter(private val store: CharacterStore) {
     }
 
     private fun validateScore(scoreName: String, value: Int, errors: MutableList<String>) {
-        if (value !in 1..30) {
-            errors.add("$scoreName must be between 1 and 30")
+        val range = CharacterLimits.ABILITY_SCORE_RANGE
+        if (value !in range) {
+            errors.add("$scoreName must be between ${range.first} and ${range.last}")
         }
     }
 }

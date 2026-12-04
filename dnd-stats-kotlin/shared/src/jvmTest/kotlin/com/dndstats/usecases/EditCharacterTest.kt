@@ -168,7 +168,9 @@ class EditCharacterTest {
         val ex = assertThrows<ValidationException> {
             editCharacter.execute(validInput.copy(armorClassOverride = 0))
         }
-        assertTrue(ex.errors.any { it.contains("Armor class", ignoreCase = true) || it.contains("Armour class", ignoreCase = true) })
+        assertTrue(
+            ex.errors.any { it.contains("Armor class", ignoreCase = true) || it.contains("Armour class", ignoreCase = true) },
+        )
         verify(exactly = 0) { store.update(any(), any()) }
     }
 
@@ -177,7 +179,9 @@ class EditCharacterTest {
         val ex = assertThrows<ValidationException> {
             editCharacter.execute(validInput.copy(armorClassOverride = 31))
         }
-        assertTrue(ex.errors.any { it.contains("Armor class", ignoreCase = true) || it.contains("Armour class", ignoreCase = true) })
+        assertTrue(
+            ex.errors.any { it.contains("Armor class", ignoreCase = true) || it.contains("Armour class", ignoreCase = true) },
+        )
         verify(exactly = 0) { store.update(any(), any()) }
     }
 

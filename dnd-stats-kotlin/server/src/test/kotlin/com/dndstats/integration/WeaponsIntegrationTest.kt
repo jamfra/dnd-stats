@@ -11,11 +11,11 @@ import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.boolean
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
@@ -36,7 +36,9 @@ class WeaponsIntegrationTest {
     private suspend fun createCharacter(client: HttpClient): String {
         val response = client.post("/createCharacter") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14")
+            setBody(
+                "name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14"
+            )
         }
         return response.headers[HttpHeaders.Location]!!.removePrefix("/character/")
     }
@@ -48,7 +50,9 @@ class WeaponsIntegrationTest {
     }
 
     private suspend fun HttpClient.sheetJson(characterId: String) =
-        Json.parseToJsonElement(get("/character/$characterId") { header(HttpHeaders.Accept, "application/json") }.bodyAsText()).jsonObject
+        Json.parseToJsonElement(
+            get("/character/$characterId") { header(HttpHeaders.Accept, "application/json") }.bodyAsText()
+        ).jsonObject
 
     private suspend fun HttpClient.sheetHtml(characterId: String) =
         get("/character/$characterId") { header(HttpHeaders.Accept, "text/html") }.bodyAsText()
@@ -69,7 +73,15 @@ class WeaponsIntegrationTest {
 
         val html = client.get("/character/$id/weapons/new").bodyAsText()
 
-        listOf("name=\"name\"", "name=\"diceCount\"", "name=\"dieSize\"", "name=\"damageType\"", "name=\"ability\"", "name=\"magicBonus\"", "name=\"proficient\"")
+        listOf(
+            "name=\"name\"",
+            "name=\"diceCount\"",
+            "name=\"dieSize\"",
+            "name=\"damageType\"",
+            "name=\"ability\"",
+            "name=\"magicBonus\"",
+            "name=\"proficient\""
+        )
             .forEach { assertTrue(html.contains(it), "Missing field $it") }
         listOf("acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder")
             .forEach { assertTrue(html.contains("value=\"$it\""), "Missing damage type $it") }
@@ -83,7 +95,10 @@ class WeaponsIntegrationTest {
         val response = client.postForm("/character/$id/weapons/new", longsword)
         assertEquals(HttpStatusCode.Found, response.status)
         assertEquals("/character/$id", response.headers[HttpHeaders.Location])
-        client.postForm("/character/$id/weapons/new", "name=Shortbow&diceCount=1&dieSize=6&damageType=piercing&ability=Dexterity&magicBonus=0")
+        client.postForm(
+            "/character/$id/weapons/new",
+            "name=Shortbow&diceCount=1&dieSize=6&damageType=piercing&ability=Dexterity&magicBonus=0"
+        )
 
         val weapons = client.sheetJson(id)["weapons"]!!.jsonArray
         assertEquals(listOf("Longsword", "Shortbow"), weapons.map { it.jsonObject["name"]!!.jsonPrimitive.content })
@@ -104,7 +119,10 @@ class WeaponsIntegrationTest {
     fun `invalid weapon re-renders the form with errors and keeps input`() = withApp {
         val id = createCharacter(client)
 
-        val response = client.postForm("/character/$id/weapons/new", "name=Club&diceCount=11&dieSize=7&damageType=sonic&ability=Wisdom&magicBonus=4")
+        val response = client.postForm(
+            "/character/$id/weapons/new",
+            "name=Club&diceCount=11&dieSize=7&damageType=sonic&ability=Wisdom&magicBonus=4"
+        )
 
         assertEquals(HttpStatusCode.BadRequest, response.status)
         val html = response.bodyAsText()

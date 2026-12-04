@@ -31,7 +31,6 @@ fun DndStatsApp(container: AppContainer) {
     val navController = rememberNavController()
 
     NavHost(navController = navController, startDestination = Routes.CHARACTER_LIST) {
-
         composable(Routes.CHARACTER_LIST) {
             val viewModel: CharacterListViewModel = viewModel(
                 factory = CharacterListViewModel.Factory(container.listCharacters, container.deleteCharacter)
@@ -56,7 +55,9 @@ fun DndStatsApp(container: AppContainer) {
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToEdit = { navController.navigate("characters/$id/edit") },
                 onNavigateToAddWeapon = { navController.navigate("characters/$id/weapons/new") },
-                onNavigateToEditWeapon = { weaponId -> navController.navigate("characters/$id/weapons/$weaponId/edit") },
+                onNavigateToEditWeapon = { weaponId ->
+                    navController.navigate("characters/$id/weapons/$weaponId/edit")
+                },
             )
         }
 
@@ -82,7 +83,12 @@ fun DndStatsApp(container: AppContainer) {
 
         composable(Routes.CHARACTER_CREATE) {
             val viewModel: CharacterFormViewModel = viewModel(
-                factory = CharacterFormViewModel.Factory(container.createCharacter, container.editCharacter, container.getCharacterSheet, null)
+                factory = CharacterFormViewModel.Factory(
+                    container.createCharacter,
+                    container.editCharacter,
+                    container.getCharacterSheet,
+                    null
+                )
             )
             CharacterFormScreen(
                 viewModel = viewModel,

@@ -1,0 +1,37 @@
+build:
+  maxIssues: 0
+
+complexity:
+  LongMethod:
+    threshold: 60
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    threshold: 15
+  TooManyFunctions:
+    thresholdInFiles: 15
+    thresholdInClasses: 15
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**']
+  MagicNumber:
+    ignoreEnums: true
+    ignorePropertyDeclaration: true
+    ignoreAnnotated: ['Composable']
+  WildcardImport:
+    excludes: ['**/test/**', '**/commonTest/**', '**/jvmTest/**']
+    excludeImports:
+      - 'io.ktor.*'
+      - 'kotlinx.html.*'
+
+formatting:
+  MaximumLineLength:
+    active: false
+  NoWildcardImports:
+    active: false

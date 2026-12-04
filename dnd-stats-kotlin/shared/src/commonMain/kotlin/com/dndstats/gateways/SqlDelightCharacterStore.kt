@@ -12,9 +12,9 @@ import com.dndstats.domain.WeaponAbility
 import com.dndstats.gateways.db.Character_record
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.gateways.db.Weapon_record
+import com.dndstats.usecases.CharacterNotFoundException
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
-import com.dndstats.usecases.CharacterNotFoundException
 import kotlin.uuid.Uuid
 
 class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {

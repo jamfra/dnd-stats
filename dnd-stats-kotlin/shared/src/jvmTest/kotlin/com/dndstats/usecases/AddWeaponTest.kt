@@ -74,7 +74,10 @@ class AddWeaponTest {
 
     @ParameterizedTest
     @ValueSource(ints = [1, 3, 7, 100])
-    fun `rejects die sizes that are not standard`(size: Int) = rejects(validWeaponInput.copy(dieSize = size), "Die size")
+    fun `rejects die sizes that are not standard`(size: Int) = rejects(
+        validWeaponInput.copy(dieSize = size),
+        "Die size"
+    )
 
     @Test
     fun `rejects unknown damage type`() = rejects(validWeaponInput.copy(damageType = "sonic"), "Damage type")
@@ -85,7 +88,10 @@ class AddWeaponTest {
 
     @ParameterizedTest
     @ValueSource(ints = [-1, 4])
-    fun `rejects magic bonus outside 0 to 3`(bonus: Int) = rejects(validWeaponInput.copy(magicBonus = bonus), "Magic bonus")
+    fun `rejects magic bonus outside 0 to 3`(bonus: Int) = rejects(
+        validWeaponInput.copy(magicBonus = bonus),
+        "Magic bonus"
+    )
 
     @Test
     fun `reports every invalid field at once`() {
@@ -106,7 +112,9 @@ class AddWeaponTest {
         every { store.get(characterId) } returns characterWith()
         every { store.update(characterId, any()) } returns true
 
-        addWeapon.execute(AddWeapon.Input(characterId, validWeaponInput.copy(dieSize = size, diceCount = 10, magicBonus = 0)))
+        addWeapon.execute(
+            AddWeapon.Input(characterId, validWeaponInput.copy(dieSize = size, diceCount = 10, magicBonus = 0))
+        )
 
         verify { store.update(characterId, any()) }
     }

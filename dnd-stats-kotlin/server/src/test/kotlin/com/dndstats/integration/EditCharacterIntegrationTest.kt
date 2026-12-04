@@ -1,7 +1,7 @@
 package com.dndstats.integration
 
-import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.buildUseCases
+import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
@@ -31,7 +31,9 @@ class EditCharacterIntegrationTest {
     private suspend fun createCharacter(client: HttpClient): String {
         val response = client.post("/createCharacter") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14")
+            setBody(
+                "name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14"
+            )
         }
         assertEquals(HttpStatusCode.Found, response.status)
         val location = response.headers[HttpHeaders.Location]
@@ -70,7 +72,10 @@ class EditCharacterIntegrationTest {
         assertTrue(html.contains("value=\"1\""), "Expected pre-populated level '1'")
         assertTrue(html.contains("value=\"15\""), "Expected pre-populated strength '15'")
         assertTrue(html.contains("value=\"8\""), "Expected pre-populated dexterity '8'")
-        assertTrue(html.contains("name=\"armorClassOverride\"") || html.contains("name=\"armourClassOverride\""), "Expected armor class override field")
+        assertTrue(
+            html.contains("name=\"armorClassOverride\"") || html.contains("name=\"armourClassOverride\""),
+            "Expected armor class override field"
+        )
     }
 
     @Test
@@ -79,7 +84,9 @@ class EditCharacterIntegrationTest {
 
         val editResponse = client.post("/character/$characterId/edit") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=Aria+the+Valiant&species=Elf&characterClass=Paladin&level=5&strength=16&dexterity=14&constitution=14&intelligence=10&wisdom=12&charisma=16")
+            setBody(
+                "name=Aria+the+Valiant&species=Elf&characterClass=Paladin&level=5&strength=16&dexterity=14&constitution=14&intelligence=10&wisdom=12&charisma=16"
+            )
         }
         assertEquals(HttpStatusCode.Found, editResponse.status)
         assertEquals("/character/$characterId", editResponse.headers[HttpHeaders.Location])
@@ -105,7 +112,9 @@ class EditCharacterIntegrationTest {
 
         val editResponse = client.post("/character/$characterId/edit") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armorClassOverride=18")
+            setBody(
+                "name=Aria&species=Human&characterClass=Paladin&level=1&strength=15&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armorClassOverride=18"
+            )
         }
         assertEquals(HttpStatusCode.Found, editResponse.status)
         assertEquals("/character/$characterId", editResponse.headers[HttpHeaders.Location])
@@ -125,7 +134,9 @@ class EditCharacterIntegrationTest {
 
         val editResponse = client.post("/character/$characterId/edit") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=&species=Human&characterClass=&level=25&strength=0&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armorClassOverride=35")
+            setBody(
+                "name=&species=Human&characterClass=&level=25&strength=0&dexterity=8&constitution=13&intelligence=10&wisdom=12&charisma=14&armorClassOverride=35"
+            )
         }
         assertEquals(HttpStatusCode.BadRequest, editResponse.status)
         val body = editResponse.bodyAsText()
@@ -134,6 +145,9 @@ class EditCharacterIntegrationTest {
         assertTrue(body.contains("Class"), "Expected error mentioning Class")
         assertTrue(body.contains("Level"), "Expected error mentioning Level")
         assertTrue(body.contains("Strength"), "Expected error mentioning Strength")
-        assertTrue(body.contains("Armor class") || body.contains("Armour class"), "Expected error mentioning Armor class override")
+        assertTrue(
+            body.contains("Armor class") || body.contains("Armour class"),
+            "Expected error mentioning Armor class override"
+        )
     }
 }

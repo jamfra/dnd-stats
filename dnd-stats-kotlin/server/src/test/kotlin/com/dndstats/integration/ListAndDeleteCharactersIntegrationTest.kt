@@ -1,7 +1,7 @@
 package com.dndstats.integration
 
-import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.buildUseCases
+import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
@@ -37,7 +37,9 @@ class ListAndDeleteCharactersIntegrationTest {
     ): String {
         val response = client.post("/createCharacter") {
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("name=$name&species=$species&characterClass=$characterClass&level=$level&strength=10&dexterity=10&constitution=10&intelligence=10&wisdom=10&charisma=10")
+            setBody(
+                "name=$name&species=$species&characterClass=$characterClass&level=$level&strength=10&dexterity=10&constitution=10&intelligence=10&wisdom=10&charisma=10"
+            )
         }
         assertEquals(HttpStatusCode.Found, response.status)
         val location = response.headers[HttpHeaders.Location]

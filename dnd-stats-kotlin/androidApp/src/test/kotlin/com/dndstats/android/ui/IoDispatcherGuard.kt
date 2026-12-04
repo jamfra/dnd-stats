@@ -14,14 +14,17 @@ class IoDispatcherGuard(delegate: CoroutineDispatcher) {
 
     val dispatcher: CoroutineDispatcher = object : CoroutineDispatcher() {
         override fun dispatch(context: CoroutineContext, block: Runnable) {
-            delegate.dispatch(context, Runnable {
-                onIo.set(true)
-                try {
-                    block.run()
-                } finally {
-                    onIo.set(false)
+            delegate.dispatch(
+                context,
+                Runnable {
+                    onIo.set(true)
+                    try {
+                        block.run()
+                    } finally {
+                        onIo.set(false)
+                    }
                 }
-            })
+            )
         }
     }
 

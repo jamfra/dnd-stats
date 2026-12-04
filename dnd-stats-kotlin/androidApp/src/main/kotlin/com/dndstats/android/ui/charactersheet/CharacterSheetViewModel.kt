@@ -44,7 +44,9 @@ class CharacterSheetViewModel(
                 _uiState.update { CharacterSheetUiState.Loading }
             }
             runCatching {
-                withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
+                withContext(
+                    ioDispatcher
+                ) { getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.parse(characterId))) }
             }.fold(
                 onSuccess = { output -> _uiState.update { CharacterSheetUiState.Success(output.sheet) } },
                 onFailure = { e -> _uiState.update { CharacterSheetUiState.Error(e.message ?: "Unknown error") } },
@@ -62,7 +64,9 @@ class CharacterSheetViewModel(
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
         viewModelScope.launch {
             runCatching {
-                withContext(ioDispatcher) { deleteWeapon.execute(DeleteWeapon.Input(Uuid.parse(characterId), Uuid.parse(weapon.id))) }
+                withContext(
+                    ioDispatcher
+                ) { deleteWeapon.execute(DeleteWeapon.Input(Uuid.parse(characterId), Uuid.parse(weapon.id))) }
             }.onFailure { e ->
                 _uiState.update { CharacterSheetUiState.Error(e.message ?: "Unknown error") }
                 return@launch

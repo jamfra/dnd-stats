@@ -15,6 +15,9 @@ data class AbilityScores(
     val charisma: Int,
 ) {
     companion object {
+        private const val BASE_SCORE = 10
+        private const val MAX_SCORE = 30
+
         fun default() = AbilityScores(
             strength = 15,
             dexterity = 13,
@@ -48,7 +51,7 @@ data class AbilityScores(
         ScoreName.CHARISMA -> charisma
     }
 
-    private fun modifier(score: Int): Int = (score - 10).floorDiv(2)
+    private fun modifier(score: Int): Int = (score - BASE_SCORE).floorDiv(2)
 
-    private fun cap(score: Int): Int = minOf(score, 30)
+    private fun cap(score: Int): Int = minOf(score, MAX_SCORE)
 }

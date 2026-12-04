@@ -1,9 +1,9 @@
 package com.dndstats.gateways
 
 import com.dndstats.domain.Character
+import com.dndstats.usecases.CharacterNotFoundException
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
-import com.dndstats.usecases.CharacterNotFoundException
 import kotlin.uuid.Uuid
 
 class InMemoryCharacterStore : CharacterStore {

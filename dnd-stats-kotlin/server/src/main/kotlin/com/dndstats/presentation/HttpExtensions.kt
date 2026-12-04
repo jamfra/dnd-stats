@@ -8,14 +8,9 @@ import kotlin.uuid.Uuid
 
 suspend fun ApplicationCall.receiveUuid(paramName: String = "id", label: String = "character"): Uuid? {
     val raw = parameters[paramName]
-    if (raw == null) {
-        respond(HttpStatusCode.BadRequest, "Missing $label id")
-        return null
-    }
-    val uuid = runCatching { Uuid.parse(raw) }.getOrNull()
+    val uuid = raw?.let { runCatching { Uuid.parse(it) }.getOrNull() }
     if (uuid == null) {
-        respond(HttpStatusCode.BadRequest, "Invalid $label id")
-        return null
+        respond(HttpStatusCode.BadRequest, if (raw == null) "Missing $label id" else "Invalid $label id")
     }
     return uuid
 }
