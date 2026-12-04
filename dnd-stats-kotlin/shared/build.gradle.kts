@@ -1,7 +1,6 @@
 plugins {
     kotlin("multiplatform")
     id("com.android.library")
-    kotlin("plugin.serialization")
     id("app.cash.sqldelight")
 }
 
@@ -19,7 +18,6 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.7.3")
             api("app.cash.sqldelight:runtime:2.0.2")
         }
         androidMain.dependencies {

@@ -1,0 +1,106 @@
+package com.dndstats.integration
+
+import com.dndstats.buildUseCases
+import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.presentation.configureRouting
+import com.dndstats.presentation.configureSerialization
+import com.dndstats.presentation.configureStatusPages
+import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.WeaponInput
+import io.ktor.client.request.*
+import io.ktor.client.statement.*
+import io.ktor.http.*
+import io.ktor.server.testing.*
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+
+class ApiContractIntegrationTest {
+
+    private val store = InMemoryCharacterStore()
+    private val useCases = buildUseCases(store)
+
+    private val characterId = (
+        useCases.createCharacter.execute(
+            CreateCharacter.Input(
+                CharacterInput("Aria", "Elf", "Paladin", 3, CharacterInput.AbilityScoreInput(16, 12, 14, 8, 10, 15), 18),
+            ),
+        ) as CreateCharacter.Output.Created
+        ).id
+
+    private val weaponId = (
+        useCases.addWeapon.execute(
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true)),
+        ) as AddWeapon.Output.Added
+        ).weaponId
+
+    private fun withApp(block: suspend ApplicationTestBuilder.() -> Unit) = testApplication {
+        application {
+            configureSerialization()
+            configureStatusPages()
+            configureRouting(useCases)
+        }
+        block()
+    }
+
+    private suspend fun ApplicationTestBuilder.getJson(path: String): JsonElement =
+        Json.parseToJsonElement(client.get(path) { accept(ContentType.Application.Json) }.bodyAsText())
+
+    @Test
+    fun `character sheet JSON shape`() = withApp {
+        val expected = Json.parseToJsonElement(
+            """
+            {
+              "name": "Aria",
+              "species": "Elf",
+              "level": 3,
+              "characterClass": "Paladin",
+              "proficiencyBonus": 2,
+              "abilityScores": {
+                "strength": { "score": 16, "modifier": 3, "savingThrow": 3, "proficient": false },
+                "dexterity": { "score": 12, "modifier": 1, "savingThrow": 1, "proficient": false },
+                "constitution": { "score": 14, "modifier": 2, "savingThrow": 2, "proficient": false },
+                "intelligence": { "score": 8, "modifier": -1, "savingThrow": -1, "proficient": false },
+                "wisdom": { "score": 10, "modifier": 0, "savingThrow": 2, "proficient": true },
+                "charisma": { "score": 15, "modifier": 2, "savingThrow": 4, "proficient": true }
+              },
+              "hitpoints": 12,
+              "armourClass": 18,
+              "armourClassOverride": 18,
+              "equipped": null,
+              "weapons": [
+                {
+                  "id": "$weaponId",
+                  "name": "Longsword",
+                  "diceCount": 1,
+                  "dieSize": 8,
+                  "damageDice": "1d8",
+                  "damageType": "slashing",
+                  "ability": "Strength",
+                  "magicBonus": 1,
+                  "proficient": true
+                }
+              ]
+            }
+            """,
+        )
+
+        assertEquals(expected, getJson("/character/$characterId"))
+    }
+
+    @Test
+    fun `character list JSON shape`() = withApp {
+        val expected = Json.parseToJsonElement(
+            """
+            [
+              { "id": "$characterId", "name": "Aria", "characterClass": "Paladin", "level": 3 }
+            ]
+            """,
+        )
+
+        assertEquals(expected, getJson("/"))
+    }
+}

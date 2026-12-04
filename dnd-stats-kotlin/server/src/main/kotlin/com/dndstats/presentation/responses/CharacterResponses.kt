@@ -1,0 +1,82 @@
+package com.dndstats.presentation.responses
+
+import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.ListCharacters
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class CharacterSheetResponse(
+    val name: String,
+    val species: String,
+    val level: Int,
+    val characterClass: String,
+    val proficiencyBonus: Int,
+    val abilityScores: Map<String, StatResponse>,
+    val hitpoints: Int,
+    val armourClass: Int,
+    val armourClassOverride: Int?,
+    val equipped: String?,
+    val weapons: List<WeaponResponse>,
+)
+
+@Serializable
+data class StatResponse(
+    val score: Int,
+    val modifier: Int,
+    val savingThrow: Int,
+    val proficient: Boolean,
+)
+
+@Serializable
+data class WeaponResponse(
+    val id: String,
+    val name: String,
+    val diceCount: Int,
+    val dieSize: Int,
+    val damageDice: String,
+    val damageType: String,
+    val ability: String,
+    val magicBonus: Int,
+    val proficient: Boolean,
+)
+
+@Serializable
+data class CharacterSummaryResponse(
+    val id: String,
+    val name: String,
+    val characterClass: String,
+    val level: Int,
+)
+
+fun GetCharacterSheet.SheetDto.toResponse() = CharacterSheetResponse(
+    name = name,
+    species = species,
+    level = level,
+    characterClass = characterClass,
+    proficiencyBonus = proficiencyBonus,
+    abilityScores = abilityScores.mapValues { (_, stat) -> StatResponse(stat.score, stat.modifier, stat.savingThrow, stat.proficient) },
+    hitpoints = hitpoints,
+    armourClass = armourClass,
+    armourClassOverride = armourClassOverride,
+    equipped = equipped,
+    weapons = weapons.map { weapon ->
+        WeaponResponse(
+            id = weapon.id,
+            name = weapon.name,
+            diceCount = weapon.diceCount,
+            dieSize = weapon.dieSize,
+            damageDice = weapon.damageDice,
+            damageType = weapon.damageType,
+            ability = weapon.ability,
+            magicBonus = weapon.magicBonus,
+            proficient = weapon.proficient,
+        )
+    },
+)
+
+fun ListCharacters.CharacterSummary.toResponse() = CharacterSummaryResponse(
+    id = id,
+    name = name,
+    characterClass = characterClass,
+    level = level,
+)

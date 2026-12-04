@@ -2,7 +2,6 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.ScoreName
-import kotlinx.serialization.Serializable
 import kotlin.uuid.Uuid
 
 class GetCharacterSheet(private val store: CharacterStore) {
@@ -14,7 +13,6 @@ class GetCharacterSheet(private val store: CharacterStore) {
         data object NotFound : Output
     }
 
-    @Serializable
     data class SheetDto(
         val name: String,
         val species: String,
@@ -29,7 +27,6 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val weapons: List<WeaponDto> = emptyList(),
     )
 
-    @Serializable
     data class WeaponDto(
         val id: String,
         val name: String,
@@ -42,7 +39,6 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val proficient: Boolean,
     )
 
-    @Serializable
     data class StatDto(
         val score: Int,
         val modifier: Int,

@@ -1,12 +1,9 @@
 package com.dndstats.usecases
 
-import kotlinx.serialization.Serializable
-
 class ListCharacters(private val store: CharacterStore) {
 
     data class Output(val characters: List<CharacterSummary>)
 
-    @Serializable
     data class CharacterSummary(
         val id: String,
         val name: String,

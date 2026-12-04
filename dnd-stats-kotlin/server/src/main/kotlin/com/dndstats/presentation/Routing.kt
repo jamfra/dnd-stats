@@ -1,5 +1,6 @@
 package com.dndstats.presentation
 
+import com.dndstats.presentation.responses.toResponse
 import com.dndstats.presentation.views.WeaponFormValues
 import com.dndstats.presentation.views.characterEditFormPage
 import com.dndstats.presentation.views.characterFormPage
@@ -28,7 +29,7 @@ fun Application.configureRouting(useCases: UseCases) {
         get("/") {
             val characters = useCases.listCharacters.execute().characters
             if (call.acceptsJson()) {
-                call.respond(HttpStatusCode.OK, characters)
+                call.respond(HttpStatusCode.OK, characters.map { it.toResponse() })
             } else {
                 call.respondHtml(HttpStatusCode.OK) {
                     characterListPage(characters)
@@ -60,7 +61,7 @@ fun Application.configureRouting(useCases: UseCases) {
                     if (call.acceptsHtml()) {
                         call.respondHtml(HttpStatusCode.OK) { characterSheetPage(id, output.sheet) }
                     } else {
-                        call.respond(HttpStatusCode.OK, output.sheet)
+                        call.respond(HttpStatusCode.OK, output.sheet.toResponse())
                     }
                 GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
             }

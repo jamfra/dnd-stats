@@ -60,10 +60,10 @@ class SharedConventionsTest {
     }
 
     @Test
-    fun `domain does not depend on serialization`() {
+    fun `domain and use cases do not depend on serialization`() {
         Konsist.scopeFromProduction()
             .files
-            .withPackage("com.dndstats.domain..")
+            .withPackage("com.dndstats.domain..", "com.dndstats.usecases..")
             .assertFalse { file -> file.hasImport { it.hasNameStartingWith("kotlinx.serialization") } }
     }
 
