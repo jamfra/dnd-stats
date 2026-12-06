@@ -1,5 +1,6 @@
 package com.dndstats.presentation
 
+import com.dndstats.presentation.views.page
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
@@ -47,7 +48,7 @@ suspend fun ApplicationCall.respondValidationErrors(messages: List<String>, page
 private suspend fun ApplicationCall.respondNotFound(title: String, message: String) {
     if (acceptsHtml()) {
         respondHtml(HttpStatusCode.NotFound) {
-            body {
+            page(title) {
                 h1 { +title }
                 p { +message }
                 p {

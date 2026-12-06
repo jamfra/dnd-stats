@@ -4,7 +4,7 @@ import com.dndstats.usecases.ListCharacters
 import kotlinx.html.*
 
 fun HTML.characterListPage(characters: List<ListCharacters.CharacterSummary>) {
-    body {
+    page("Characters") {
         h1 { +"Characters" }
 
         p {

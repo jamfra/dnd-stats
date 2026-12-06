@@ -4,7 +4,7 @@ import kotlinx.html.*
 import kotlin.uuid.Uuid
 
 fun HTML.deleteConfirmationPage(id: Uuid, name: String) {
-    body {
+    page("Delete $name") {
         h1 { +"Delete Character" }
         p { +"Delete $name? This cannot be undone." }
 

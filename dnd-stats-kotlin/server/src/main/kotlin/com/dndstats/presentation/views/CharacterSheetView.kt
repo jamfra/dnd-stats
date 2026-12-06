@@ -5,7 +5,7 @@ import kotlinx.html.*
 import kotlin.uuid.Uuid
 
 fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
-    body {
+    page(sheet.name) {
         p {
             a(href = "/") { +"Back to character list" }
             +" | "

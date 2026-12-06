@@ -15,7 +15,7 @@ fun HTML.weaponFormPage(
     values: WeaponFormValues = WeaponFormValues(),
     errors: List<String> = emptyList(),
 ) {
-    body {
+    page(title) {
         p {
             a(href = "/character/$characterId") { +"Back to character sheet" }
         }
