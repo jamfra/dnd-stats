@@ -10,9 +10,11 @@ import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,12 +35,14 @@ data class WeaponFormUiState(
     val validationErrors: List<String> = emptyList(),
     val isSubmitting: Boolean = false,
     val saved: Boolean = false,
+    val preview: PreviewAttack.Output.Preview? = null,
 )
 
 class WeaponFormViewModel(
     private val addWeapon: AddWeapon,
     private val editWeapon: EditWeapon,
     getCharacterSheet: GetCharacterSheet,
+    private val previewAttack: PreviewAttack,
     private val characterId: Uuid,
     private val weaponId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -46,9 +50,12 @@ class WeaponFormViewModel(
 
     private val _uiState = MutableStateFlow(WeaponFormUiState(isEdit = weaponId != null))
     val uiState: StateFlow<WeaponFormUiState> = _uiState.asStateFlow()
+    private var previewJob: Job? = null
 
     init {
-        if (weaponId != null) {
+        if (weaponId == null) {
+            refreshPreview()
+        } else {
             viewModelScope.launch {
                 val output = runCatching {
                     withContext(
@@ -62,17 +69,32 @@ class WeaponFormViewModel(
                 _uiState.update { state ->
                     weapon?.let { state.populatedFrom(it) } ?: state.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
                 }
+                if (weapon != null) refreshPreview()
             }
         }
     }
 
-    fun onNameChange(value: String) = _uiState.update { it.copy(name = value) }
-    fun onDiceCountChange(value: String) = _uiState.update { it.copy(diceCount = value) }
-    fun onDieSizeChange(value: Int) = _uiState.update { it.copy(dieSize = value) }
-    fun onDamageTypeChange(value: String) = _uiState.update { it.copy(damageType = value) }
-    fun onAbilityChange(value: String) = _uiState.update { it.copy(ability = value) }
-    fun onMagicBonusChange(value: String) = _uiState.update { it.copy(magicBonus = value) }
-    fun onProficientChange(value: Boolean) = _uiState.update { it.copy(proficient = value) }
+    fun onNameChange(value: String) = edit { it.copy(name = value) }
+    fun onDiceCountChange(value: String) = edit { it.copy(diceCount = value) }
+    fun onDieSizeChange(value: Int) = edit { it.copy(dieSize = value) }
+    fun onDamageTypeChange(value: String) = edit { it.copy(damageType = value) }
+    fun onAbilityChange(value: String) = edit { it.copy(ability = value) }
+    fun onMagicBonusChange(value: String) = edit { it.copy(magicBonus = value) }
+    fun onProficientChange(value: Boolean) = edit { it.copy(proficient = value) }
+
+    private fun edit(transform: (WeaponFormUiState) -> WeaponFormUiState) {
+        _uiState.update(transform)
+        refreshPreview()
+    }
+
+    private fun refreshPreview() {
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch {
+            val input = PreviewAttack.Input(characterId, _uiState.value.toWeaponInput())
+            val output = runCatching { withContext(ioDispatcher) { previewAttack.execute(input) } }.getOrNull()
+            _uiState.update { it.copy(preview = output as? PreviewAttack.Output.Preview) }
+        }
+    }
 
     fun submit() {
         viewModelScope.launch {
@@ -103,12 +125,13 @@ class WeaponFormViewModel(
         private val addWeapon: AddWeapon,
         private val editWeapon: EditWeapon,
         private val getCharacterSheet: GetCharacterSheet,
+        private val previewAttack: PreviewAttack,
         private val characterId: Uuid,
         private val weaponId: Uuid?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            WeaponFormViewModel(addWeapon, editWeapon, getCharacterSheet, characterId, weaponId) as T
+            WeaponFormViewModel(addWeapon, editWeapon, getCharacterSheet, previewAttack, characterId, weaponId) as T
     }
 }
 

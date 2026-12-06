@@ -16,7 +16,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -24,6 +26,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dndstats.android.ui.components.BackTopBar
+import com.dndstats.android.ui.weaponform.WeaponFormSheet
+import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import com.dndstats.usecases.GetCharacterSheet
 import kotlin.uuid.Uuid
 
@@ -32,15 +36,24 @@ private enum class SheetTab(val title: String) {
     WEAPONS("Weapons"),
 }
 
+private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
+
+typealias WeaponFormViewModelProvider = @Composable (key: String, weaponId: Uuid?) -> WeaponFormViewModel
+
 @Composable
 fun CharacterSheetScreen(
     viewModel: CharacterSheetViewModel,
+    weaponFormViewModel: WeaponFormViewModelProvider,
     onNavigateBack: () -> Unit,
     onNavigateToEdit: () -> Unit,
-    onNavigateToAddWeapon: () -> Unit,
-    onNavigateToEditWeapon: (Uuid) -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    var weaponForm by remember { mutableStateOf<WeaponFormTarget?>(null) }
+    var formsOpened by remember { mutableIntStateOf(0) }
+    val openWeaponForm = { weaponId: Uuid? ->
+        formsOpened += 1
+        weaponForm = WeaponFormTarget(weaponId, "weapon-form-$formsOpened")
+    }
 
     LifecycleResumeEffect(viewModel) {
         viewModel.loadSheet()
@@ -64,13 +77,15 @@ fun CharacterSheetScreen(
                 )
                 is CharacterSheetUiState.Success -> {
                     val actions = WeaponActions(
-                        onAdd = onNavigateToAddWeapon,
-                        onEdit = onNavigateToEditWeapon,
-                        onDelete = viewModel::requestDeleteWeapon,
+                        onAdd = { openWeaponForm(null) },
+                        onEdit = { openWeaponForm(it) },
                         onEquip = viewModel::equip,
                         onUnequip = viewModel::unequip,
                     )
                     SheetContent(state.sheet, actions)
+                    weaponForm?.let { target ->
+                        WeaponFormHost(target, weaponFormViewModel, viewModel) { weaponForm = null }
+                    }
                     state.pendingDeleteWeapon?.let { weapon ->
                         DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
                     }
@@ -97,6 +112,29 @@ private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: Weapo
             }
         }
     }
+}
+
+@Composable
+private fun WeaponFormHost(
+    target: WeaponFormTarget,
+    weaponFormViewModel: WeaponFormViewModelProvider,
+    sheetViewModel: CharacterSheetViewModel,
+    close: () -> Unit,
+) {
+    WeaponFormSheet(
+        viewModel = weaponFormViewModel(target.key, target.weaponId),
+        onDismiss = close,
+        onSaved = {
+            close()
+            sheetViewModel.loadSheet()
+        },
+        onDelete = target.weaponId?.let { id ->
+            {
+                close()
+                sheetViewModel.requestDeleteWeapon(id)
+            }
+        },
+    )
 }
 
 @Composable

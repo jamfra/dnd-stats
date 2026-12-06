@@ -9,6 +9,7 @@ import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -53,10 +55,66 @@ class WeaponFormViewModelTest {
         AddWeapon(io.guard(store)),
         EditWeapon(io.guard(store)),
         GetCharacterSheet(io.guard(store)),
+        PreviewAttack(io.guard(store)),
         characterId,
         weaponId,
         io.dispatcher,
     )
+
+    private fun WeaponFormViewModel.fillShortbow() {
+        onNameChange("Shortbow")
+        onDamageTypeChange("piercing")
+        onAbilityChange("Dexterity")
+    }
+
+    @Test
+    fun `preview follows the fields as they change`() = runTest {
+        val vm = viewModel()
+        advanceUntilIdle()
+        assertNull(vm.uiState.value.preview)
+
+        vm.fillShortbow()
+        advanceUntilIdle()
+        assertEquals(PreviewAttack.Output.Preview(5, "1d8", 3, "piercing"), vm.uiState.value.preview)
+
+        vm.onMagicBonusChange("1")
+        advanceUntilIdle()
+        assertEquals(PreviewAttack.Output.Preview(6, "1d8", 4, "piercing"), vm.uiState.value.preview)
+    }
+
+    @Test
+    fun `preview is cleared while the input is invalid`() = runTest {
+        val vm = viewModel()
+        vm.fillShortbow()
+        advanceUntilIdle()
+
+        vm.onNameChange("")
+        advanceUntilIdle()
+
+        assertNull(vm.uiState.value.preview)
+    }
+
+    @Test
+    fun `previewing never writes to the store`() = runTest {
+        val vm = viewModel()
+        vm.fillShortbow()
+        advanceUntilIdle()
+
+        assertEquals(emptyList(), assertNotNull(store.get(characterId)).weapons())
+        assertFalse(vm.uiState.value.saved)
+    }
+
+    @Test
+    fun `edit mode previews the saved weapon`() = runTest {
+        val weaponId = AddWeapon(store).execute(
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+        ).weaponId
+
+        val vm = viewModel(weaponId)
+        advanceUntilIdle()
+
+        assertEquals(PreviewAttack.Output.Preview(3, "1d8", 1, "slashing"), vm.uiState.value.preview)
+    }
 
     @Test
     fun `submitting a valid new weapon saves it`() = runTest {

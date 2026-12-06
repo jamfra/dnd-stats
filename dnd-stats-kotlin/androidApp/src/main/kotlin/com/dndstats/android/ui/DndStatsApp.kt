@@ -17,7 +17,6 @@ import com.dndstats.android.ui.characterlist.CharacterListScreen
 import com.dndstats.android.ui.characterlist.CharacterListViewModel
 import com.dndstats.android.ui.charactersheet.CharacterSheetScreen
 import com.dndstats.android.ui.charactersheet.CharacterSheetViewModel
-import com.dndstats.android.ui.weaponform.WeaponFormScreen
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import kotlin.uuid.Uuid
 
@@ -26,17 +25,12 @@ private object Routes {
     const val CHARACTER_SHEET = "characters/{id}"
     const val CHARACTER_CREATE = "characters/new"
     const val CHARACTER_EDIT = "characters/{id}/edit"
-    const val WEAPON_CREATE = "characters/{id}/weapons/new"
-    const val WEAPON_EDIT = "characters/{id}/weapons/{weaponId}/edit"
 
     fun characterSheet(id: Uuid) = "characters/$id"
     fun characterEdit(id: Uuid) = "characters/$id/edit"
-    fun weaponCreate(characterId: Uuid) = "characters/$characterId/weapons/new"
-    fun weaponEdit(characterId: Uuid, weaponId: Uuid) = "characters/$characterId/weapons/$weaponId/edit"
 }
 
 private const val ID_ARG = "id"
-private const val WEAPON_ID_ARG = "weaponId"
 
 @Composable
 fun DndStatsApp(container: AppContainer) {
@@ -47,8 +41,6 @@ fun DndStatsApp(container: AppContainer) {
         characterSheetDestination(container, navController)
         characterCreateDestination(container, navController)
         characterEditDestination(container, navController)
-        weaponCreateDestination(container, navController)
-        weaponEditDestination(container, navController)
     }
 }
 
@@ -79,10 +71,9 @@ private fun NavGraphBuilder.characterSheetDestination(container: AppContainer, n
         )
         CharacterSheetScreen(
             viewModel = viewModel,
+            weaponFormViewModel = { key, weaponId -> weaponFormViewModel(container, key, id, weaponId) },
             onNavigateBack = { navController.popBackStack() },
             onNavigateToEdit = { navController.navigate(Routes.characterEdit(id)) },
-            onNavigateToAddWeapon = { navController.navigate(Routes.weaponCreate(id)) },
-            onNavigateToEditWeapon = { weaponId -> navController.navigate(Routes.weaponEdit(id, weaponId)) },
         )
     }
 }
@@ -113,21 +104,6 @@ private fun NavGraphBuilder.characterEditDestination(container: AppContainer, na
     }
 }
 
-private fun NavGraphBuilder.weaponCreateDestination(container: AppContainer, navController: NavController) {
-    composable(Routes.WEAPON_CREATE, arguments = uuidArguments(ID_ARG)) { backStack ->
-        val id = backStack.uuidArgument(ID_ARG) ?: return@composable
-        WeaponFormRoute(container, id, weaponId = null, onDone = { navController.popBackStack() })
-    }
-}
-
-private fun NavGraphBuilder.weaponEditDestination(container: AppContainer, navController: NavController) {
-    composable(Routes.WEAPON_EDIT, arguments = uuidArguments(ID_ARG, WEAPON_ID_ARG)) { backStack ->
-        val id = backStack.uuidArgument(ID_ARG) ?: return@composable
-        val weaponId = backStack.uuidArgument(WEAPON_ID_ARG) ?: return@composable
-        WeaponFormRoute(container, id, weaponId, onDone = { navController.popBackStack() })
-    }
-}
-
 @Composable
 private fun CharacterFormRoute(container: AppContainer, editId: Uuid?, onSuccess: (Uuid) -> Unit, onNavigateBack: () -> Unit) {
     val viewModel: CharacterFormViewModel = viewModel(
@@ -142,18 +118,18 @@ private fun CharacterFormRoute(container: AppContainer, editId: Uuid?, onSuccess
 }
 
 @Composable
-private fun WeaponFormRoute(container: AppContainer, characterId: Uuid, weaponId: Uuid?, onDone: () -> Unit) {
-    val viewModel: WeaponFormViewModel = viewModel(
+private fun weaponFormViewModel(container: AppContainer, key: String, characterId: Uuid, weaponId: Uuid?): WeaponFormViewModel =
+    viewModel(
+        key = key,
         factory = WeaponFormViewModel.Factory(
             addWeapon = container.addWeapon,
             editWeapon = container.editWeapon,
             getCharacterSheet = container.getCharacterSheet,
+            previewAttack = container.previewAttack,
             characterId = characterId,
             weaponId = weaponId,
-        )
+        ),
     )
-    WeaponFormScreen(viewModel = viewModel, onSaved = onDone, onNavigateBack = onDone)
-}
 
 private fun uuidArguments(vararg names: String) = names.map { navArgument(it) { type = NavType.StringType } }
 

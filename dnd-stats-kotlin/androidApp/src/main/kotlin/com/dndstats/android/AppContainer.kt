@@ -10,6 +10,8 @@ import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.PreviewAttack
+import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.UnequipWeapon
 
 /**
@@ -28,4 +30,6 @@ class AppContainer(store: CharacterStore) {
     val deleteWeapon = DeleteWeapon(store)
     val equipWeapon = EquipWeapon(store)
     val unequipWeapon = UnequipWeapon(store)
+    val previewAttack = PreviewAttack(store)
+    val previewCharacter = PreviewCharacter()
 }

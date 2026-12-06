@@ -7,11 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -88,9 +84,6 @@ private fun WeaponRow(weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean
             Label("Equipped", color = MaterialTheme.colorScheme.onSurface)
         } else {
             OutlinedButton(onClick = { actions.onEquip(weapon.id) }) { Text("Equip") }
-        }
-        IconButton(onClick = { actions.onDelete(weapon.id) }) {
-            Icon(Icons.Outlined.Delete, contentDescription = "Delete ${weapon.name}")
         }
     }
 }
