@@ -86,6 +86,19 @@ class CharacterListViewModelTest {
     }
 
     @Test
+    fun `list rows carry species, armour class and hit points`() = runTest {
+        createTestCharacter("Gandalf")
+
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
+        advanceUntilIdle()
+
+        val character = viewModel.uiState.value.characters.single()
+        assertEquals("Human", character.species)
+        assertEquals(11, character.armourClass)
+        assertEquals(44, character.hitpoints)
+    }
+
+    @Test
     fun `requestDelete sets pendingDeleteId`() = runTest {
         val output = createTestCharacter()
         val id = output.id
