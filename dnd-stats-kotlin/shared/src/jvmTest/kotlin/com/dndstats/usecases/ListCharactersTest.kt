@@ -43,8 +43,11 @@ class ListCharactersTest {
             ListCharacters.CharacterSummary(
                 id = id1,
                 name = "Aria",
+                species = "Human",
                 characterClass = "Paladin",
                 level = 1,
+                armourClass = 11,
+                hitpoints = 12,
             ),
             result.characters[0],
         )
@@ -52,10 +55,23 @@ class ListCharactersTest {
             ListCharacters.CharacterSummary(
                 id = id2,
                 name = "Borin",
+                species = "Dwarf",
                 characterClass = "Fighter",
                 level = 5,
+                armourClass = 11,
+                hitpoints = 44,
             ),
             result.characters[1],
         )
+    }
+
+    @Test
+    fun `uses the armour class override when present`() {
+        val armoured = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, armourClassOverride = 18))
+        every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), armoured))
+
+        val result = listCharacters.execute()
+
+        assertEquals(18, result.characters.single().armourClass)
     }
 }

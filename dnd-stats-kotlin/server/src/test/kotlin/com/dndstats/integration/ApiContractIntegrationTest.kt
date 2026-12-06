@@ -98,7 +98,15 @@ class ApiContractIntegrationTest {
         val expected = Json.parseToJsonElement(
             """
             [
-              { "id": "$characterId", "name": "Aria", "characterClass": "Paladin", "level": 3 }
+              {
+                "id": "$characterId",
+                "name": "Aria",
+                "species": "Elf",
+                "characterClass": "Paladin",
+                "level": 3,
+                "armourClass": 18,
+                "hitpoints": 28
+              }
             ]
             """,
         )

@@ -56,8 +56,11 @@ data class EquippedWeaponResponse(
 data class CharacterSummaryResponse(
     val id: String,
     val name: String,
+    val species: String,
     val characterClass: String,
     val level: Int,
+    val armourClass: Int,
+    val hitpoints: Int,
 )
 
 fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
@@ -100,6 +103,9 @@ fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
 fun ListCharacters.CharacterSummary.toResponse() = CharacterSummaryResponse(
     id = id.toString(),
     name = name,
+    species = species,
     characterClass = characterClass,
     level = level,
+    armourClass = armourClass,
+    hitpoints = hitpoints,
 )
