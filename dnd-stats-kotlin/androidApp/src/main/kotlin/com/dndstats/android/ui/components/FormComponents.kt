@@ -15,8 +15,9 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 
@@ -61,16 +63,27 @@ fun FormTextField(
     label: String,
     modifier: Modifier = Modifier.fillMaxWidth(),
     numeric: Boolean = false,
+    trailing: String? = null,
 ) {
-    OutlinedTextField(
+    TextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
         modifier = modifier,
         singleLine = true,
+        colors = ledgerFieldColors(),
+        trailingIcon = trailing?.let { { Text(it, style = MaterialTheme.typography.titleMedium) } },
         keyboardOptions = if (numeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions.Default,
     )
 }
+
+@Composable
+private fun ledgerFieldColors() = TextFieldDefaults.colors(
+    focusedContainerColor = Color.Transparent,
+    unfocusedContainerColor = Color.Transparent,
+    disabledContainerColor = Color.Transparent,
+    errorContainerColor = Color.Transparent,
+)
 
 @Composable
 fun SaveButton(onClick: () -> Unit, enabled: Boolean) {
@@ -95,11 +108,12 @@ fun OptionDropdown(
         onExpandedChange = { expanded = !expanded },
         modifier = modifier,
     ) {
-        OutlinedTextField(
+        TextField(
             value = selected,
             onValueChange = {},
             readOnly = true,
             label = { Text(label) },
+            colors = ledgerFieldColors(),
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             modifier = Modifier
                 .menuAnchor()

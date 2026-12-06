@@ -10,8 +10,10 @@ import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.PreviewCharacter
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,6 +34,8 @@ data class CharacterFormUiState(
     val wisdom: String = "12",
     val charisma: String = "8",
     val armourClassOverride: String = "",
+    val overrideArmourClass: Boolean = false,
+    val preview: PreviewCharacter.Output? = null,
     val validationErrors: List<String> = emptyList(),
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
@@ -42,15 +46,19 @@ class CharacterFormViewModel(
     private val createCharacter: CreateCharacter,
     private val editCharacter: EditCharacter,
     getCharacterSheet: GetCharacterSheet,
+    private val previewCharacter: PreviewCharacter,
     private val editId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CharacterFormUiState(isLoading = editId != null))
     val uiState: StateFlow<CharacterFormUiState> = _uiState.asStateFlow()
+    private var previewJob: Job? = null
 
     init {
-        if (editId != null) {
+        if (editId == null) {
+            edit { it }
+        } else {
             viewModelScope.launch {
                 val output = runCatching {
                     withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(editId)) }
@@ -65,23 +73,39 @@ class CharacterFormViewModel(
                         null -> it.copy(isLoading = false, validationErrors = listOf(UNEXPECTED_ERROR))
                     }
                 }
+                edit { it }
             }
         }
     }
 
     // ── Field updates ────────────────────────────────────────────────────────
 
-    fun onNameChange(value: String) = _uiState.update { it.copy(name = value) }
-    fun onSpeciesChange(value: String) = _uiState.update { it.copy(species = value) }
-    fun onClassChange(value: String) = _uiState.update { it.copy(characterClass = value) }
-    fun onLevelChange(value: String) = _uiState.update { it.copy(level = value) }
-    fun onStrengthChange(value: String) = _uiState.update { it.copy(strength = value) }
-    fun onDexterityChange(value: String) = _uiState.update { it.copy(dexterity = value) }
-    fun onConstitutionChange(value: String) = _uiState.update { it.copy(constitution = value) }
-    fun onIntelligenceChange(value: String) = _uiState.update { it.copy(intelligence = value) }
-    fun onWisdomChange(value: String) = _uiState.update { it.copy(wisdom = value) }
-    fun onCharismaChange(value: String) = _uiState.update { it.copy(charisma = value) }
-    fun onArmourClassOverrideChange(value: String) = _uiState.update { it.copy(armourClassOverride = value) }
+    fun onNameChange(value: String) = edit { it.copy(name = value) }
+    fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
+    fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
+    fun onLevelChange(value: String) = edit { it.copy(level = value) }
+    fun onStrengthChange(value: String) = edit { it.copy(strength = value) }
+    fun onDexterityChange(value: String) = edit { it.copy(dexterity = value) }
+    fun onConstitutionChange(value: String) = edit { it.copy(constitution = value) }
+    fun onIntelligenceChange(value: String) = edit { it.copy(intelligence = value) }
+    fun onWisdomChange(value: String) = edit { it.copy(wisdom = value) }
+    fun onCharismaChange(value: String) = edit { it.copy(charisma = value) }
+    fun onArmourClassOverrideChange(value: String) = edit {
+        it.copy(armourClassOverride = value, overrideArmourClass = true)
+    }
+    fun onOverrideArmourClassChange(enabled: Boolean) = edit {
+        it.copy(overrideArmourClass = enabled, armourClassOverride = if (enabled) it.armourClassOverride else "")
+    }
+
+    private fun edit(transform: (CharacterFormUiState) -> CharacterFormUiState) {
+        _uiState.update(transform)
+        previewJob?.cancel()
+        previewJob = viewModelScope.launch {
+            val input = PreviewCharacter.Input(_uiState.value.toCharacterInput())
+            val output = runCatching { withContext(ioDispatcher) { previewCharacter.execute(input) } }.getOrNull()
+            _uiState.update { it.copy(preview = output) }
+        }
+    }
 
     // ── Submit ───────────────────────────────────────────────────────────────
 
@@ -93,7 +117,7 @@ class CharacterFormViewModel(
             val result = runCatching {
                 withContext(
                     ioDispatcher
-                ) { save(input) }
+                ) { saveCharacter(createCharacter, editCharacter, editId, input) }
             }.getOrElse { SaveResult.Failed(listOf(UNEXPECTED_ERROR)) }
             _uiState.update {
                 when (result) {
@@ -104,35 +128,16 @@ class CharacterFormViewModel(
         }
     }
 
-    private fun save(input: CharacterInput): SaveResult =
-        if (editId == null) {
-            when (val output = createCharacter.execute(CreateCharacter.Input(input))) {
-                is CreateCharacter.Output.Created -> SaveResult.Saved(output.id)
-                is CreateCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
-            }
-        } else {
-            when (val output = editCharacter.execute(EditCharacter.Input(editId, input))) {
-                EditCharacter.Output.Edited -> SaveResult.Saved(editId)
-                is EditCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
-                EditCharacter.Output.NotFound -> SaveResult.Failed(listOf(characterNotFound(editId)))
-            }
-        }
-
-    private sealed interface SaveResult {
-        data class Saved(val id: Uuid) : SaveResult
-
-        data class Failed(val errors: List<String>) : SaveResult
-    }
-
     class Factory(
         private val createCharacter: CreateCharacter,
         private val editCharacter: EditCharacter,
         private val getCharacterSheet: GetCharacterSheet,
+        private val previewCharacter: PreviewCharacter,
         private val editId: Uuid?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            CharacterFormViewModel(createCharacter, editCharacter, getCharacterSheet, editId) as T
+            CharacterFormViewModel(createCharacter, editCharacter, getCharacterSheet, previewCharacter, editId) as T
     }
 }
 
@@ -150,6 +155,7 @@ private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.Characte
         wisdom = score("wisdom"),
         charisma = score("charisma"),
         armourClassOverride = sheet.armourClassOverride?.toString() ?: "",
+        overrideArmourClass = sheet.armourClassOverride != null,
         isLoading = false,
     )
 }
@@ -172,3 +178,28 @@ private fun CharacterFormUiState.toCharacterInput(): CharacterInput {
         armourClassOverride = if (armourClassOverride.isBlank()) null else armourClassOverride.toIntOrNull() ?: -1,
     )
 }
+
+private sealed interface SaveResult {
+    data class Saved(val id: Uuid) : SaveResult
+
+    data class Failed(val errors: List<String>) : SaveResult
+}
+
+private fun saveCharacter(
+    createCharacter: CreateCharacter,
+    editCharacter: EditCharacter,
+    editId: Uuid?,
+    input: CharacterInput,
+): SaveResult =
+    if (editId == null) {
+        when (val output = createCharacter.execute(CreateCharacter.Input(input))) {
+            is CreateCharacter.Output.Created -> SaveResult.Saved(output.id)
+            is CreateCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
+        }
+    } else {
+        when (val output = editCharacter.execute(EditCharacter.Input(editId, input))) {
+            EditCharacter.Output.Edited -> SaveResult.Saved(editId)
+            is EditCharacter.Output.Invalid -> SaveResult.Failed(output.errors.map { it.message() })
+            EditCharacter.Output.NotFound -> SaveResult.Failed(listOf(characterNotFound(editId)))
+        }
+    }

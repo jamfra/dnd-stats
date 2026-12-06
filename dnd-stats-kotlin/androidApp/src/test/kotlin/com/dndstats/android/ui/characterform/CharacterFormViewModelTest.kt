@@ -7,6 +7,7 @@ import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.PreviewCharacter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -52,6 +53,7 @@ class CharacterFormViewModelTest {
             CreateCharacter(io.guard(store)),
             EditCharacter(io.guard(store)),
             GetCharacterSheet(io.guard(store)),
+            PreviewCharacter(),
             editId,
             io.dispatcher,
         )
@@ -72,6 +74,60 @@ class CharacterFormViewModelTest {
         onIntelligenceChange("14")
         onWisdomChange("13")
         onCharismaChange("11")
+    }
+
+    @Test
+    fun `hints follow the inputs`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm()
+        advanceUntilIdle()
+
+        val preview = assertNotNull(viewModel.uiState.value.preview)
+        assertEquals(8, preview.hitDie)
+        assertEquals(listOf("Dexterity", "Intelligence"), preview.savingThrowProficiencies)
+        assertEquals(3, preview.modifiers["dexterity"])
+        assertEquals(13, preview.calculatedArmourClass)
+        assertEquals(27, preview.hitpoints)
+        assertEquals(2, preview.proficiencyBonus)
+
+        viewModel.onDexterityChange("18")
+        advanceUntilIdle()
+
+        assertEquals(4, viewModel.uiState.value.preview?.modifiers?.get("dexterity"))
+        assertEquals(14, viewModel.uiState.value.preview?.calculatedArmourClass)
+    }
+
+    @Test
+    fun `hints keep the valid parts while other input is invalid`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm()
+        viewModel.onClassChange("")
+        advanceUntilIdle()
+
+        val preview = assertNotNull(viewModel.uiState.value.preview)
+        assertNull(preview.hitDie)
+        assertNull(preview.hitpoints)
+        assertEquals(3, preview.modifiers["dexterity"])
+    }
+
+    @Test
+    fun `typing an override switches it on and switching it off falls back to the calculated armour class`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm()
+        viewModel.onArmourClassOverrideChange("17")
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.overrideArmourClass)
+        assertEquals(17, viewModel.uiState.value.preview?.armourClass)
+
+        viewModel.onOverrideArmourClassChange(false)
+        advanceUntilIdle()
+
+        assertEquals("", viewModel.uiState.value.armourClassOverride)
+        assertEquals(13, viewModel.uiState.value.preview?.armourClass)
+        viewModel.submit()
+        advanceUntilIdle()
+        val id = assertNotNull(viewModel.uiState.value.submittedId)
+        assertNull(assertNotNull(store.get(id)).details().armourClassOverride)
     }
 
     @Test
@@ -236,6 +292,8 @@ class CharacterFormViewModelTest {
         assertEquals("15", state.wisdom)
         assertEquals("9", state.charisma)
         assertEquals("17", state.armourClassOverride)
+        assertTrue(state.overrideArmourClass)
+        assertEquals(46, state.preview?.hitpoints)
     }
 
     @Test

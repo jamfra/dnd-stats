@@ -111,6 +111,7 @@ private fun CharacterFormRoute(container: AppContainer, editId: Uuid?, onSuccess
             createCharacter = container.createCharacter,
             editCharacter = container.editCharacter,
             getCharacterSheet = container.getCharacterSheet,
+            previewCharacter = container.previewCharacter,
             editId = editId,
         )
     )
