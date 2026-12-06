@@ -93,7 +93,7 @@ class ListAndDeleteCharactersIntegrationTest {
             header(HttpHeaders.Accept, "text/html")
         }
         assertEquals(HttpStatusCode.OK, sheetResponse.status)
-        assertTrue(sheetResponse.bodyAsText().contains("Name: Aria"))
+        assertEquals("Aria", SheetPage(sheetResponse.bodyAsText()).heading)
     }
 
     @Test

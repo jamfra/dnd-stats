@@ -97,13 +97,14 @@ class EditCharacterIntegrationTest {
         assertEquals(HttpStatusCode.OK, sheetResponse.status)
         val html = sheetResponse.bodyAsText()
 
-        assertTrue(html.contains("Name: Aria the Valiant"), "Expected updated name")
-        assertTrue(html.contains("Species: Elf"), "Expected updated species")
-        assertTrue(html.contains("Level: 5"), "Expected updated level")
-        assertTrue(html.contains("Proficiency bonus: +3"), "Expected recalculated proficiency bonus +3 for level 5")
-        assertTrue(html.contains("Hit points: 44"), "Expected recalculated hitpoints (10 + 2 at level 1, then 4 levels of 6 + 2 = 44)")
-        assertTrue(html.contains("Armour class: 12"), "Expected recalculated armour class (10 + dex mod +2 = 12)")
-        assertTrue(html.contains("Dexterity: 14 (+2)"), "Expected updated dexterity score and modifier")
+        val sheet = SheetPage(html)
+        assertEquals("Aria the Valiant", sheet.heading, "Expected updated name")
+        assertEquals("Elf Paladin · Level 5", sheet.subtitle, "Expected updated species and level")
+        assertEquals("+3", sheet.vital("proficiency"), "Expected recalculated proficiency bonus +3 for level 5")
+        assertEquals("44", sheet.vital("hit-points"), "Expected recalculated hitpoints (10 + 2 at level 1, then 4 levels of 6 + 2 = 44)")
+        assertEquals("12", sheet.vital("armour-class"), "Expected recalculated armour class (10 + dex mod +2 = 12)")
+        assertEquals("14", sheet.ability("dexterity")?.score, "Expected updated dexterity score")
+        assertEquals("+2", sheet.ability("dexterity")?.modifier, "Expected updated dexterity modifier")
     }
 
     @Test
@@ -125,7 +126,7 @@ class EditCharacterIntegrationTest {
         assertEquals(HttpStatusCode.OK, sheetResponse.status)
         val html = sheetResponse.bodyAsText()
 
-        assertTrue(html.contains("Armour class: 18"), "Expected overridden armour class 18")
+        assertEquals("18", SheetPage(html).vital("armour-class"), "Expected overridden armour class 18")
     }
 
     @Test

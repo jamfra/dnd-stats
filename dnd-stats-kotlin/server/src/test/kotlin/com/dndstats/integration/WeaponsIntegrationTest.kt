@@ -64,7 +64,7 @@ class WeaponsIntegrationTest {
         val html = client.sheetHtml(id)
 
         assertTrue(html.contains("href=\"/character/$id/weapons/new\""))
-        assertTrue(html.contains("No weapons"))
+        assertTrue(SheetPage(html).text.contains("No weapons yet"), html)
     }
 
     @Test
@@ -110,9 +110,17 @@ class WeaponsIntegrationTest {
         assertTrue(sword["proficient"]!!.jsonPrimitive.boolean)
         assertFalse(weapons[1].jsonObject["proficient"]!!.jsonPrimitive.boolean)
 
-        val html = client.sheetHtml(id)
-        assertTrue(html.contains("Longsword: 1d8 slashing, Strength, +1 magic, proficient"))
-        assertTrue(html.contains("Shortbow: 1d6 piercing, Dexterity"))
+        val sheet = SheetPage(client.sheetHtml(id))
+        val swordId = sword["id"]!!.jsonPrimitive.content
+        val bowId = weapons[1].jsonObject["id"]!!.jsonPrimitive.content
+        assertEquals(
+            SheetPage.WeaponRow("Longsword", "1d8 slashing · Strength · +1 magic", "+5", "1d8 + 3 slashing", equipped = false),
+            sheet.weapon(swordId),
+        )
+        assertEquals(
+            SheetPage.WeaponRow("Shortbow", "1d6 piercing · Dexterity · not proficient", "−1", "1d6 − 1 piercing", equipped = false),
+            sheet.weapon(bowId),
+        )
     }
 
     @Test

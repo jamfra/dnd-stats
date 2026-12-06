@@ -156,3 +156,47 @@ form.inline { display: inline; }
   .vital { flex: 1; min-width: 0; }
   th, td { padding-right: 8px; }
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.topnav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.sheet-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px 32px; }
+.subtitle { color: var(--muted); margin-top: 4px; }
+
+.section-header h2.label { color: var(--ink); font-weight: 600; }
+
+.sheet-columns { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 40px; align-items: start; }
+.sheet-columns > section { display: grid; gap: 14px; }
+@media (max-width: 760px) { .sheet-columns { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+
+th.num, td.num { text-align: right; font-family: var(--font-num); }
+.abilities tbody th { text-align: left; font: 600 0.95rem var(--font-body); letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: var(--hairline); padding: 10px 12px 10px 0; }
+.abilities td.mod { font-size: 1.1rem; font-weight: 600; }
+.abilities td:last-child, .abilities th:last-child { padding-right: 0; }
+
+.dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border: 1.5px solid var(--ink); border-radius: 50%; vertical-align: 1px; }
+.dot.on { background: var(--ink); }
+
+.equipped { border-top: var(--rule); padding-top: 8px; display: grid; gap: 6px; }
+.equipped h3 { font-size: 1.2rem; }
+.equipped-stats { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 28px; }
+.equipped-stats .value { display: block; font: 600 1.6rem/1.1 var(--font-num); }
+.equipped-stats form { margin-left: auto; }
+.damage-type { color: var(--muted); font-size: 0.85rem; }
+
+.table-scroll { overflow-x: auto; }
+.weapon-table td { white-space: nowrap; }
+.weapon-table .name { display: block; }
+.weapon-table .detail { color: var(--muted); font-size: 0.8rem; font-weight: 400; }
+.weapon-table td.attack { font-size: 1.1rem; font-weight: 600; }
+.row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.row-actions .label { color: var(--ink); font-weight: 600; }

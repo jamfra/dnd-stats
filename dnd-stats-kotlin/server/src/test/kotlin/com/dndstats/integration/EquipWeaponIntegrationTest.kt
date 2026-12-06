@@ -79,11 +79,11 @@ class EquipWeaponIntegrationTest {
         assertEquals(HttpStatusCode.Found, response.status)
         assertEquals("/character/$id", response.headers[HttpHeaders.Location])
         val html = client.sheetHtml(id)
-        assertFalse(html.contains("No weapon equipped"), html)
-        assertTrue(html.contains("Equipped: Longsword"), html)
-        assertTrue(html.contains("Attack bonus: +5"), html)
-        assertTrue(html.contains("Damage: 1d8 + 3 slashing"), html)
-        assertFalse(html.contains("action=\"/character/$id/weapons/$weaponId/equip\""), html)
+        val sheet = SheetPage(html)
+        assertFalse(sheet.text.contains("No weapon equipped"), html)
+        assertEquals(SheetPage.Equipped("Longsword", "+5", "1d8 + 3", "slashing"), sheet.equipped)
+        assertTrue(sheet.weapon(weaponId)!!.equipped, html)
+        assertFalse(sheet.formActions().contains("/character/$id/weapons/$weaponId/equip"), html)
     }
 
     @Test
@@ -116,8 +116,7 @@ class EquipWeaponIntegrationTest {
         client.postForm("/character/$id/weapons/$weaponId/equip")
 
         val html = client.sheetHtml(id)
-        assertTrue(html.contains("Attack bonus: -1"), html)
-        assertTrue(html.contains("Damage: 1d4 - 1 piercing"), html)
+        assertEquals(SheetPage.Equipped("Dagger", "−1", "1d4 − 1", "piercing"), SheetPage(html).equipped)
     }
 
     @Test
@@ -166,8 +165,7 @@ class EquipWeaponIntegrationTest {
         client.postForm("/character/$id/edit", aria.replace("level=1", "level=5").replace("strength=15", "strength=18"))
 
         val html = client.sheetHtml(id)
-        assertTrue(html.contains("Attack bonus: +8"), html)
-        assertTrue(html.contains("Damage: 1d8 + 5 slashing"), html)
+        assertEquals(SheetPage.Equipped("Longsword", "+8", "1d8 + 5", "slashing"), SheetPage(html).equipped)
     }
 
     @Test

@@ -74,7 +74,7 @@ class CreateCharacterIntegrationTest {
 
         val html = client.get(location) { header(HttpHeaders.Accept, "text/html") }.bodyAsText()
 
-        assertTrue(html.contains("Armour class: 17"), html)
+        assertEquals("17", SheetPage(html).vital("armour-class"), html)
     }
 
     @Test
@@ -99,7 +99,7 @@ class CreateCharacterIntegrationTest {
     }
 
     @Test
-    fun `view newly created character sheet HTML displays all sections in order with calculated stats`() {
+    fun `newly created character sheet shows identity, vitals and abilities with calculated stats`() {
         val store = InMemoryCharacterStore()
         testApplication {
             application {
@@ -123,42 +123,27 @@ class CreateCharacterIntegrationTest {
             assertEquals(HttpStatusCode.OK, sheetResponse.status)
             val html = sheetResponse.bodyAsText()
 
-            val basicInfoIdx = html.indexOf("Character Info")
-            val vitalsIdx = html.indexOf("Vitals")
-            val abilityScoresIdx = html.indexOf("Ability Scores")
-            val savingThrowsIdx = html.indexOf("Saving Throws")
-            val weaponsIdx = html.indexOf("Weapons")
+            val sheet = SheetPage(html)
 
-            assertTrue(basicInfoIdx != -1)
-            assertTrue(vitalsIdx > basicInfoIdx)
-            assertTrue(abilityScoresIdx > vitalsIdx)
-            assertTrue(savingThrowsIdx > abilityScoresIdx)
-            assertTrue(weaponsIdx > savingThrowsIdx)
+            assertEquals("Aria", sheet.heading)
+            assertEquals("Human Paladin · Level 1", sheet.subtitle)
 
-            assertTrue(html.contains("Name: Aria"))
-            assertTrue(html.contains("Species: Human"))
-            assertTrue(html.contains("Class: Paladin"))
-            assertTrue(html.contains("Level: 1"))
+            assertEquals("+2", sheet.vital("proficiency"))
+            assertEquals("11", sheet.vital("hit-points"))
+            assertEquals("9", sheet.vital("armour-class"))
 
-            assertTrue(html.contains("Proficiency bonus: +2"))
-            assertTrue(html.contains("Hit points: 11"))
-            assertTrue(html.contains("Armour class: 9"))
+            assertEquals(
+                listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"),
+                sheet.abilityOrder(),
+            )
+            assertEquals(SheetPage.Ability("15", "+2", "+2", false), sheet.ability("strength"))
+            assertEquals(SheetPage.Ability("8", "−1", "−1", false), sheet.ability("dexterity"))
+            assertEquals(SheetPage.Ability("13", "+1", "+1", false), sheet.ability("constitution"))
+            assertEquals(SheetPage.Ability("10", "+0", "+0", false), sheet.ability("intelligence"))
+            assertEquals(SheetPage.Ability("12", "+1", "+3", true), sheet.ability("wisdom"))
+            assertEquals(SheetPage.Ability("14", "+2", "+4", true), sheet.ability("charisma"))
 
-            assertTrue(html.contains("Strength: 15 (+2)"))
-            assertTrue(html.contains("Dexterity: 8 (-1)"))
-            assertTrue(html.contains("Constitution: 13 (+1)"))
-            assertTrue(html.contains("Intelligence: 10 (+0)"))
-            assertTrue(html.contains("Wisdom: 12 (+1)"))
-            assertTrue(html.contains("Charisma: 14 (+2)"))
-
-            assertTrue(html.contains("Strength: +2"))
-            assertTrue(html.contains("Dexterity: -1"))
-            assertTrue(html.contains("Constitution: +1"))
-            assertTrue(html.contains("Intelligence: +0"))
-            assertTrue(html.contains("Wisdom: +3 (proficient)"))
-            assertTrue(html.contains("Charisma: +4 (proficient)"))
-
-            assertTrue(html.contains("No weapon equipped"))
+            assertTrue(sheet.text.contains("No weapons yet"), html)
         }
     }
 
