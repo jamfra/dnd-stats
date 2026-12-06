@@ -33,17 +33,17 @@ data class CharacterInput(
         val ARMOUR_CLASS_OVERRIDE_RANGE: IntRange = CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE
     }
 
+    internal fun scoresByName(): Map<ScoreName, Int> = mapOf(
+        ScoreName.STRENGTH to abilityScores.strength,
+        ScoreName.DEXTERITY to abilityScores.dexterity,
+        ScoreName.CONSTITUTION to abilityScores.constitution,
+        ScoreName.INTELLIGENCE to abilityScores.intelligence,
+        ScoreName.WISDOM to abilityScores.wisdom,
+        ScoreName.CHARISMA to abilityScores.charisma,
+    )
+
     internal fun toDetails(): Validated<CharacterDetails, CharacterInputError> {
-        val scores = AbilityScores.validate(
-            mapOf(
-                ScoreName.STRENGTH to abilityScores.strength,
-                ScoreName.DEXTERITY to abilityScores.dexterity,
-                ScoreName.CONSTITUTION to abilityScores.constitution,
-                ScoreName.INTELLIGENCE to abilityScores.intelligence,
-                ScoreName.WISDOM to abilityScores.wisdom,
-                ScoreName.CHARISMA to abilityScores.charisma,
-            ),
-        )
+        val scores = AbilityScores.validate(scoresByName())
         return CharacterDetails.validate(name, species, characterClass, level, scores, armourClassOverride)
             .mapErrors { it.toInputError() }
     }

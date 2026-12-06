@@ -25,7 +25,6 @@ data class AbilityScores(
     }
 
     companion object {
-        private const val BASE_SCORE = 10
         val SCORE_RANGE = 1..30
 
         fun default() = AbilityScores(
@@ -57,14 +56,12 @@ data class AbilityScores(
             if (score != null && score in SCORE_RANGE) null else CharacterError.AbilityScoreOutOfRange(name, SCORE_RANGE)
         }
 
-        private fun modifier(score: Int): Int = (score - BASE_SCORE).floorDiv(2)
-
         private fun cap(score: Int): Int = minOf(score, SCORE_RANGE.last)
     }
 
     fun get(name: ScoreName): ScoreResult {
         val score = scoreFor(name)
-        return ScoreResult(score = score, modifier = modifier(score))
+        return ScoreResult(score = score, modifier = CharacterRules.modifier(score))
     }
 
     fun addScores(other: AbilityScores) = AbilityScores(

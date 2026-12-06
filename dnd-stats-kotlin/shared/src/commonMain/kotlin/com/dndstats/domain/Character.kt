@@ -46,7 +46,7 @@ data class Character(
 
     fun withDetails(details: CharacterDetails): Character = copy(details = details)
 
-    fun proficiencyBonus(): Int = ((details.level - 1) / LEVELS_PER_PROFICIENCY_STEP) + BASE_PROFICIENCY_BONUS
+    fun proficiencyBonus(): Int = CharacterRules.proficiencyBonus(details.level)
 
     fun getStat(name: ScoreName): StatResult {
         val isProficient = name in details.characterClass.savingThrows
@@ -61,19 +61,12 @@ data class Character(
         )
     }
 
-    fun hitpoints(): Int {
-        val hitDie = details.characterClass.hitDie
-        val conModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier
-        val perLevelAfterFirst = maxOf(MIN_HIT_POINTS_PER_LEVEL, hitDie / 2 + 1 + conModifier)
-        return hitDie + conModifier + perLevelAfterFirst * (details.level - 1)
-    }
+    fun hitpoints(): Int = CharacterRules.hitPoints(
+        hitDie = details.characterClass.hitDie,
+        level = details.level,
+        constitutionModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier,
+    )
 
-    fun armourClass(): Int = details.armourClassOverride ?: (details.abilityScores.get(ScoreName.DEXTERITY).modifier + BASE_ARMOUR_CLASS)
-
-    private companion object {
-        const val LEVELS_PER_PROFICIENCY_STEP = 4
-        const val BASE_PROFICIENCY_BONUS = 2
-        const val BASE_ARMOUR_CLASS = 10
-        const val MIN_HIT_POINTS_PER_LEVEL = 1
-    }
+    fun armourClass(): Int =
+        details.armourClassOverride ?: CharacterRules.armourClass(details.abilityScores.get(ScoreName.DEXTERITY).modifier)
 }
