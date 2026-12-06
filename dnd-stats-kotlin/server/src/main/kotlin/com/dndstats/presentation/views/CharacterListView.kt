@@ -5,10 +5,10 @@ import kotlinx.html.*
 
 fun HTML.characterListPage(characters: List<ListCharacters.CharacterSummary>) {
     page("Characters") {
-        h1 { +"Characters" }
-
-        p {
-            a(href = "/createCharacter") { +"Create character" }
+        div(classes = "page-title") {
+            h1 { +"Characters" }
+            span(classes = "label count") { +"${characters.size}" }
+            a(href = "/createCharacter", classes = "button") { +"Create character" }
         }
 
         if (characters.isEmpty()) {
@@ -17,30 +17,23 @@ fun HTML.characterListPage(characters: List<ListCharacters.CharacterSummary>) {
                 a(href = "/createCharacter") { +"Create one" }
             }
         } else {
-            table {
-                thead {
-                    tr {
-                        th { +"Name" }
-                        th { +"Class" }
-                        th { +"Level" }
-                        th { +"Actions" }
-                    }
-                }
-                tbody {
-                    characters.forEach { character ->
-                        tr {
-                            td {
-                                a(href = "/character/${character.id}") { +character.name }
-                            }
-                            td { +character.characterClass }
-                            td { +"${character.level}" }
-                            td {
-                                a(href = "/character/${character.id}/delete") { +"Delete" }
-                            }
-                        }
-                    }
-                }
+            ul(classes = "rows character-list") {
+                characters.forEach { character -> characterRow(character) }
             }
+        }
+    }
+}
+
+private fun UL.characterRow(character: ListCharacters.CharacterSummary) = li(classes = "row") {
+    attributes["data-character-id"] = "${character.id}"
+    a(href = "/character/${character.id}", classes = "name") { +character.name }
+    span(classes = "detail") { +"${character.species} ${character.characterClass} · Level ${character.level}" }
+    div(classes = "trailing") {
+        span(classes = "num armour-class") { +"AC ${character.armourClass}" }
+        span(classes = "num hit-points") { +"HP ${character.hitpoints}" }
+        a(href = "/character/${character.id}/delete", classes = "delete") {
+            +"Delete"
+            span(classes = "visually-hidden") { +" ${character.name}" }
         }
     }
 }

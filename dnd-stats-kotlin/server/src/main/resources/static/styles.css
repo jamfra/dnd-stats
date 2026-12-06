@@ -200,3 +200,17 @@ th.num, td.num { text-align: right; font-family: var(--font-num); }
 .weapon-table td.attack { font-size: 1.1rem; font-weight: 600; }
 .row-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
 .row-actions .label { color: var(--ink); font-weight: 600; }
+
+.page-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 12px; }
+.page-title .button { margin-left: auto; }
+
+.character-list { list-style: none; margin: 0; padding: 0; max-width: 720px; }
+.character-list .row { position: relative; }
+.character-list .row:hover .name { text-decoration: underline; }
+.character-list a.name { text-decoration: none; font-size: 1.05rem; }
+.character-list a.name::after { content: ""; position: absolute; inset: 0; }
+.character-list .trailing .num { font-size: 0.95rem; font-weight: 500; }
+.character-list .delete { position: relative; z-index: 1; font-size: 0.85rem; color: var(--muted); }
+
+.confirm { display: grid; gap: 16px; max-width: 480px; }
+.confirm .actions { align-items: center; gap: 16px; }

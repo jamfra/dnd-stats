@@ -10,6 +10,7 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.server.testing.*
+import org.jsoup.Jsoup
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -97,6 +98,24 @@ class ListAndDeleteCharactersIntegrationTest {
     }
 
     @Test
+    fun `list rows show species, class, level, armour class and hit points`() = withApp {
+        val ariaId = createCharacter(client, "Aria", "Human", "Paladin", 1)
+        val borinId = createCharacter(client, "Borin", "Dwarf", "Fighter", 5)
+
+        val doc = Jsoup.parse(client.get("/").bodyAsText())
+
+        assertEquals("2", doc.selectFirst(".count")?.text())
+        val borin = doc.selectFirst("[data-character-id=$borinId]") ?: fail("Expected a row for Borin")
+        assertEquals("Borin", borin.selectFirst("a.name")?.text())
+        assertEquals("/character/$borinId", borin.selectFirst("a.name")?.attr("href"))
+        assertEquals("Dwarf Fighter · Level 5", borin.selectFirst(".detail")?.text())
+        assertEquals("AC 10", borin.selectFirst(".armour-class")?.text())
+        assertEquals("HP 34", borin.selectFirst(".hit-points")?.text())
+        assertEquals("/character/$borinId/delete", borin.selectFirst("a.delete")?.attr("href"))
+        assertEquals("HP 10", doc.selectFirst("[data-character-id=$ariaId] .hit-points")?.text())
+    }
+
+    @Test
     fun `delete confirmation page shows confirmation prompt with character name and cancel link`() = withApp {
         val ariaId = createCharacter(client, "Aria", "Human", "Paladin", 1)
 
@@ -113,6 +132,9 @@ class ListAndDeleteCharactersIntegrationTest {
             html.contains("action=\"/character/$ariaId/delete\"") && html.contains("method=\"post\""),
             "Expected form to post delete confirmation",
         )
+        val doc = Jsoup.parse(html)
+        assertEquals("Delete", doc.selectFirst("form[action=\"/character/$ariaId/delete\"] input[type=submit]")?.attr("value"))
+        assertEquals("Cancel", doc.selectFirst("a[href=\"/\"]")?.text())
     }
 
     @Test
