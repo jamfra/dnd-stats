@@ -12,6 +12,7 @@ import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.PreviewCharacter
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*
@@ -21,9 +22,9 @@ import io.ktor.server.routing.*
 
 fun Route.characterRoutes(useCases: UseCases) {
     listCharactersRoute(useCases.listCharacters)
-    createCharacterRoutes(useCases.createCharacter)
+    createCharacterRoutes(useCases.createCharacter, useCases.previewCharacter)
     characterSheetRoute(useCases.getCharacterSheet)
-    editCharacterRoutes(useCases.getCharacterSheet, useCases.editCharacter)
+    editCharacterRoutes(useCases.getCharacterSheet, useCases.editCharacter, useCases.previewCharacter)
     deleteCharacterRoutes(useCases.getCharacterSheet, useCases.deleteCharacter)
 }
 
@@ -38,9 +39,12 @@ private fun Route.listCharactersRoute(listCharacters: ListCharacters) {
     }
 }
 
-private fun Route.createCharacterRoutes(createCharacter: CreateCharacter) {
+private fun PreviewCharacter.of(values: CharacterFormValues) = execute(PreviewCharacter.Input(values.toInput()))
+
+private fun Route.createCharacterRoutes(createCharacter: CreateCharacter, previewCharacter: PreviewCharacter) {
     get("/createCharacter") {
-        call.respondHtml(HttpStatusCode.OK) { characterFormPage() }
+        val values = CharacterFormValues()
+        call.respondHtml(HttpStatusCode.OK) { characterFormPage(values, preview = previewCharacter.of(values)) }
     }
 
     post("/createCharacter") {
@@ -49,7 +53,7 @@ private fun Route.createCharacterRoutes(createCharacter: CreateCharacter) {
             is CreateCharacter.Output.Created -> call.respondRedirect("/character/${output.id}")
             is CreateCharacter.Output.Invalid -> {
                 val messages = output.errors.map { it.message() }
-                call.respondValidationErrors(messages) { characterFormPage(values, messages) }
+                call.respondValidationErrors(messages) { characterFormPage(values, messages, previewCharacter.of(values)) }
             }
         }
     }
@@ -70,12 +74,18 @@ private fun Route.characterSheetRoute(getCharacterSheet: GetCharacterSheet) {
     }
 }
 
-private fun Route.editCharacterRoutes(getCharacterSheet: GetCharacterSheet, editCharacter: EditCharacter) {
+private fun Route.editCharacterRoutes(
+    getCharacterSheet: GetCharacterSheet,
+    editCharacter: EditCharacter,
+    previewCharacter: PreviewCharacter,
+) {
     get("/character/{id}/edit") {
         val id = call.receiveUuid() ?: return@get
         when (val output = getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
-            is GetCharacterSheet.Output.Found ->
-                call.respondHtml(HttpStatusCode.OK) { characterEditFormPage(id, CharacterFormValues.from(output.sheet)) }
+            is GetCharacterSheet.Output.Found -> {
+                val values = CharacterFormValues.from(output.sheet)
+                call.respondHtml(HttpStatusCode.OK) { characterEditFormPage(id, values, preview = previewCharacter.of(values)) }
+            }
             GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
         }
     }
@@ -88,7 +98,7 @@ private fun Route.editCharacterRoutes(getCharacterSheet: GetCharacterSheet, edit
             EditCharacter.Output.NotFound -> call.respondCharacterNotFound(id)
             is EditCharacter.Output.Invalid -> {
                 val messages = output.errors.map { it.message() }
-                call.respondValidationErrors(messages) { characterEditFormPage(id, values, messages) }
+                call.respondValidationErrors(messages) { characterEditFormPage(id, values, messages, previewCharacter.of(values)) }
             }
         }
     }

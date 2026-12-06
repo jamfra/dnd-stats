@@ -7,6 +7,7 @@ import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.UnequipWeapon
 import io.ktor.http.*
 import io.ktor.server.application.*
@@ -14,15 +15,19 @@ import io.ktor.server.html.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
+import kotlin.uuid.Uuid
 
 fun Route.weaponRoutes(useCases: UseCases) {
-    addWeaponRoutes(useCases.getCharacterSheet, useCases.addWeapon)
-    editWeaponRoutes(useCases.getCharacterSheet, useCases.editWeapon)
+    addWeaponRoutes(useCases.getCharacterSheet, useCases.addWeapon, useCases.previewAttack)
+    editWeaponRoutes(useCases.getCharacterSheet, useCases.editWeapon, useCases.previewAttack)
     deleteWeaponRoute(useCases.deleteWeapon)
     equipWeaponRoutes(useCases.equipWeapon, useCases.unequipWeapon)
 }
 
-private fun Route.addWeaponRoutes(getCharacterSheet: GetCharacterSheet, addWeapon: AddWeapon) {
+private fun PreviewAttack.of(characterId: Uuid, values: WeaponFormValues) =
+    execute(PreviewAttack.Input(characterId, values.toInput())) as? PreviewAttack.Output.Preview
+
+private fun Route.addWeaponRoutes(getCharacterSheet: GetCharacterSheet, addWeapon: AddWeapon, previewAttack: PreviewAttack) {
     get("/character/{id}/weapons/new") {
         val id = call.receiveUuid() ?: return@get
         when (getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
@@ -42,14 +47,21 @@ private fun Route.addWeaponRoutes(getCharacterSheet: GetCharacterSheet, addWeapo
             is AddWeapon.Output.Invalid -> {
                 val messages = output.errors.map { it.message() }
                 call.respondValidationErrors(messages) {
-                    weaponFormPage(id, action = "/character/$id/weapons/new", title = "Add Weapon", values = values, errors = messages)
+                    weaponFormPage(
+                        id,
+                        action = "/character/$id/weapons/new",
+                        title = "Add Weapon",
+                        values = values,
+                        errors = messages,
+                        preview = previewAttack.of(id, values),
+                    )
                 }
             }
         }
     }
 }
 
-private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWeapon: EditWeapon) {
+private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWeapon: EditWeapon, previewAttack: PreviewAttack) {
     get("/character/{id}/weapons/{weaponId}/edit") {
         val id = call.receiveUuid() ?: return@get
         val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@get
@@ -57,12 +69,14 @@ private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWea
             is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId }
             GetCharacterSheet.Output.NotFound -> return@get call.respondCharacterNotFound(id)
         } ?: return@get call.respondWeaponNotFound(weaponId)
+        val values = WeaponFormValues.from(weapon)
         call.respondHtml(HttpStatusCode.OK) {
             weaponFormPage(
                 id,
                 action = "/character/$id/weapons/$weaponId/edit",
                 title = "Edit Weapon",
-                values = WeaponFormValues.from(weapon)
+                values = values,
+                preview = previewAttack.of(id, values),
             )
         }
     }
@@ -83,7 +97,8 @@ private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWea
                         action = "/character/$id/weapons/$weaponId/edit",
                         title = "Edit Weapon",
                         values = values,
-                        errors = messages
+                        errors = messages,
+                        preview = previewAttack.of(id, values),
                     )
                 }
             }
