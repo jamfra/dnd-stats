@@ -81,7 +81,9 @@ class ApiContractIntegrationTest {
                   "damageType": "slashing",
                   "ability": "Strength",
                   "magicBonus": 1,
-                  "proficient": true
+                  "proficient": true,
+                  "attackBonus": 6,
+                  "damageBonus": 4
                 }
               ]
             }

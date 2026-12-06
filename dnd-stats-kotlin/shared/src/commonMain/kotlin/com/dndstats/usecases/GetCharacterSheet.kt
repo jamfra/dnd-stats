@@ -39,6 +39,8 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val ability: String,
         val magicBonus: Int,
         val proficient: Boolean,
+        val attackBonus: Int,
+        val damageBonus: Int,
     )
 
     data class EquippedWeapon(
@@ -83,21 +85,23 @@ class GetCharacterSheet(private val store: CharacterStore) {
             armourClass = armourClass(),
             armourClassOverride = info.armourClassOverride,
             equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
-            weapons = weapons().map { weapon ->
-                WeaponSummary(
-                    id = weapon.id,
-                    name = weapon.name,
-                    diceCount = weapon.damageDice.count,
-                    dieSize = weapon.damageDice.dieSize,
-                    damageDice = weapon.damageDice.toString(),
-                    damageType = weapon.damageType.displayName,
-                    ability = weapon.ability.displayName,
-                    magicBonus = weapon.magicBonus,
-                    proficient = weapon.proficient,
-                )
-            },
+            weapons = weapons().map { attackWith(it).toWeaponSummary() },
         )
     }
+
+    private fun Attack.toWeaponSummary() = WeaponSummary(
+        id = weapon.id,
+        name = weapon.name,
+        diceCount = weapon.damageDice.count,
+        dieSize = weapon.damageDice.dieSize,
+        damageDice = weapon.damageDice.toString(),
+        damageType = weapon.damageType.displayName,
+        ability = weapon.ability.displayName,
+        magicBonus = weapon.magicBonus,
+        proficient = weapon.proficient,
+        attackBonus = attackBonus,
+        damageBonus = damageBonus,
+    )
 
     private fun Attack.toEquippedWeapon() = EquippedWeapon(
         weaponId = weapon.id,

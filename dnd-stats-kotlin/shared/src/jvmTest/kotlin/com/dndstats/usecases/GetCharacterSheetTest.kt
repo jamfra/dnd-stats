@@ -4,6 +4,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.WeaponAbility
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -87,6 +88,23 @@ class GetCharacterSheetTest {
                 damageType = "slashing",
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet.equipped,
+        )
+    }
+
+    @Test
+    fun `shows attack and damage bonus for every carried weapon`() {
+        val proficientMagic = weaponWithId(Uuid.random(), "Sword")
+        val notProficient = weaponWithId(Uuid.random(), "Whip").copy(proficient = false)
+        val dexterityWeapon = weaponWithId(Uuid.random(), "Dagger").copy(ability = WeaponAbility.DEXTERITY, magicBonus = 0)
+        every { store.get(any()) } returns characterWith(proficientMagic, notProficient, dexterityWeapon)
+
+        val result = getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
+
+        val bonuses = assertIs<GetCharacterSheet.Output.Found>(result).sheet.weapons
+            .map { Triple(it.name, it.attackBonus, it.damageBonus) }
+        assertEquals(
+            listOf(Triple("Sword", 5, 3), Triple("Whip", 3, 3), Triple("Dagger", 3, 1)),
+            bonuses,
         )
     }
 

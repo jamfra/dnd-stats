@@ -38,6 +38,8 @@ data class WeaponResponse(
     val ability: String,
     val magicBonus: Int,
     val proficient: Boolean,
+    val attackBonus: Int,
+    val damageBonus: Int,
 )
 
 @Serializable
@@ -89,6 +91,8 @@ fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
             ability = weapon.ability,
             magicBonus = weapon.magicBonus,
             proficient = weapon.proficient,
+            attackBonus = weapon.attackBonus,
+            damageBonus = weapon.damageBonus,
         )
     },
 )
