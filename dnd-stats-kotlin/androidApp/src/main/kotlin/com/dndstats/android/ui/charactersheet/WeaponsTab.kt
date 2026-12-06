@@ -1,5 +1,6 @@
 package com.dndstats.android.ui.charactersheet
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -7,22 +8,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.dndstats.android.ui.components.Label
+import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.components.damage
+import com.dndstats.android.ui.components.ruleAbove
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.GetCharacterSheet
-import kotlin.uuid.Uuid
 
 @Composable
 fun WeaponsTab(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions, modifier: Modifier = Modifier) {
@@ -30,44 +33,73 @@ fun WeaponsTab(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions, 
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        EquippedSection(sheet.equipped, actions.onUnequip)
-        WeaponsSection(sheet.weapons, sheet.equipped?.weaponId, actions)
-    }
-}
-
-@Composable
-private fun EquippedSection(equipped: GetCharacterSheet.EquippedWeapon?, onUnequip: () -> Unit) {
-    if (equipped == null) {
-        Text("No weapon equipped", style = MaterialTheme.typography.bodyMedium)
-        return
-    }
-    Text("Equipped: ${equipped.name}")
-    Text("Attack bonus: ${signed(equipped.attackBonus)}")
-    Text("Damage: ${damage(equipped.damageDice, equipped.damageBonus)} ${equipped.damageType}")
-    TextButton(onClick = onUnequip) { Text("Unequip") }
-}
-
-@Composable
-private fun WeaponsSection(weapons: List<GetCharacterSheet.WeaponSummary>, equippedId: Uuid?, actions: WeaponActions) {
-    weapons.forEach { weapon ->
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(weapon.name, modifier = Modifier.weight(1f))
-            if (weapon.id == equippedId) {
-                Text("Equipped")
-            } else {
-                TextButton(onClick = { actions.onEquip(weapon.id) }) { Text("Equip") }
-            }
-            IconButton(onClick = { actions.onEdit(weapon.id) }) {
-                Icon(Icons.Default.Edit, contentDescription = "Edit ${weapon.name}")
-            }
-            IconButton(onClick = { actions.onDelete(weapon.id) }) {
-                Icon(Icons.Default.Delete, contentDescription = "Delete ${weapon.name}")
+        if (sheet.weapons.isEmpty()) {
+            Text("No weapons yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            sheet.equipped?.let { EquippedBlock(it, actions.onUnequip) }
+                ?: Text("No weapon equipped. Choose one below.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Column {
+                sheet.weapons.forEach { weapon ->
+                    WeaponRow(weapon, equipped = weapon.id == sheet.equipped?.weaponId, actions)
+                }
             }
         }
-    }
-    TextButton(onClick = actions.onAdd) {
-        Icon(Icons.Default.Add, contentDescription = null)
-        Text("Add weapon")
+        Button(onClick = actions.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add weapon") }
     }
 }
+
+@Composable
+private fun EquippedBlock(equipped: GetCharacterSheet.EquippedWeapon, onUnequip: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .ruleAbove(MaterialTheme.colorScheme.onSurface)
+            .padding(top = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Label("Equipped")
+        Text(equipped.name, style = MaterialTheme.typography.titleLarge)
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+            LabelledNumber("To hit", signed(equipped.attackBonus))
+            LabelledNumber("Damage", damage(equipped.damageDice, equipped.damageBonus))
+            Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
+                OutlinedButton(onClick = onUnequip) { Text("Unequip") }
+            }
+        }
+        Text(equipped.damageType, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun LabelledNumber(label: String, value: String) {
+    Column {
+        Label(label)
+        Text(value, style = LedgerText.bigNumber)
+    }
+}
+
+@Composable
+private fun WeaponRow(weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean, actions: WeaponActions) {
+    LedgerRow(title = weapon.name, detail = weaponDetail(weapon), onClick = { actions.onEdit(weapon.id) }) {
+        Text(signed(weapon.attackBonus), style = LedgerText.number)
+        if (equipped) {
+            Label("Equipped", color = MaterialTheme.colorScheme.onSurface)
+        } else {
+            OutlinedButton(onClick = { actions.onEquip(weapon.id) }) { Text("Equip") }
+        }
+        IconButton(onClick = { actions.onDelete(weapon.id) }) {
+            Icon(Icons.Outlined.Delete, contentDescription = "Delete ${weapon.name}")
+        }
+    }
+}
+
+private fun weaponDetail(weapon: GetCharacterSheet.WeaponSummary): String = buildList {
+    add("${damage(weapon.damageDice, weapon.damageBonus)} ${weapon.damageType}")
+    add(weapon.ability.take(ABILITY_ABBREVIATION).uppercase())
+    if (weapon.magicBonus > 0) add("+${weapon.magicBonus}")
+    if (!weapon.proficient) add("not proficient")
+}.joinToString(" · ")
+
+private const val ABILITY_ABBREVIATION = 3

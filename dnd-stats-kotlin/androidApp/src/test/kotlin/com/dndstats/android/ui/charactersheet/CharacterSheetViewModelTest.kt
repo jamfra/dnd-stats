@@ -120,6 +120,21 @@ class CharacterSheetViewModelTest {
     }
 
     @Test
+    fun `sheet state carries each weapon's attack and damage bonus`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        ).id
+        addWeapon(id, "Axe")
+
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+
+        val weapon = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.weapons.single()
+        assertEquals(4, weapon.attackBonus)
+        assertEquals(2, weapon.damageBonus)
+    }
+
+    @Test
     fun `loadSheet picks up changes made elsewhere`() = runTest {
         val id = createCharacter.execute(
             CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
