@@ -338,6 +338,14 @@ abstract class CharacterStoreContractTest {
     }
 
     @Test
+    fun `spent hit dice round trip`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria").withPlayState(PlayState(spentHitDice = 1)))
+
+        assertEquals(1, assertNotNull(store.get(id)).playState.spentHitDice)
+    }
+
+    @Test
     fun `speed round trips and survives updates`() {
         val store = createStore()
         val slow = createCharacter("Aria").let { it.withDetails(it.details().copy(speed = 25)) }

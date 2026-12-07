@@ -53,6 +53,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             bonus_used = row.bonus_used,
             reaction_used = row.reaction_used,
             feet_moved = row.feet_moved,
+            spent_hit_dice = row.spent_hit_dice,
         )
         insertChildren(id, character)
         id
@@ -122,6 +123,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             bonus_used = row.bonus_used,
             reaction_used = row.reaction_used,
             feet_moved = row.feet_moved,
+            spent_hit_dice = row.spent_hit_dice,
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0

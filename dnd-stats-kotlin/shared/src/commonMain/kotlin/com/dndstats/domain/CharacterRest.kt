@@ -1,0 +1,97 @@
+package com.dndstats.domain
+
+data class RestSummary(
+    val hitPointsBefore: Int,
+    val hitPointsAfter: Int,
+    val hitDieHealing: List<Int>,
+    val hitDiceSpent: Int,
+    val hitDiceRecovered: Int,
+    val featuresRecovered: List<String>,
+    val slotsRecovered: List<Int>,
+    val exhaustionBefore: Int,
+    val exhaustionAfter: Int,
+    val combatEnded: Boolean,
+)
+
+data class Rest(val character: Character, val summary: RestSummary)
+
+sealed interface RestError {
+    data class RollOutOfRange(val index: Int, val range: IntRange) : RestError
+
+    data class NotEnoughHitDice(val remaining: Int) : RestError
+}
+
+fun Character.hitDieSize(): Int = details().characterClass.hitDie
+
+fun Character.remainingHitDice(): Int = details().level - playState.spentHitDice
+
+fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
+    val errors = shortRestErrors(rolls)
+    if (errors.isNotEmpty()) return Validated.Invalid(errors)
+    val constitution = details().abilityScores.get(ScoreName.CONSTITUTION).modifier
+    val healing = rolls.map { (it + constitution).coerceAtLeast(0) }
+    val recovery = Recovery(
+        healing = healing,
+        hitDiceSpent = rolls.size,
+        hitDiceRecovered = 0,
+        features = features.filter { it.recharge == Recharge.SHORT_REST },
+        slots = if (details().characterClass.casterType == CasterType.PACT) playState.spentSlots.keys else emptySet(),
+    )
+    val rested = withPlayState(
+        playState.copy(
+            damageTaken = (playState.damageTaken - healing.sum()).coerceAtLeast(0),
+            spentHitDice = playState.spentHitDice + rolls.size,
+            spentUses = playState.spentUses - recovery.features.map { it.id }.toSet(),
+            spentSlots = playState.spentSlots - recovery.slots,
+            combat = null,
+        ),
+    )
+    return Validated.Valid(Rest(rested, summarise(rested, recovery)))
+}
+
+fun Character.longRest(): Rest {
+    val recovered = minOf(playState.spentHitDice, (details().level / 2).coerceAtLeast(1))
+    val rested = withPlayState(
+        playState.copy(
+            damageTaken = 0,
+            temporaryHitPoints = 0,
+            spentHitDice = playState.spentHitDice - recovered,
+            spentUses = emptyMap(),
+            spentSlots = emptyMap(),
+            exhaustionLevel = (playState.exhaustionLevel - 1).coerceAtLeast(0),
+            combat = null,
+        ),
+    )
+    return Rest(rested, summarise(rested, Recovery(emptyList(), 0, recovered, features, playState.spentSlots.keys)))
+}
+
+private class Recovery(
+    val healing: List<Int>,
+    val hitDiceSpent: Int,
+    val hitDiceRecovered: Int,
+    val features: List<Feature>,
+    val slots: Set<Int>,
+)
+
+private fun Character.shortRestErrors(rolls: List<Int>): List<RestError> {
+    val range = 1..hitDieSize()
+    val rollErrors = rolls.mapIndexedNotNull { index, roll -> if (roll in range) null else RestError.RollOutOfRange(index, range) }
+    return when {
+        rollErrors.isNotEmpty() -> rollErrors
+        rolls.size > remainingHitDice() -> listOf(RestError.NotEnoughHitDice(remainingHitDice()))
+        else -> emptyList()
+    }
+}
+
+private fun Character.summarise(rested: Character, recovery: Recovery) = RestSummary(
+    hitPointsBefore = currentHitPoints(),
+    hitPointsAfter = rested.currentHitPoints(),
+    hitDieHealing = recovery.healing,
+    hitDiceSpent = recovery.hitDiceSpent,
+    hitDiceRecovered = recovery.hitDiceRecovered,
+    featuresRecovered = recovery.features.filter { playState.spent(it.id) > 0 }.map { it.name },
+    slotsRecovered = recovery.slots.sorted(),
+    exhaustionBefore = playState.exhaustionLevel,
+    exhaustionAfter = rested.playState.exhaustionLevel,
+    combatEnded = playState.combat != null,
+)

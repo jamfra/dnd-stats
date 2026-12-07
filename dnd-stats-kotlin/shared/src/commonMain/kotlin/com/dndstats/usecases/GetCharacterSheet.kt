@@ -11,7 +11,9 @@ import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.UsesKind
 import com.dndstats.domain.attackWith
 import com.dndstats.domain.currentHitPoints
+import com.dndstats.domain.hitDieSize
 import com.dndstats.domain.maxUses
+import com.dndstats.domain.remainingHitDice
 import com.dndstats.domain.remainingUses
 import com.dndstats.domain.spellcasting
 import com.dndstats.domain.temporaryHitPoints
@@ -46,7 +48,10 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val combat: CombatState? = null,
         val spellcasting: SpellcastingSummary? = null,
         val items: List<ItemSummary> = emptyList(),
+        val hitDice: HitDiceSummary = HitDiceSummary(0, 0, 0),
     )
+
+    data class HitDiceSummary(val dieSize: Int, val total: Int, val remaining: Int)
 
     data class ItemSummary(
         val id: Uuid,
@@ -148,6 +153,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             combat = playState.combat?.toState(),
             spellcasting = spellcasting()?.toSummary(),
             items = items.map { it.toSummary() },
+            hitDice = HitDiceSummary(hitDieSize(), info.level, remainingHitDice()),
         )
     }
 

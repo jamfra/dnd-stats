@@ -1,0 +1,1 @@
+ALTER TABLE character_record ADD COLUMN spent_hit_dice INTEGER NOT NULL DEFAULT 0;

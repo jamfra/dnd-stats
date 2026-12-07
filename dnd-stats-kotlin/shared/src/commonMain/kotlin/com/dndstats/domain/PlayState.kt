@@ -11,6 +11,7 @@ data class PlayState(
     val spentUses: Map<Uuid, Int> = emptyMap(),
     val combat: Combat? = null,
     val spentSlots: Map<Int, Int> = emptyMap(),
+    val spentHitDice: Int = 0,
 ) {
     init {
         require(exhaustionLevel in ExhaustionLevel.RANGE) {
@@ -20,6 +21,7 @@ data class PlayState(
         require(temporaryHitPoints >= 0) { "Temporary hit points must not be negative: $temporaryHitPoints" }
         require(spentUses.values.all { it > 0 }) { "Spent uses must be positive: $spentUses" }
         require(spentSlots.values.all { it > 0 }) { "Spent slots must be positive: $spentSlots" }
+        require(spentHitDice >= 0) { "Spent hit dice must not be negative: $spentHitDice" }
     }
 
     fun spentSlot(level: Int): Int = spentSlots[level] ?: 0

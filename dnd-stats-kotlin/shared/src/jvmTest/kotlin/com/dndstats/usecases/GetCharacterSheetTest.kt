@@ -60,6 +60,7 @@ class GetCharacterSheetTest {
                 equipped = null,
                 weapons = emptyList(),
                 spellcasting = GetCharacterSheet.SpellcastingSummary("Charisma", 9, 1, false, "Long rest", emptyList()),
+                hitDice = GetCharacterSheet.HitDiceSummary(dieSize = 10, total = 1, remaining = 1),
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet,
         )
