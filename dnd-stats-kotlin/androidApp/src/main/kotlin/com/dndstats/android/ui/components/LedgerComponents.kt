@@ -1,6 +1,5 @@
 package com.dndstats.android.ui.components
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
@@ -111,7 +110,6 @@ fun LedgerRow(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 private fun Modifier.rowClicks(onClick: (() -> Unit)?, onLongClick: (() -> Unit)?, onLongClickLabel: String?) =
     if (onClick == null && onLongClick == null) {
         this
