@@ -7,15 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.Label
+import com.dndstats.android.ui.components.LedgerButton
+import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.ruleAbove
@@ -42,7 +42,7 @@ fun WeaponsTab(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions, 
                 }
             }
         }
-        Button(onClick = actions.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add weapon") }
+        LedgerButton(onClick = actions.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add weapon") }
     }
 }
 
@@ -61,7 +61,7 @@ private fun EquippedBlock(equipped: GetCharacterSheet.EquippedWeapon, onUnequip:
             LabelledNumber("To hit", signed(equipped.attackBonus))
             LabelledNumber("Damage", damage(equipped.damageDice, equipped.damageBonus))
             Row(modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                OutlinedButton(onClick = onUnequip) { Text("Unequip") }
+                LedgerOutlinedButton(onClick = onUnequip) { Text("Unequip") }
             }
         }
         Text(equipped.damageType, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -83,7 +83,7 @@ private fun WeaponRow(weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean
         if (equipped) {
             Label("Equipped", color = MaterialTheme.colorScheme.onSurface)
         } else {
-            OutlinedButton(onClick = { actions.onEquip(weapon.id) }) { Text("Equip") }
+            LedgerOutlinedButton(onClick = { actions.onEquip(weapon.id) }) { Text("Equip") }
         }
     }
 }

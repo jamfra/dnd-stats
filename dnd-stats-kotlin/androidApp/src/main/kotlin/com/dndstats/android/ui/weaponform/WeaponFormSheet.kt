@@ -10,12 +10,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -28,6 +25,9 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.FormTextField
 import com.dndstats.android.ui.components.Label
+import com.dndstats.android.ui.components.LedgerButton
+import com.dndstats.android.ui.components.LedgerOutlinedButton
+import com.dndstats.android.ui.components.LedgerToggle
 import com.dndstats.android.ui.components.OptionDropdown
 import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
@@ -108,7 +108,7 @@ private fun WeaponFields(uiState: WeaponFormUiState, actions: WeaponFormActions)
     SegmentedControl(MAGIC_BONUS_OPTIONS, uiState.magicBonus, actions::onMagicBonusChange, Modifier.fillMaxWidth())
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Proficient", modifier = Modifier.weight(1f))
-        Switch(checked = uiState.proficient, onCheckedChange = actions::onProficientChange)
+        LedgerToggle(checked = uiState.proficient, onCheckedChange = actions::onProficientChange)
     }
 }
 
@@ -139,8 +139,8 @@ private fun AttackPreviewBar(preview: PreviewAttack.Output.Preview, characterNam
 private fun SheetButtons(onSave: () -> Unit, onDelete: (() -> Unit)?, saving: Boolean) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (onDelete != null) {
-            OutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f)) { Text("Delete") }
+            LedgerOutlinedButton(onClick = onDelete, modifier = Modifier.weight(1f)) { Text("Delete") }
         }
-        Button(onClick = onSave, enabled = !saving, modifier = Modifier.weight(1f)) { Text("Save") }
+        LedgerButton(onClick = onSave, enabled = !saving, modifier = Modifier.weight(1f)) { Text("Save") }
     }
 }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dndstats.android.ui.components.Label
+import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.ListCharacters
@@ -105,7 +105,7 @@ private fun ListTitle(count: Int) {
 private fun NewCharacterBar(onClick: () -> Unit) {
     Column(modifier = Modifier.navigationBarsPadding()) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Button(
+        LedgerButton(
             onClick = onClick,
             modifier = Modifier
                 .fillMaxWidth()

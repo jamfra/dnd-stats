@@ -13,7 +13,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.FormTextField
 import com.dndstats.android.ui.components.FormTopBar
+import com.dndstats.android.ui.components.LedgerToggle
 import com.dndstats.android.ui.components.OptionDropdown
 import com.dndstats.android.ui.components.SaveButton
 import com.dndstats.android.ui.components.SectionHeader
@@ -128,7 +128,7 @@ private fun ArmourClassField(uiState: CharacterFormUiState, actions: CharacterFo
     SectionHeader("Armour class")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Override", modifier = Modifier.weight(1f))
-        Switch(checked = uiState.overrideArmourClass, onCheckedChange = actions::onOverrideArmourClassChange)
+        LedgerToggle(checked = uiState.overrideArmourClass, onCheckedChange = actions::onOverrideArmourClassChange)
     }
     if (uiState.overrideArmourClass) {
         FormTextField(uiState.armourClassOverride, actions::onArmourClassOverrideChange, "Armour class", numeric = true)
