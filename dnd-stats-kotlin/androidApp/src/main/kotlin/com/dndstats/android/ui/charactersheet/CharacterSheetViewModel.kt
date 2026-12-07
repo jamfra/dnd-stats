@@ -54,6 +54,8 @@ class CharacterSheetViewModel(
         reload = ::loadSheet,
     )
 
+    val combat: CombatActions = CombatController(useCases.combat, characterId, ::runThenReload)
+
     init {
         loadSheet()
     }
@@ -91,7 +93,7 @@ class CharacterSheetViewModel(
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
         updateSuccess { it.copy(pendingDeleteWeapon = null) }
         runThenReload {
-            when (useCases.deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id))) {
+            when (useCases.weapons.deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id))) {
                 DeleteWeapon.Output.Deleted -> null
                 DeleteWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
                 DeleteWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
@@ -100,7 +102,7 @@ class CharacterSheetViewModel(
     }
 
     fun equip(weaponId: Uuid) = runThenReload {
-        when (useCases.equipWeapon.execute(EquipWeapon.Input(characterId, weaponId))) {
+        when (useCases.weapons.equipWeapon.execute(EquipWeapon.Input(characterId, weaponId))) {
             EquipWeapon.Output.Equipped -> null
             EquipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
             EquipWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
@@ -108,7 +110,7 @@ class CharacterSheetViewModel(
     }
 
     fun unequip() = runThenReload {
-        when (useCases.unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
+        when (useCases.weapons.unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
             UnequipWeapon.Output.Unequipped -> null
             UnequipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
         }

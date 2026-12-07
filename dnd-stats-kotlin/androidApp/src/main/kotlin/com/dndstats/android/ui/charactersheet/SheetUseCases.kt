@@ -20,13 +20,14 @@ class ConditionUseCases(
     val stopConcentrating: StopConcentrating,
 )
 
+class WeaponUseCases(val deleteWeapon: DeleteWeapon, val equipWeapon: EquipWeapon, val unequipWeapon: UnequipWeapon)
+
 class SheetUseCases(
     val getCharacterSheet: GetCharacterSheet,
-    val deleteWeapon: DeleteWeapon,
-    val equipWeapon: EquipWeapon,
-    val unequipWeapon: UnequipWeapon,
+    val weapons: WeaponUseCases,
     val conditions: ConditionUseCases,
     val features: FeatureUseCases,
+    val combat: CombatUseCases,
 )
 
 class FeatureUseCases(val useFeature: UseFeature, val restoreFeatureUse: RestoreFeatureUse)

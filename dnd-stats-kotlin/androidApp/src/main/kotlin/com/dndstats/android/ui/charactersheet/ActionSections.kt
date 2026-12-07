@@ -1,13 +1,15 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.components.damage
+import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.Slot
 
-enum class ActionEconomy(val label: String, val limit: String?) {
-    ACTION("Action", "1 per turn"),
-    BONUS_ACTION("Bonus action", "1 per turn"),
-    REACTION("Reaction", "1 per round"),
-    FREE("Free", null),
+enum class ActionEconomy(val label: String, val limit: String?, val slot: Slot?) {
+    ACTION("Action", "1 per turn", Slot.ACTION),
+    BONUS_ACTION("Bonus action", "1 per turn", Slot.BONUS_ACTION),
+    REACTION("Reaction", "1 per round", Slot.REACTION),
+    FREE("Free", null, null),
 }
 
 sealed interface ActionRow {
@@ -18,7 +20,13 @@ sealed interface ActionRow {
     data class Feature(val feature: GetCharacterSheet.FeatureSummary) : ActionRow
 }
 
-data class ActionSection(val economy: ActionEconomy, val rows: List<ActionRow>)
+data class ActionSection(val economy: ActionEconomy, val rows: List<ActionRow>, val spent: Boolean = false)
+
+fun CombatState.isUsed(slot: Slot): Boolean = when (slot) {
+    Slot.ACTION -> actionUsed
+    Slot.BONUS_ACTION -> bonusUsed
+    Slot.REACTION -> reactionUsed
+}
 
 fun GetCharacterSheet.CharacterSheet.actionSections(): List<ActionSection> {
     val attack = equipped?.let {
@@ -32,6 +40,7 @@ fun GetCharacterSheet.CharacterSheet.actionSections(): List<ActionSection> {
             else -> emptyList()
         }
         val featureRows = features.filter { it.actionCost == economy.label }.map { ActionRow.Feature(it) }
-        ActionSection(economy, weaponRows + featureRows)
+        val spent = economy.slot?.let { slot -> combat?.isUsed(slot) } ?: false
+        ActionSection(economy, weaponRows + featureRows, spent)
     }.filter { it.rows.isNotEmpty() }
 }

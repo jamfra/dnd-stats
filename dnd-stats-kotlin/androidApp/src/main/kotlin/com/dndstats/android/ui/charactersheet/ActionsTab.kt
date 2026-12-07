@@ -2,6 +2,7 @@ package com.dndstats.android.ui.charactersheet
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -11,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerOutlinedButton
@@ -19,22 +21,46 @@ import com.dndstats.android.ui.components.ResourcePips
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
+import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.Slot
+
+private const val SPENT_ALPHA = 0.4f
 
 @Composable
-fun ActionsTab(sections: List<ActionSection>, actions: SheetActions, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier
-            .verticalScroll(rememberScrollState())
-            .padding(vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (sections.isEmpty()) {
-            EmptyActions(actions)
+fun ActionsTab(
+    sheet: GetCharacterSheet.CharacterSheet,
+    sections: List<ActionSection>,
+    actions: SheetActions,
+    modifier: Modifier = Modifier
+) {
+    val combat = sheet.combat
+    Column(modifier = modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        if (combat == null) {
+            LedgerOutlinedButton(onClick = actions.combat::startCombat, modifier = Modifier.fillMaxWidth()) { Text("Start combat") }
         } else {
-            sections.forEach { section -> ActionSectionBlock(section, actions.features) }
-            LedgerButton(onClick = actions.features.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add feature") }
+            TurnStrip(combat, sheet.speed, actions.combat)
         }
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            if (sections.isEmpty()) {
+                EmptyActions(actions)
+            } else {
+                sections.forEach { section -> ActionSectionBlock(section, combat, actions) }
+                LedgerButton(onClick = actions.features.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add feature") }
+            }
+        }
+        if (combat != null) CombatButtons(actions.combat)
+    }
+}
+
+@Composable
+private fun CombatButtons(actions: CombatActions) {
+    Row(modifier = Modifier.padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        LedgerOutlinedButton(onClick = actions::endCombat, modifier = Modifier.weight(1f)) { Text("End combat") }
+        LedgerButton(onClick = actions::startTurn, modifier = Modifier.weight(1f)) { Text("Start turn") }
     }
 }
 
@@ -46,26 +72,44 @@ private fun EmptyActions(actions: SheetActions) {
 }
 
 @Composable
-private fun ActionSectionBlock(section: ActionSection, actions: FeatureActions) {
+private fun ActionSectionBlock(section: ActionSection, combat: CombatState?, actions: SheetActions) {
+    val aside = if (combat != null && section.spent) "used" else section.economy.limit
     Column {
-        SectionHeader(section.economy.label, aside = section.economy.limit)
-        section.rows.forEachIndexed { index, row ->
-            val divider = index < section.rows.lastIndex
-            when (row) {
-                is ActionRow.Attack -> LedgerRow(title = "Attack · ${row.weapon}", detail = row.detail, showDivider = divider) {
-                    Text(signed(row.attackBonus), style = LedgerText.number)
-                }
-                is ActionRow.OpportunityAttack -> LedgerRow(title = "Opportunity attack", detail = row.weapon, showDivider = divider) {
-                    Text(signed(row.attackBonus), style = LedgerText.number)
-                }
-                is ActionRow.Feature -> FeatureRow(row.feature, actions, divider)
+        SectionHeader(section.economy.label, aside = aside)
+        Column(modifier = if (section.spent) Modifier.alpha(SPENT_ALPHA) else Modifier) {
+            section.rows.forEachIndexed { index, row ->
+                ActionRowItem(row, section, combat, actions, showDivider = index < section.rows.lastIndex)
             }
         }
     }
 }
 
 @Composable
-private fun FeatureRow(feature: GetCharacterSheet.FeatureSummary, actions: FeatureActions, showDivider: Boolean) {
+private fun ActionRowItem(row: ActionRow, section: ActionSection, combat: CombatState?, actions: SheetActions, showDivider: Boolean) {
+    val canTick = combat != null && !section.spent
+    when (row) {
+        is ActionRow.Attack -> LedgerRow(
+            title = "Attack · ${row.weapon}",
+            detail = row.detail,
+            onClick = if (canTick) ({ actions.combat.setSlot(Slot.ACTION, true) }) else null,
+            showDivider = showDivider,
+        ) {
+            Text(signed(row.attackBonus), style = LedgerText.number)
+        }
+        is ActionRow.OpportunityAttack -> LedgerRow(
+            title = "Opportunity attack",
+            detail = row.weapon,
+            onClick = if (canTick) ({ actions.combat.setSlot(Slot.REACTION, true) }) else null,
+            showDivider = showDivider,
+        ) {
+            Text(signed(row.attackBonus), style = LedgerText.number)
+        }
+        is ActionRow.Feature -> FeatureRow(row.feature, actions.features, showDivider, usable = !section.spent)
+    }
+}
+
+@Composable
+private fun FeatureRow(feature: GetCharacterSheet.FeatureSummary, actions: FeatureActions, showDivider: Boolean, usable: Boolean) {
     LedgerRow(
         title = feature.name,
         detail = feature.recharge.lowercase(),
@@ -73,6 +117,8 @@ private fun FeatureRow(feature: GetCharacterSheet.FeatureSummary, actions: Featu
         showDivider = showDivider,
     ) {
         ResourcePips(feature.remainingUses, feature.maxUses, onRestore = { actions.onRestore(feature.id) })
-        LedgerOutlinedButton(onClick = { actions.onUse(feature.id) }, enabled = feature.remainingUses > 0) { Text("Use") }
+        LedgerOutlinedButton(onClick = {
+            actions.onUse(feature.id)
+        }, enabled = usable && feature.remainingUses > 0) { Text("Use") }
     }
 }

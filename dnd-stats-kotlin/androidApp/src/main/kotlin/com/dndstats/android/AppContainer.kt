@@ -1,8 +1,10 @@
 package com.dndstats.android
 
+import com.dndstats.android.ui.charactersheet.CombatUseCases
 import com.dndstats.android.ui.charactersheet.ConditionUseCases
 import com.dndstats.android.ui.charactersheet.FeatureUseCases
 import com.dndstats.android.ui.charactersheet.SheetUseCases
+import com.dndstats.android.ui.charactersheet.WeaponUseCases
 import com.dndstats.android.ui.featureform.FeatureFormUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
 import com.dndstats.usecases.AddCondition
@@ -16,6 +18,7 @@ import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.EditFeature
 import com.dndstats.usecases.EditWeapon
+import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.GetCharacterSheet
@@ -28,7 +31,11 @@ import com.dndstats.usecases.PreviewHitPoints
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.SetExhaustionLevel
+import com.dndstats.usecases.SetMovement
+import com.dndstats.usecases.SetTurnSlot
+import com.dndstats.usecases.StartCombat
 import com.dndstats.usecases.StartConcentrating
+import com.dndstats.usecases.StartTurn
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.TakeDamage
 import com.dndstats.usecases.UnequipWeapon
@@ -54,9 +61,7 @@ class AppContainer(store: CharacterStore) {
     val previewCharacter = PreviewCharacter()
     val sheet = SheetUseCases(
         getCharacterSheet,
-        deleteWeapon,
-        equipWeapon,
-        unequipWeapon,
+        WeaponUseCases(deleteWeapon, equipWeapon, unequipWeapon),
         ConditionUseCases(
             AddCondition(store),
             RemoveCondition(store),
@@ -65,6 +70,7 @@ class AppContainer(store: CharacterStore) {
             StopConcentrating(store),
         ),
         FeatureUseCases(UseFeature(store), RestoreFeatureUse(store)),
+        CombatUseCases(StartCombat(store), EndCombat(store), StartTurn(store), SetTurnSlot(store), SetMovement(store)),
     )
     val featureForm = FeatureFormUseCases(
         AddFeature(store),

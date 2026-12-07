@@ -41,7 +41,12 @@ fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Vital("AC", "${sheet.armourClass}", Modifier.weight(1f))
             HitPointsVital(sheet, Modifier.weight(1f))
-            Vital("Prof", signed(sheet.proficiencyBonus), Modifier.weight(1f))
+            val combat = sheet.combat
+            if (combat == null) {
+                Vital("Prof", signed(sheet.proficiencyBonus), Modifier.weight(1f))
+            } else {
+                Vital("Round", "${combat.round}", Modifier.weight(1f))
+            }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             LedgerOutlinedButton(onClick = actions.hitPoints.onDamage, modifier = Modifier.weight(1f)) { Text("− Damage") }

@@ -73,6 +73,11 @@ class LedgerScreenshotTest {
         sheet(SampleData.brakka, SheetTab.ACTIONS)
     }
 
+    @Test
+    fun `sheet actions tab in turn mode`() = capture("sheet_actions_combat") {
+        sheet(SampleData.brakkaInCombat, SheetTab.ACTIONS)
+    }
+
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
     @Test
     fun `feature form bottom sheet with the preview bar`() {

@@ -6,6 +6,7 @@ import com.dndstats.usecases.ConditionInputError
 import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.FeatureInputError
 import com.dndstats.usecases.HitPointInputError
+import com.dndstats.usecases.MovementInputError
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponInputError
 import kotlin.uuid.Uuid
@@ -56,4 +57,8 @@ fun FeatureInputError.message(): String = when (this) {
     is FeatureInputError.FixedUsesOutOfRange -> "Uses must be between ${range.first} and ${range.last}"
     FeatureInputError.UnknownAbility -> "Choose an ability"
     FeatureInputError.UnknownRecharge -> "Recharge must be ${FeatureInput.AVAILABLE_RECHARGES.joinToString(" or ")}"
+}
+
+fun MovementInputError.message(): String = when (this) {
+    is MovementInputError.Invalid -> "Movement must be a multiple of $step between 0 and $max ft"
 }

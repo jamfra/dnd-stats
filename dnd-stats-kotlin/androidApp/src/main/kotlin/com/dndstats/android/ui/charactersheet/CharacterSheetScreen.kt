@@ -90,6 +90,7 @@ fun CharacterSheetScreen(
             onUse = viewModel::useFeature,
             onRestore = viewModel::restoreFeatureUse,
         ),
+        combat = viewModel.combat,
         onSelectTab = viewModel::selectTab,
     )
     CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
@@ -209,7 +210,7 @@ private fun SheetContent(state: CharacterSheetUiState.Success, actions: SheetAct
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (state.selectedTab) {
-                SheetTab.ACTIONS -> ActionsTab(state.actionSections, actions)
+                SheetTab.ACTIONS -> ActionsTab(sheet, state.actionSections, actions)
                 SheetTab.STATS -> StatsTab(sheet)
                 SheetTab.WEAPONS -> WeaponsTab(sheet, actions.weapons)
             }

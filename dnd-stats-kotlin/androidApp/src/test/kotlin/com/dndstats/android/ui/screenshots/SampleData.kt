@@ -4,6 +4,7 @@ import com.dndstats.android.ui.characterform.Ability
 import com.dndstats.android.ui.characterform.CharacterFormActions
 import com.dndstats.android.ui.characterform.CharacterFormUiState
 import com.dndstats.android.ui.characterlist.CharacterListActions
+import com.dndstats.android.ui.charactersheet.CombatActions
 import com.dndstats.android.ui.charactersheet.ConditionActions
 import com.dndstats.android.ui.charactersheet.ConditionChip
 import com.dndstats.android.ui.charactersheet.FeatureActions
@@ -17,6 +18,7 @@ import com.dndstats.android.ui.hitpoints.HitPointFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
 import com.dndstats.usecases.ActiveConditions
+import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
@@ -27,6 +29,7 @@ import com.dndstats.usecases.ListCharacters.CharacterSummary
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewFeature
+import com.dndstats.usecases.Slot
 import kotlin.uuid.Uuid
 
 object SampleData {
@@ -149,11 +152,22 @@ object SampleData {
         override fun clearUndo() = Unit
     }
 
+    val combatActions = object : CombatActions {
+        override fun startCombat() = Unit
+        override fun endCombat() = Unit
+        override fun startTurn() = Unit
+        override fun setSlot(slot: Slot, used: Boolean) = Unit
+        override fun setMovement(feet: Int) = Unit
+    }
+
+    val brakkaInCombat = brakka.copy(combat = CombatState(3, actionUsed = true, bonusUsed = false, reactionUsed = false, feetMoved = 15))
+
     val sheetActions = SheetActions(
         WeaponActions({}, {}, {}, {}),
         HitPointActions({}, {}),
         conditionActions,
         FeatureActions({}, {}, {}, {}),
+        combatActions,
         onSelectTab = {},
     )
 

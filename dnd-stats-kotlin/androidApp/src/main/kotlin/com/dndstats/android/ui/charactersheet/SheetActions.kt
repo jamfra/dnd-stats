@@ -23,5 +23,6 @@ class SheetActions(
     val hitPoints: HitPointActions,
     val conditions: ConditionActions,
     val features: FeatureActions,
+    val combat: CombatActions,
     val onSelectTab: (SheetTab) -> Unit,
 )

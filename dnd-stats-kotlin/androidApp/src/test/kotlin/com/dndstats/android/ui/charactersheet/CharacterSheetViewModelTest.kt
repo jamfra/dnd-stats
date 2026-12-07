@@ -9,15 +9,22 @@ import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteWeapon
+import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.SetExhaustionLevel
+import com.dndstats.usecases.SetMovement
+import com.dndstats.usecases.SetTurnSlot
+import com.dndstats.usecases.Slot
+import com.dndstats.usecases.StartCombat
 import com.dndstats.usecases.StartConcentrating
+import com.dndstats.usecases.StartTurn
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
@@ -65,9 +72,7 @@ class CharacterSheetViewModelTest {
     private fun sheetViewModel(id: Uuid) = CharacterSheetViewModel(
         SheetUseCases(
             GetCharacterSheet(io.guard(store)),
-            DeleteWeapon(io.guard(store)),
-            EquipWeapon(io.guard(store)),
-            UnequipWeapon(io.guard(store)),
+            WeaponUseCases(DeleteWeapon(io.guard(store)), EquipWeapon(io.guard(store)), UnequipWeapon(io.guard(store))),
             ConditionUseCases(
                 AddCondition(io.guard(store)),
                 RemoveCondition(io.guard(store)),
@@ -76,6 +81,13 @@ class CharacterSheetViewModelTest {
                 StopConcentrating(io.guard(store)),
             ),
             FeatureUseCases(UseFeature(io.guard(store)), RestoreFeatureUse(io.guard(store))),
+            CombatUseCases(
+                StartCombat(io.guard(store)),
+                EndCombat(io.guard(store)),
+                StartTurn(io.guard(store)),
+                SetTurnSlot(io.guard(store)),
+                SetMovement(io.guard(store)),
+            ),
         ),
         id,
         io.dispatcher,
@@ -478,5 +490,76 @@ class CharacterSheetViewModelTest {
     @Test
     fun `a character with nothing to do has no action sections`() = runTest {
         assertEquals(emptyList(), sectionsOf(sheetViewModel(newCharacterId())))
+    }
+
+    private fun TestScope.combatOf(viewModel: CharacterSheetViewModel): CombatState? {
+        advanceUntilIdle()
+        return assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.combat
+    }
+
+    @Test
+    fun `combat starts at round 1, turns advance the round and ending clears it`() = runTest {
+        val viewModel = sheetViewModel(newCharacterId())
+        advanceUntilIdle()
+        assertNull(combatOf(viewModel))
+
+        viewModel.combat.startCombat()
+        assertEquals(CombatState(1, actionUsed = false, bonusUsed = false, reactionUsed = false, feetMoved = 0), combatOf(viewModel))
+
+        viewModel.combat.setSlot(Slot.REACTION, true)
+        viewModel.combat.setMovement(15)
+        assertEquals(true, combatOf(viewModel)?.reactionUsed)
+        assertEquals(15, combatOf(viewModel)?.feetMoved)
+
+        viewModel.combat.startTurn()
+        assertEquals(CombatState(2, actionUsed = false, bonusUsed = false, reactionUsed = false, feetMoved = 0), combatOf(viewModel))
+
+        viewModel.combat.endCombat()
+        assertNull(combatOf(viewModel))
+    }
+
+    @Test
+    fun `using a feature in combat ticks its slot and dims that section`() = runTest {
+        val id = newCharacterId()
+        addFeature(id, "Second Wind", "Bonus action")
+        addFeature(id, "Action Surge", "Free")
+        val viewModel = sheetViewModel(id)
+        viewModel.combat.startCombat()
+        advanceUntilIdle()
+        val secondWind = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.first {
+            it.name == "Second Wind"
+        }
+
+        viewModel.useFeature(secondWind.id)
+        val sections = sectionsOf(viewModel)
+
+        assertEquals(true, combatOf(viewModel)?.bonusUsed)
+        assertEquals(listOf(true, false), sections.map { it.spent })
+    }
+
+    @Test
+    fun `nothing is dimmed outside combat`() = runTest {
+        val id = newCharacterId()
+        addFeature(id, "Second Wind", "Bonus action")
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+        val secondWind = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
+
+        viewModel.useFeature(secondWind.id)
+
+        assertNull(combatOf(viewModel))
+        assertEquals(listOf(false), sectionsOf(viewModel).map { it.spent })
+    }
+
+    @Test
+    fun `movement past speed is reported`() = runTest {
+        val viewModel = sheetViewModel(newCharacterId())
+        viewModel.combat.startCombat()
+        advanceUntilIdle()
+
+        viewModel.combat.setMovement(35)
+        advanceUntilIdle()
+
+        assertEquals(CharacterSheetUiState.Error("Movement must be a multiple of 5 between 0 and 30 ft"), viewModel.uiState.value)
     }
 }
