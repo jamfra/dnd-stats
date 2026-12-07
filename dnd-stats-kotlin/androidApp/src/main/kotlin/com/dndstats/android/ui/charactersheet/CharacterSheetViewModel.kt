@@ -3,13 +3,16 @@ package com.dndstats.android.ui.charactersheet
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dndstats.android.ui.FEATURE_NOT_FOUND
 import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.UseFeature
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -103,6 +106,20 @@ class CharacterSheetViewModel(
         when (useCases.unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
             UnequipWeapon.Output.Unequipped -> null
             UnequipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
+        }
+    }
+
+    fun useFeature(featureId: Uuid) = runThenReload {
+        when (useCases.features.useFeature.execute(UseFeature.Input(characterId, featureId))) {
+            UseFeature.Output.Used, UseFeature.Output.NoUsesLeft -> null
+            UseFeature.Output.NotFound -> FEATURE_NOT_FOUND
+        }
+    }
+
+    fun restoreFeatureUse(featureId: Uuid) = runThenReload {
+        when (useCases.features.restoreFeatureUse.execute(RestoreFeatureUse.Input(characterId, featureId))) {
+            RestoreFeatureUse.Output.Restored -> null
+            RestoreFeatureUse.Output.NotFound -> FEATURE_NOT_FOUND
         }
     }
 

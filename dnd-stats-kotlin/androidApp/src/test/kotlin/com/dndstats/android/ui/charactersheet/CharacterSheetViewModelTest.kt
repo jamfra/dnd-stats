@@ -6,17 +6,21 @@ import com.dndstats.android.ui.weaponId
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.AddCondition
+import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
+import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.RemoveCondition
+import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.UseFeature
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -71,6 +75,7 @@ class CharacterSheetViewModelTest {
                 StartConcentrating(io.guard(store)),
                 StopConcentrating(io.guard(store)),
             ),
+            FeatureUseCases(UseFeature(io.guard(store)), RestoreFeatureUse(io.guard(store))),
         ),
         id,
         io.dispatcher,
@@ -371,5 +376,40 @@ class CharacterSheetViewModelTest {
         advanceUntilIdle()
 
         assertEquals(ConditionChip.Condition("Prone"), viewModel.conditionsState().removed)
+    }
+
+    @Test
+    fun `using a feature spends a use and restoring gives it back`() = runTest {
+        val id = newCharacterId()
+        val featureId = (
+            AddFeature(store).execute(AddFeature.Input(id, FeatureInput("Second Wind", "Bonus action", "Fixed", 2, "", "Short rest")))
+                as AddFeature.Output.Added
+            ).featureId
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+
+        viewModel.useFeature(featureId)
+        viewModel.useFeature(featureId)
+        viewModel.useFeature(featureId)
+        advanceUntilIdle()
+        val spent = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
+        assertEquals(0, spent.remainingUses)
+
+        viewModel.restoreFeatureUse(featureId)
+        advanceUntilIdle()
+        val restored = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
+        assertEquals(1, restored.remainingUses)
+        assertEquals(2, restored.maxUses)
+    }
+
+    @Test
+    fun `using a feature that no longer exists reports it`() = runTest {
+        val viewModel = sheetViewModel(newCharacterId())
+        advanceUntilIdle()
+
+        viewModel.useFeature(Uuid.random())
+        advanceUntilIdle()
+
+        assertEquals(CharacterSheetUiState.Error("Feature not found"), viewModel.uiState.value)
     }
 }

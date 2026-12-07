@@ -6,9 +6,12 @@ import com.dndstats.android.ui.characterform.CharacterFormUiState
 import com.dndstats.android.ui.characterlist.CharacterListActions
 import com.dndstats.android.ui.charactersheet.ConditionActions
 import com.dndstats.android.ui.charactersheet.ConditionChip
+import com.dndstats.android.ui.charactersheet.FeatureActions
 import com.dndstats.android.ui.charactersheet.HitPointActions
 import com.dndstats.android.ui.charactersheet.SheetActions
 import com.dndstats.android.ui.charactersheet.WeaponActions
+import com.dndstats.android.ui.featureform.FeatureFormActions
+import com.dndstats.android.ui.featureform.FeatureFormUiState
 import com.dndstats.android.ui.hitpoints.HitPointFormActions
 import com.dndstats.android.ui.hitpoints.HitPointFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
@@ -17,11 +20,13 @@ import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
+import com.dndstats.usecases.GetCharacterSheet.FeatureSummary
 import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
 import com.dndstats.usecases.HitPointChange
 import com.dndstats.usecases.ListCharacters.CharacterSummary
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
+import com.dndstats.usecases.PreviewFeature
 import kotlin.uuid.Uuid
 
 object SampleData {
@@ -63,6 +68,12 @@ object SampleData {
         equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
         weapons = weapons,
         conditions = ActiveConditions(conditions = listOf("Poisoned")),
+        features = listOf(
+            FeatureSummary(id(21), "Action Surge", "Free", "Fixed", 1, "Charisma", "Short rest", 1, 0),
+            FeatureSummary(id(22), "Second Wind", "Bonus action", "Fixed", 1, "Charisma", "Short rest", 1, 1),
+            FeatureSummary(id(23), "Indomitable", "Free", "Fixed", 1, "Charisma", "Long rest", 1, 1),
+            FeatureSummary(id(24), "Superiority Dice", "Free", "Fixed", 4, "Charisma", "Short rest", 4, 2),
+        ),
     )
 
     val brakkaUnequipped = brakka.copy(equipped = null)
@@ -136,7 +147,34 @@ object SampleData {
         override fun clearUndo() = Unit
     }
 
-    val sheetActions = SheetActions(WeaponActions({}, {}, {}, {}), HitPointActions({}, {}), conditionActions)
+    val sheetActions = SheetActions(
+        WeaponActions({}, {}, {}, {}),
+        HitPointActions({}, {}),
+        conditionActions,
+        FeatureActions({}, {}, {}, {}),
+    )
+
+    val featureForm = FeatureFormUiState(
+        name = "Action Surge",
+        actionCost = "Free",
+        uses = "Fixed",
+        fixedUses = "1",
+        recharge = "Short rest",
+        isEdit = true,
+        characterName = "Brakka Stonehelm",
+        preview = PreviewFeature.Output.Preview(1, "Short rest"),
+    )
+
+    val featureFormActions = object : FeatureFormActions {
+        override fun onNameChange(value: String) = Unit
+        override fun onActionCostChange(value: String) = Unit
+        override fun onUsesChange(value: String) = Unit
+        override fun onFixedUsesChange(value: String) = Unit
+        override fun onAbilityChange(value: String) = Unit
+        override fun onRechargeChange(value: String) = Unit
+        override fun submit() = Unit
+        override fun delete() = Unit
+    }
 
     val damageForm = HitPointFormUiState(change = HitPointChange.DAMAGE, amount = "8", preview = "31 → 28 · temp 5 → 0")
 

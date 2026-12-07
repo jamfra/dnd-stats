@@ -22,6 +22,8 @@ data class FeatureInput(
     companion object {
         val AVAILABLE_ACTION_COSTS: List<String> = ActionCost.entries.map { it.displayName }
         val AVAILABLE_USES: List<String> = UsesKind.entries.map { it.displayName }
+        val USES_FIXED: String = UsesKind.FIXED.displayName
+        val USES_ABILITY_MODIFIER: String = UsesKind.ABILITY_MODIFIER.displayName
         val AVAILABLE_ABILITIES: List<String> = ScoreName.entries.map { it.displayName }
         val AVAILABLE_RECHARGES: List<String> = Recharge.entries.map { it.displayName }
     }

@@ -15,6 +15,7 @@ import com.dndstats.android.ui.charactersheet.AddConditionContent
 import com.dndstats.android.ui.charactersheet.CharacterSheetContent
 import com.dndstats.android.ui.charactersheet.CharacterSheetUiState
 import com.dndstats.android.ui.charactersheet.SheetTab
+import com.dndstats.android.ui.featureform.FeatureFormContent
 import com.dndstats.android.ui.hitpoints.HitPointFormContent
 import com.dndstats.android.ui.theme.DndStatsTheme
 import com.dndstats.android.ui.weaponform.WeaponFormContent
@@ -65,6 +66,30 @@ class LedgerScreenshotTest {
     @Test
     fun `sheet weapons tab with nothing equipped`() = capture("sheet_weapons_unequipped") {
         sheet(SampleData.brakkaUnequipped, SheetTab.WEAPONS)
+    }
+
+    @Test
+    fun `sheet features tab with pips`() = capture("sheet_features") {
+        sheet(SampleData.brakka, SheetTab.FEATURES)
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
+    @Test
+    fun `feature form bottom sheet with the preview bar`() {
+        compose.setContent {
+            DndStatsTheme {
+                sheet(SampleData.brakka, SheetTab.FEATURES)
+                ModalBottomSheet(
+                    onDismissRequest = {},
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    shape = RectangleShape,
+                ) {
+                    FeatureFormContent(SampleData.featureForm, SampleData.featureFormActions)
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/feature_form.png")
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)

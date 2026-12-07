@@ -21,7 +21,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -31,6 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dndstats.android.ui.components.BackTopBar
+import com.dndstats.android.ui.featureform.FeatureFormSheet
+import com.dndstats.android.ui.featureform.FeatureFormViewModel
 import com.dndstats.android.ui.hitpoints.HitPointFormSheet
 import com.dndstats.android.ui.hitpoints.HitPointFormViewModel
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
@@ -43,64 +44,111 @@ private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
 
 private data class HitPointFormTarget(val change: HitPointChange, val key: String)
 
+private data class FeatureFormTarget(val featureId: Uuid?, val key: String)
+
 typealias WeaponFormViewModelProvider = @Composable (key: String, weaponId: Uuid?) -> WeaponFormViewModel
 
 typealias HitPointFormViewModelProvider = @Composable (key: String, change: HitPointChange) -> HitPointFormViewModel
 
+typealias FeatureFormViewModelProvider = @Composable (key: String, featureId: Uuid?) -> FeatureFormViewModel
+
+class SheetFormProviders(
+    val weaponForm: WeaponFormViewModelProvider,
+    val hitPointForm: HitPointFormViewModelProvider,
+    val featureForm: FeatureFormViewModelProvider,
+)
+
 @Composable
 fun CharacterSheetScreen(
     viewModel: CharacterSheetViewModel,
-    weaponFormViewModel: WeaponFormViewModelProvider,
-    hitPointFormViewModel: HitPointFormViewModelProvider,
+    forms: SheetFormProviders,
     onNavigateBack: () -> Unit,
     onNavigateToEdit: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    var weaponForm by remember { mutableStateOf<WeaponFormTarget?>(null) }
-    var hitPointForm by remember { mutableStateOf<HitPointFormTarget?>(null) }
-    var formsOpened by remember { mutableIntStateOf(0) }
-    val openWeaponForm = { weaponId: Uuid? ->
-        formsOpened += 1
-        weaponForm = WeaponFormTarget(weaponId, "weapon-form-$formsOpened")
-    }
-    val openHitPointForm = { change: HitPointChange ->
-        formsOpened += 1
-        hitPointForm = HitPointFormTarget(change, "hit-point-form-$formsOpened")
-    }
+    val openForms = remember { OpenForms() }
 
     LifecycleResumeEffect(viewModel) {
         viewModel.loadSheet()
         onPauseOrDispose { }
     }
 
-    val actions = WeaponActions(
-        onAdd = { openWeaponForm(null) },
-        onEdit = { openWeaponForm(it) },
-        onEquip = viewModel::equip,
-        onUnequip = viewModel::unequip,
+    val actions = SheetActions(
+        weapons = WeaponActions(
+            onAdd = { openForms.openWeapon(null) },
+            onEdit = { openForms.openWeapon(it) },
+            onEquip = viewModel::equip,
+            onUnequip = viewModel::unequip,
+        ),
+        hitPoints = HitPointActions(
+            onDamage = { openForms.openHitPoints(HitPointChange.DAMAGE) },
+            onHeal = { openForms.openHitPoints(HitPointChange.HEALING) },
+        ),
+        conditions = viewModel.conditions,
+        features = FeatureActions(
+            onAdd = { openForms.openFeature(null) },
+            onEdit = { openForms.openFeature(it) },
+            onUse = viewModel::useFeature,
+            onRestore = viewModel::restoreFeatureUse,
+        ),
     )
-    val hitPointActions = HitPointActions(
-        onDamage = { openHitPointForm(HitPointChange.DAMAGE) },
-        onHeal = { openHitPointForm(HitPointChange.HEALING) },
-    )
-    CharacterSheetContent(uiState, SheetActions(actions, hitPointActions, viewModel.conditions), onNavigateBack, onNavigateToEdit)
+    CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
 
     val success = uiState as? CharacterSheetUiState.Success ?: return
-    weaponForm?.let { target ->
-        WeaponFormHost(target, weaponFormViewModel, viewModel) { weaponForm = null }
+    SheetFormHosts(openForms, forms, viewModel)
+    success.pendingDeleteWeapon?.let { weapon ->
+        DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
     }
-    hitPointForm?.let { target ->
+}
+
+private class OpenForms {
+    var weapon by mutableStateOf<WeaponFormTarget?>(null)
+    var hitPoints by mutableStateOf<HitPointFormTarget?>(null)
+    var feature by mutableStateOf<FeatureFormTarget?>(null)
+    private var opened = 0
+
+    fun openWeapon(weaponId: Uuid?) {
+        weapon = WeaponFormTarget(weaponId, nextKey("weapon-form"))
+    }
+
+    fun openHitPoints(change: HitPointChange) {
+        hitPoints = HitPointFormTarget(change, nextKey("hit-point-form"))
+    }
+
+    fun openFeature(featureId: Uuid?) {
+        feature = FeatureFormTarget(featureId, nextKey("feature-form"))
+    }
+
+    private fun nextKey(prefix: String): String {
+        opened += 1
+        return "$prefix-$opened"
+    }
+}
+
+@Composable
+private fun SheetFormHosts(openForms: OpenForms, forms: SheetFormProviders, viewModel: CharacterSheetViewModel) {
+    openForms.weapon?.let { target ->
+        WeaponFormHost(target, forms.weaponForm, viewModel) { openForms.weapon = null }
+    }
+    openForms.hitPoints?.let { target ->
         HitPointFormSheet(
-            viewModel = hitPointFormViewModel(target.key, target.change),
-            onDismiss = { hitPointForm = null },
+            viewModel = forms.hitPointForm(target.key, target.change),
+            onDismiss = { openForms.hitPoints = null },
             onApplied = {
-                hitPointForm = null
+                openForms.hitPoints = null
                 viewModel.loadSheet()
             },
         )
     }
-    success.pendingDeleteWeapon?.let { weapon ->
-        DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
+    openForms.feature?.let { target ->
+        FeatureFormSheet(
+            viewModel = forms.featureForm(target.key, target.featureId),
+            onDismiss = { openForms.feature = null },
+            onSaved = {
+                openForms.feature = null
+                viewModel.loadSheet()
+            },
+        )
     }
 }
 
@@ -164,6 +212,7 @@ private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: Sheet
             when (selected) {
                 SheetTab.STATS -> StatsTab(sheet)
                 SheetTab.WEAPONS -> WeaponsTab(sheet, actions.weapons)
+                SheetTab.FEATURES -> FeaturesTab(sheet, actions.features)
             }
         }
     }

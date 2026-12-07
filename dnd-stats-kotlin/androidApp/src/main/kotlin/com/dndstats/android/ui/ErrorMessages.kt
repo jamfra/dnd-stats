@@ -3,6 +3,8 @@ package com.dndstats.android.ui
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
 import com.dndstats.usecases.ConditionInputError
+import com.dndstats.usecases.FeatureInput
+import com.dndstats.usecases.FeatureInputError
 import com.dndstats.usecases.HitPointInputError
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponInputError
@@ -10,6 +12,7 @@ import kotlin.uuid.Uuid
 
 const val UNEXPECTED_ERROR = "An unexpected error occurred"
 const val WEAPON_NOT_FOUND = "Weapon not found"
+const val FEATURE_NOT_FOUND = "Feature not found"
 
 fun characterNotFound(id: Uuid) = "No character with id: $id"
 
@@ -42,4 +45,14 @@ fun ConditionInputError.message(): String = when (this) {
     ConditionInputError.UnknownCondition -> "Unknown condition"
     is ConditionInputError.ExhaustionOutOfRange -> "Exhaustion must be between ${range.first} and ${range.last}"
     is ConditionInputError.ConcentrationLabelTooLong -> "Concentration label must be $max characters or fewer"
+}
+
+fun FeatureInputError.message(): String = when (this) {
+    FeatureInputError.NameRequired -> "Feature name is required"
+    is FeatureInputError.NameTooLong -> "Feature name must be $max characters or fewer"
+    FeatureInputError.UnknownActionCost -> "Action cost must be one of ${FeatureInput.AVAILABLE_ACTION_COSTS.joinToString(", ")}"
+    FeatureInputError.UnknownUses -> "Uses must be one of ${FeatureInput.AVAILABLE_USES.joinToString(", ")}"
+    is FeatureInputError.FixedUsesOutOfRange -> "Uses must be between ${range.first} and ${range.last}"
+    FeatureInputError.UnknownAbility -> "Choose an ability"
+    FeatureInputError.UnknownRecharge -> "Recharge must be ${FeatureInput.AVAILABLE_RECHARGES.joinToString(" or ")}"
 }

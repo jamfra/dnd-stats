@@ -5,10 +5,12 @@ import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.RemoveCondition
+import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.UseFeature
 
 class ConditionUseCases(
     val addCondition: AddCondition,
@@ -24,4 +26,7 @@ class SheetUseCases(
     val equipWeapon: EquipWeapon,
     val unequipWeapon: UnequipWeapon,
     val conditions: ConditionUseCases,
+    val features: FeatureUseCases,
 )
+
+class FeatureUseCases(val useFeature: UseFeature, val restoreFeatureUse: RestoreFeatureUse)

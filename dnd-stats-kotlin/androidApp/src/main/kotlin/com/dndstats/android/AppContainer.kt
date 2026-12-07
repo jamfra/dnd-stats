@@ -1,15 +1,20 @@
 package com.dndstats.android
 
 import com.dndstats.android.ui.charactersheet.ConditionUseCases
+import com.dndstats.android.ui.charactersheet.FeatureUseCases
 import com.dndstats.android.ui.charactersheet.SheetUseCases
+import com.dndstats.android.ui.featureform.FeatureFormUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
 import com.dndstats.usecases.AddCondition
+import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
+import com.dndstats.usecases.DeleteFeature
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
+import com.dndstats.usecases.EditFeature
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GainTemporaryHitPoints
@@ -18,13 +23,16 @@ import com.dndstats.usecases.Heal
 import com.dndstats.usecases.ListCharacters
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
+import com.dndstats.usecases.PreviewFeature
 import com.dndstats.usecases.PreviewHitPoints
 import com.dndstats.usecases.RemoveCondition
+import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.TakeDamage
 import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.UseFeature
 
 /**
  * Manual dependency container following hexagonal architecture:
@@ -56,6 +64,14 @@ class AppContainer(store: CharacterStore) {
             StartConcentrating(store),
             StopConcentrating(store),
         ),
+        FeatureUseCases(UseFeature(store), RestoreFeatureUse(store)),
+    )
+    val featureForm = FeatureFormUseCases(
+        AddFeature(store),
+        EditFeature(store),
+        DeleteFeature(store),
+        PreviewFeature(store),
+        getCharacterSheet,
     )
     val hitPoints =
         HitPointUseCases(TakeDamage(store), Heal(store), GainTemporaryHitPoints(store), PreviewHitPoints(store))

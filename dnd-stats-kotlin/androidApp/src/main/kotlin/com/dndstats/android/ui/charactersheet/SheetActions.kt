@@ -9,6 +9,18 @@ class WeaponActions(
     val onUnequip: () -> Unit,
 )
 
+class FeatureActions(
+    val onAdd: () -> Unit,
+    val onEdit: (Uuid) -> Unit,
+    val onUse: (Uuid) -> Unit,
+    val onRestore: (Uuid) -> Unit,
+)
+
 class HitPointActions(val onDamage: () -> Unit, val onHeal: () -> Unit)
 
-class SheetActions(val weapons: WeaponActions, val hitPoints: HitPointActions, val conditions: ConditionActions)
+class SheetActions(
+    val weapons: WeaponActions,
+    val hitPoints: HitPointActions,
+    val conditions: ConditionActions,
+    val features: FeatureActions,
+)
