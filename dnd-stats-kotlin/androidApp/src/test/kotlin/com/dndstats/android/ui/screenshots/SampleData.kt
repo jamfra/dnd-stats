@@ -35,8 +35,11 @@ import com.dndstats.usecases.GetCharacterSheet.ItemSummary
 import com.dndstats.usecases.GetCharacterSheet.SlotSummary
 import com.dndstats.usecases.GetCharacterSheet.SpellcastingSummary
 import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
+import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.HitPointChange
 import com.dndstats.usecases.ListCharacters.CharacterSummary
+import com.dndstats.usecases.LogEvent
+import com.dndstats.usecases.LogEventKind
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewFeature
@@ -180,10 +183,44 @@ object SampleData {
         override fun setMovement(feet: Int) = Unit
     }
 
+    private const val NOON_7_DEC_2026 = 1_796_644_800_000L
+
+    val log = GetLog.Output.Found(
+        sessions = listOf(
+            GetLog.Session(
+                number = 2,
+                current = true,
+                endedAt = null,
+                lines = listOf(
+                    GetLog.Line(id(41), NOON_7_DEC_2026, 3, LogEvent(LogEventKind.DAMAGE, amount = 8)),
+                    GetLog.Line(id(42), NOON_7_DEC_2026, 2, LogEvent(LogEventKind.FEATURE_USED, name = "Action Surge")),
+                    GetLog.Line(id(43), NOON_7_DEC_2026, 1, LogEvent(LogEventKind.COMBAT_STARTED)),
+                    GetLog.Line(id(44), NOON_7_DEC_2026, null, LogEvent(LogEventKind.ITEM_USED, name = "Potion of healing", amount = 7)),
+                    GetLog.Line(id(45), NOON_7_DEC_2026, null, LogEvent(LogEventKind.LONG_REST)),
+                ),
+            ),
+            GetLog.Session(
+                number = 1,
+                current = false,
+                endedAt = NOON_7_DEC_2026,
+                lines = listOf(GetLog.Line(id(46), NOON_7_DEC_2026, null, LogEvent(LogEventKind.CONDITION_ADDED, name = "Poisoned"))),
+            ),
+        ),
+        undoableEntryId = id(41),
+    )
+
     val brakkaInCombat = brakka.copy(combat = CombatState(3, actionUsed = true, bonusUsed = false, reactionUsed = false, feetMoved = 15))
 
     val sheetActions = SheetActions(
-        play = PlayActions(HitPointActions({}, {}), conditionActions, combatActions, onRest = {}),
+        play = PlayActions(
+            HitPointActions({
+            }, {}),
+            conditionActions,
+            combatActions,
+            onRest = {},
+            onUndo = {},
+            onUndoShown = {}
+        ),
         weapons = WeaponActions({}, {}, {}, {}),
         features = FeatureActions({}, {}, {}, {}),
         spells = SpellActions({}, {}),

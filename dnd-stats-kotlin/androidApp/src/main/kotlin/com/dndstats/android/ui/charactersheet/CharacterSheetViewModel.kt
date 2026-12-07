@@ -3,19 +3,16 @@ package com.dndstats.android.ui.charactersheet
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.dndstats.android.ui.FEATURE_NOT_FOUND
-import com.dndstats.android.ui.SLOT_NOT_FOUND
 import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.RestoreFeatureUse
-import com.dndstats.usecases.RestoreSpellSlot
-import com.dndstats.usecases.SpendSpellSlot
+import com.dndstats.usecases.GetLog
+import com.dndstats.usecases.LogEvent
+import com.dndstats.usecases.UndoLastEntry
 import com.dndstats.usecases.UnequipWeapon
-import com.dndstats.usecases.UseFeature
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +30,8 @@ sealed interface CharacterSheetUiState {
         val pendingDeleteWeapon: GetCharacterSheet.WeaponSummary? = null,
         val conditions: ConditionsUiState = ConditionsUiState(),
         val selectedTab: SheetTab = SheetTab.ACTIONS,
+        val log: GetLog.Output.Found = GetLog.Output.Found(emptyList(), null),
+        val undone: LogEvent? = null,
     ) : CharacterSheetUiState {
         val actionSections: List<ActionSection> get() = sheet.actionSections()
         val tabs: List<SheetTab> get() = SheetTab.entries.filter { it != SheetTab.SPELLS || sheet.spellcasting != null }
@@ -63,6 +62,8 @@ class CharacterSheetViewModel(
 
     val items: ItemCommands = ItemsController(useCases.gear, characterId, ::runThenReload)
 
+    val resources: ResourceCommands = ResourcesController(useCases.resources, characterId, ::runThenReload)
+
     init {
         loadSheet()
     }
@@ -72,15 +73,19 @@ class CharacterSheetViewModel(
             if (_uiState.value !is CharacterSheetUiState.Success) {
                 _uiState.update { CharacterSheetUiState.Loading }
             }
-            val output = runCatching {
-                withContext(
-                    ioDispatcher
-                ) { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
-            }.getOrNull()
+            val (output, log) = runCatching {
+                withContext(ioDispatcher) {
+                    val sheet = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId))
+                    sheet to useCases.log.getLog.execute(GetLog.Input(characterId)) as? GetLog.Output.Found
+                }
+            }.getOrNull() ?: (null to null)
             _uiState.update { state ->
                 when (output) {
-                    is GetCharacterSheet.Output.Found ->
-                        (state as? CharacterSheetUiState.Success)?.copy(sheet = output.sheet) ?: CharacterSheetUiState.Success(output.sheet)
+                    is GetCharacterSheet.Output.Found -> {
+                        val success = (state as? CharacterSheetUiState.Success)?.copy(sheet = output.sheet)
+                            ?: CharacterSheetUiState.Success(output.sheet)
+                        log?.let { success.copy(log = it) } ?: success
+                    }
                     GetCharacterSheet.Output.NotFound -> CharacterSheetUiState.Error(characterNotFound(characterId))
                     null -> CharacterSheetUiState.Error(UNEXPECTED_ERROR)
                 }
@@ -89,6 +94,18 @@ class CharacterSheetViewModel(
     }
 
     fun selectTab(tab: SheetTab) = updateSuccess { it.copy(selectedTab = tab) }
+
+    fun undoLast() {
+        viewModelScope.launch {
+            val output = runCatching {
+                withContext(ioDispatcher) { useCases.log.undoLastEntry.execute(UndoLastEntry.Input(characterId)) }
+            }.getOrNull()
+            if (output is UndoLastEntry.Output.Undone) updateSuccess { it.copy(undone = output.event) }
+            loadSheet()
+        }
+    }
+
+    fun clearUndone() = updateSuccess { it.copy(undone = null) }
 
     fun requestDeleteWeapon(weaponId: Uuid) = updateSuccess { state ->
         state.copy(pendingDeleteWeapon = state.sheet.weapons.firstOrNull { it.id == weaponId })
@@ -120,36 +137,6 @@ class CharacterSheetViewModel(
         when (useCases.gear.unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
             UnequipWeapon.Output.Unequipped -> null
             UnequipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
-        }
-    }
-
-    fun useFeature(featureId: Uuid) = runThenReload {
-        when (useCases.features.useFeature.execute(UseFeature.Input(characterId, featureId))) {
-            UseFeature.Output.Used, UseFeature.Output.NoUsesLeft, UseFeature.Output.SlotSpent -> null
-            UseFeature.Output.NotFound -> FEATURE_NOT_FOUND
-        }
-    }
-
-    fun restoreFeatureUse(featureId: Uuid) = runThenReload {
-        when (useCases.features.restoreFeatureUse.execute(RestoreFeatureUse.Input(characterId, featureId))) {
-            RestoreFeatureUse.Output.Restored -> null
-            RestoreFeatureUse.Output.NotFound -> FEATURE_NOT_FOUND
-        }
-    }
-
-    fun spendSlot(level: Int) = runThenReload {
-        when (useCases.spells.spendSpellSlot.execute(SpendSpellSlot.Input(characterId, level))) {
-            SpendSpellSlot.Output.Spent, SpendSpellSlot.Output.NoSlotsLeft -> null
-            SpendSpellSlot.Output.NoSuchSlotLevel -> SLOT_NOT_FOUND
-            SpendSpellSlot.Output.NotFound -> characterNotFound(characterId)
-        }
-    }
-
-    fun restoreSlot(level: Int) = runThenReload {
-        when (useCases.spells.restoreSpellSlot.execute(RestoreSpellSlot.Input(characterId, level))) {
-            RestoreSpellSlot.Output.Restored -> null
-            RestoreSpellSlot.Output.NoSuchSlotLevel -> SLOT_NOT_FOUND
-            RestoreSpellSlot.Output.NotFound -> characterNotFound(characterId)
         }
     }
 

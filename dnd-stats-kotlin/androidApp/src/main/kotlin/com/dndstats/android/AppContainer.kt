@@ -2,10 +2,10 @@ package com.dndstats.android
 
 import com.dndstats.android.ui.charactersheet.CombatUseCases
 import com.dndstats.android.ui.charactersheet.ConditionUseCases
-import com.dndstats.android.ui.charactersheet.FeatureUseCases
 import com.dndstats.android.ui.charactersheet.GearUseCases
+import com.dndstats.android.ui.charactersheet.LogUseCases
+import com.dndstats.android.ui.charactersheet.ResourceUseCases
 import com.dndstats.android.ui.charactersheet.SheetUseCases
-import com.dndstats.android.ui.charactersheet.SpellUseCases
 import com.dndstats.android.ui.featureform.FeatureFormUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
 import com.dndstats.android.ui.itemform.ItemFormUseCases
@@ -29,6 +29,7 @@ import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.Heal
 import com.dndstats.usecases.ListCharacters
 import com.dndstats.usecases.LongRest
@@ -51,6 +52,7 @@ import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StartTurn
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.TakeDamage
+import com.dndstats.usecases.UndoLastEntry
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
 import com.dndstats.usecases.UseItem
@@ -75,6 +77,7 @@ class AppContainer(store: CharacterStore) {
     val previewCharacter = PreviewCharacter()
     val sheet = SheetUseCases(
         getCharacterSheet,
+        LogUseCases(GetLog(store), UndoLastEntry(store)),
         GearUseCases(deleteWeapon, equipWeapon, unequipWeapon, UseItem(store), AdjustItemCount(store)),
         ConditionUseCases(
             AddCondition(store),
@@ -83,9 +86,8 @@ class AppContainer(store: CharacterStore) {
             StartConcentrating(store),
             StopConcentrating(store),
         ),
-        FeatureUseCases(UseFeature(store), RestoreFeatureUse(store)),
+        ResourceUseCases(UseFeature(store), RestoreFeatureUse(store), SpendSpellSlot(store), RestoreSpellSlot(store)),
         CombatUseCases(StartCombat(store), EndCombat(store), StartTurn(store), SetTurnSlot(store), SetMovement(store)),
-        SpellUseCases(SpendSpellSlot(store), RestoreSpellSlot(store)),
     )
     val featureForm = FeatureFormUseCases(
         AddFeature(store),

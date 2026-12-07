@@ -18,7 +18,10 @@ import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.ItemInput
+import com.dndstats.usecases.LogEvent
+import com.dndstats.usecases.LogEventKind
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.RestoreSpellSlot
@@ -31,6 +34,7 @@ import com.dndstats.usecases.StartCombat
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StartTurn
 import com.dndstats.usecases.StopConcentrating
+import com.dndstats.usecases.UndoLastEntry
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
 import com.dndstats.usecases.UseItem
@@ -78,6 +82,7 @@ class CharacterSheetViewModelTest {
     private fun sheetViewModel(id: Uuid) = CharacterSheetViewModel(
         SheetUseCases(
             GetCharacterSheet(io.guard(store)),
+            LogUseCases(GetLog(io.guard(store)), UndoLastEntry(io.guard(store))),
             GearUseCases(
                 DeleteWeapon(io.guard(store)),
                 EquipWeapon(io.guard(store)),
@@ -92,7 +97,12 @@ class CharacterSheetViewModelTest {
                 StartConcentrating(io.guard(store)),
                 StopConcentrating(io.guard(store)),
             ),
-            FeatureUseCases(UseFeature(io.guard(store)), RestoreFeatureUse(io.guard(store))),
+            ResourceUseCases(
+                UseFeature(io.guard(store)),
+                RestoreFeatureUse(io.guard(store)),
+                SpendSpellSlot(io.guard(store)),
+                RestoreSpellSlot(io.guard(store)),
+            ),
             CombatUseCases(
                 StartCombat(io.guard(store)),
                 EndCombat(io.guard(store)),
@@ -100,7 +110,6 @@ class CharacterSheetViewModelTest {
                 SetTurnSlot(io.guard(store)),
                 SetMovement(io.guard(store)),
             ),
-            SpellUseCases(SpendSpellSlot(io.guard(store)), RestoreSpellSlot(io.guard(store))),
         ),
         id,
         io.dispatcher,
@@ -413,14 +422,14 @@ class CharacterSheetViewModelTest {
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()
 
-        viewModel.useFeature(featureId)
-        viewModel.useFeature(featureId)
-        viewModel.useFeature(featureId)
+        viewModel.resources.useFeature(featureId)
+        viewModel.resources.useFeature(featureId)
+        viewModel.resources.useFeature(featureId)
         advanceUntilIdle()
         val spent = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
         assertEquals(0, spent.remainingUses)
 
-        viewModel.restoreFeatureUse(featureId)
+        viewModel.resources.restoreFeatureUse(featureId)
         advanceUntilIdle()
         val restored = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
         assertEquals(1, restored.remainingUses)
@@ -432,7 +441,7 @@ class CharacterSheetViewModelTest {
         val viewModel = sheetViewModel(newCharacterId())
         advanceUntilIdle()
 
-        viewModel.useFeature(Uuid.random())
+        viewModel.resources.useFeature(Uuid.random())
         advanceUntilIdle()
 
         assertEquals(CharacterSheetUiState.Error("Feature not found"), viewModel.uiState.value)
@@ -453,7 +462,7 @@ class CharacterSheetViewModelTest {
         advanceUntilIdle()
         assertEquals(SheetTab.ACTIONS, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
         assertEquals(
-            listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.GEAR),
+            listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.GEAR, SheetTab.LOG),
             assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).tabs
         )
 
@@ -546,7 +555,7 @@ class CharacterSheetViewModelTest {
             it.name == "Second Wind"
         }
 
-        viewModel.useFeature(secondWind.id)
+        viewModel.resources.useFeature(secondWind.id)
         val sections = sectionsOf(viewModel)
 
         assertEquals(true, combatOf(viewModel)?.bonusUsed)
@@ -561,7 +570,7 @@ class CharacterSheetViewModelTest {
         advanceUntilIdle()
         val secondWind = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
 
-        viewModel.useFeature(secondWind.id)
+        viewModel.resources.useFeature(secondWind.id)
 
         assertNull(combatOf(viewModel))
         assertEquals(listOf(false), sectionsOf(viewModel).map { it.spent })
@@ -591,7 +600,7 @@ class CharacterSheetViewModelTest {
 
         assertFalse(SheetTab.SPELLS in assertIs<CharacterSheetUiState.Success>(fighter.uiState.value).tabs)
         val wizardState = assertIs<CharacterSheetUiState.Success>(wizard.uiState.value)
-        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.SPELLS, SheetTab.GEAR), wizardState.tabs)
+        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.SPELLS, SheetTab.GEAR, SheetTab.LOG), wizardState.tabs)
         assertEquals(13, wizardState.sheet.spellcasting?.saveDc)
         assertEquals(5, wizardState.sheet.spellcasting?.attackBonus)
 
@@ -605,14 +614,14 @@ class CharacterSheetViewModelTest {
         val viewModel = sheetViewModel(newWizardId())
         advanceUntilIdle()
 
-        viewModel.spendSlot(2)
-        viewModel.spendSlot(2)
-        viewModel.spendSlot(2)
+        viewModel.resources.spendSlot(2)
+        viewModel.resources.spendSlot(2)
+        viewModel.resources.spendSlot(2)
         advanceUntilIdle()
         val spent = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
         assertEquals(listOf(GetCharacterSheet.SlotSummary(1, 4, 4), GetCharacterSheet.SlotSummary(2, 2, 0)), spent)
 
-        viewModel.restoreSlot(2)
+        viewModel.resources.restoreSlot(2)
         advanceUntilIdle()
         val restored = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
         assertEquals(GetCharacterSheet.SlotSummary(2, 2, 1), restored?.last())
@@ -671,5 +680,63 @@ class CharacterSheetViewModelTest {
         assertEquals("Potion of healing", row.item.name)
         assertEquals("2d4 + 2", row.item.healing)
         assertEquals(7, row.item.healingAverage)
+    }
+
+    private fun TestScope.logOf(viewModel: CharacterSheetViewModel): GetLog.Output.Found {
+        advanceUntilIdle()
+        return assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).log
+    }
+
+    @Test
+    fun `the log tab lists what happened, newest first, with undo on the latest only`() = runTest {
+        val viewModel = sheetViewModel(newCharacterId())
+        viewModel.conditions.add("Poisoned")
+        advanceUntilIdle()
+        viewModel.combat.startCombat()
+        advanceUntilIdle()
+
+        val log = logOf(viewModel)
+
+        assertEquals(SheetTab.LOG, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).tabs.last())
+        val lines = log.sessions.single().lines
+        assertEquals(listOf(LogEventKind.COMBAT_STARTED, LogEventKind.CONDITION_ADDED), lines.map { it.event.kind })
+        assertEquals(lines.first().id, log.undoableEntryId)
+    }
+
+    @Test
+    fun `undo restores the last change and says what was undone`() = runTest {
+        val viewModel = sheetViewModel(newCharacterId())
+        viewModel.conditions.add("Poisoned")
+        advanceUntilIdle()
+        viewModel.conditions.add("Prone")
+        advanceUntilIdle()
+
+        viewModel.undoLast()
+        advanceUntilIdle()
+
+        val state = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value)
+        assertEquals(listOf("Poisoned"), state.sheet.conditions.conditions)
+        assertEquals(LogEvent(LogEventKind.CONDITION_ADDED, name = "Prone"), state.undone)
+        assertEquals(1, state.log.sessions.single().lines.size)
+
+        viewModel.clearUndone()
+        assertNull(assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).undone)
+
+        viewModel.undoLast()
+        assertEquals(emptyList(), conditionsOf(viewModel).conditions)
+        assertNull(logOf(viewModel).undoableEntryId)
+    }
+
+    @Test
+    fun `a build edit hides undo for earlier entries`() = runTest {
+        val id = newCharacterId()
+        val viewModel = sheetViewModel(id)
+        viewModel.conditions.add("Poisoned")
+        advanceUntilIdle()
+
+        addFeature(id, "Second Wind", "Bonus action")
+        viewModel.loadSheet()
+
+        assertNull(logOf(viewModel).undoableEntryId)
     }
 }

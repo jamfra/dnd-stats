@@ -38,10 +38,12 @@ import com.dndstats.android.ui.itemform.ItemFormSheet
 import com.dndstats.android.ui.itemform.ItemFormViewModel
 import com.dndstats.android.ui.rest.RestFormViewModel
 import com.dndstats.android.ui.rest.RestSheet
+import com.dndstats.android.ui.text
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.HitPointChange
+import com.dndstats.usecases.LogEvent
 import kotlin.uuid.Uuid
 
 private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
@@ -94,6 +96,8 @@ fun CharacterSheetScreen(
             conditions = viewModel.conditions,
             combat = viewModel.combat,
             onRest = openForms::openRest,
+            onUndo = viewModel::undoLast,
+            onUndoShown = viewModel::clearUndone,
         ),
         weapons = WeaponActions(
             onAdd = { openForms.openWeapon(null) },
@@ -104,10 +108,10 @@ fun CharacterSheetScreen(
         features = FeatureActions(
             onAdd = { openForms.openFeature(null) },
             onEdit = { openForms.openFeature(it) },
-            onUse = viewModel::useFeature,
-            onRestore = viewModel::restoreFeatureUse,
+            onUse = viewModel.resources::useFeature,
+            onRestore = viewModel.resources::restoreFeatureUse,
         ),
-        spells = SpellActions(onSpend = viewModel::spendSlot, onRestore = viewModel::restoreSlot),
+        spells = SpellActions(onSpend = viewModel.resources::spendSlot, onRestore = viewModel.resources::restoreSlot),
         items = ItemActions(
             onAdd = { openForms.openItem(null) },
             onEdit = { openForms.openItem(it) },
@@ -223,6 +227,7 @@ fun CharacterSheetContent(
     val snackbar = remember { SnackbarHostState() }
     val success = uiState as? CharacterSheetUiState.Success
     UndoRemovedCondition(success?.conditions?.removed, snackbar, actions.play.conditions)
+    UndoneMessage(success?.undone, snackbar, actions.play.onUndoShown)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -253,6 +258,15 @@ fun CharacterSheetContent(
 }
 
 @Composable
+private fun UndoneMessage(undone: LogEvent?, snackbar: SnackbarHostState, onShown: () -> Unit) {
+    LaunchedEffect(undone) {
+        if (undone == null) return@LaunchedEffect
+        snackbar.showSnackbar("Undid: ${undone.text()}", duration = SnackbarDuration.Short)
+        onShown()
+    }
+}
+
+@Composable
 private fun UndoRemovedCondition(removed: ConditionChip?, snackbar: SnackbarHostState, actions: ConditionActions) {
     LaunchedEffect(removed) {
         if (removed == null) return@LaunchedEffect
@@ -277,6 +291,7 @@ private fun SheetContent(state: CharacterSheetUiState.Success, actions: SheetAct
                 SheetTab.STATS -> StatsTab(sheet)
                 SheetTab.SPELLS -> sheet.spellcasting?.let { SpellsTab(it, actions.spells) }
                 SheetTab.GEAR -> GearTab(sheet, actions.weapons, actions.items)
+                SheetTab.LOG -> LogTab(state.log, actions.play.onUndo)
             }
         }
     }

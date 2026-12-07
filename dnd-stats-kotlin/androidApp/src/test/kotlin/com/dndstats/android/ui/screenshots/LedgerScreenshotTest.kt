@@ -81,6 +81,16 @@ class LedgerScreenshotTest {
     }
 
     @Test
+    fun `sheet log tab with sessions and undo`() = capture("sheet_log") {
+        CharacterSheetContent(
+            CharacterSheetUiState.Success(SampleData.brakkaInCombat, selectedTab = SheetTab.LOG, log = SampleData.log),
+            SampleData.sheetActions,
+            {},
+            {},
+        )
+    }
+
+    @Test
     fun `sheet actions tab in turn mode`() = capture("sheet_actions_combat") {
         sheet(SampleData.brakkaInCombat, SheetTab.ACTIONS)
     }

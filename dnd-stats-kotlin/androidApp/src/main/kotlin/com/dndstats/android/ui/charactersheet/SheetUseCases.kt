@@ -5,6 +5,7 @@ import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.RestoreSpellSlot
@@ -12,6 +13,7 @@ import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.SpendSpellSlot
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StopConcentrating
+import com.dndstats.usecases.UndoLastEntry
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
 import com.dndstats.usecases.UseItem
@@ -34,13 +36,18 @@ class GearUseCases(
 
 class SheetUseCases(
     val getCharacterSheet: GetCharacterSheet,
+    val log: LogUseCases,
     val gear: GearUseCases,
     val conditions: ConditionUseCases,
-    val features: FeatureUseCases,
+    val resources: ResourceUseCases,
     val combat: CombatUseCases,
-    val spells: SpellUseCases,
 )
 
-class SpellUseCases(val spendSpellSlot: SpendSpellSlot, val restoreSpellSlot: RestoreSpellSlot)
+class LogUseCases(val getLog: GetLog, val undoLastEntry: UndoLastEntry)
 
-class FeatureUseCases(val useFeature: UseFeature, val restoreFeatureUse: RestoreFeatureUse)
+class ResourceUseCases(
+    val useFeature: UseFeature,
+    val restoreFeatureUse: RestoreFeatureUse,
+    val spendSpellSlot: SpendSpellSlot,
+    val restoreSpellSlot: RestoreSpellSlot,
+)
