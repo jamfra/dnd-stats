@@ -385,6 +385,16 @@ class CharacterFormViewModelTest {
 
     @Test
     fun `create mode does not load anything`() {
-        assertFalse(buildViewModel().uiState.value.isLoading)
+        val state = buildViewModel().uiState.value
+        assertFalse(state.isLoading)
+        assertFalse(state.isEditing)
+    }
+
+    @Test
+    fun `edit mode is flagged so the form can say it is editing`() = runTest {
+        val viewModel = buildViewModel(editId = Uuid.random())
+        assertTrue(viewModel.uiState.value.isEditing)
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isEditing)
     }
 }

@@ -53,6 +53,7 @@ data class CharacterFormUiState(
     val overrideArmourClass: Boolean = false,
     val preview: PreviewCharacter.Output? = null,
     val validationErrors: List<String> = emptyList(),
+    val isEditing: Boolean = false,
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
     val submittedId: Uuid? = null,
@@ -70,7 +71,9 @@ class CharacterFormViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(CharacterFormUiState(isLoading = editId != null))
+    private val _uiState = MutableStateFlow(
+        CharacterFormUiState(isEditing = editId != null, isLoading = editId != null)
+    )
     val uiState: StateFlow<CharacterFormUiState> = _uiState.asStateFlow()
     private var previewJob: Job? = null
 

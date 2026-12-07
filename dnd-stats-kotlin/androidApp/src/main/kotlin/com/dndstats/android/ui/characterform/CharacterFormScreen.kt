@@ -22,8 +22,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.dndstats.android.ui.components.BackTopBar
 import com.dndstats.android.ui.components.FormTextField
+import com.dndstats.android.ui.components.FormTopBar
 import com.dndstats.android.ui.components.OptionDropdown
 import com.dndstats.android.ui.components.SaveButton
 import com.dndstats.android.ui.components.SectionHeader
@@ -49,7 +49,11 @@ fun CharacterFormScreen(
         uiState.submittedId?.let { onSuccess(it) }
     }
 
-    Scaffold(topBar = { BackTopBar("Character", onNavigateBack) }) { innerPadding ->
+    val canSave = !uiState.isSubmitting && !uiState.isLoading
+    val title = if (uiState.isEditing) "Edit character" else "New character"
+    Scaffold(
+        topBar = { FormTopBar(title, onCancel = onNavigateBack, onSave = viewModel::submit, saveEnabled = canSave) },
+    ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Column(
                 modifier = Modifier
@@ -64,7 +68,7 @@ fun CharacterFormScreen(
                 AbilityScoreGrid(uiState, viewModel)
                 ArmourClassField(uiState, viewModel)
                 DerivedSummary(uiState.preview)
-                SaveButton(onClick = viewModel::submit, enabled = !uiState.isSubmitting && !uiState.isLoading)
+                SaveButton(onClick = viewModel::submit, enabled = canSave)
             }
 
             if (uiState.isSubmitting || uiState.isLoading) {

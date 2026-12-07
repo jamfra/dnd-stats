@@ -16,6 +16,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
@@ -40,6 +41,16 @@ fun BackTopBar(title: String, onNavigateBack: () -> Unit, actions: @Composable R
             }
         },
         actions = actions,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FormTopBar(title: String, onCancel: () -> Unit, onSave: () -> Unit, saveEnabled: Boolean) {
+    TopAppBar(
+        title = { Text(title) },
+        navigationIcon = { TextButton(onClick = onCancel) { Text("Cancel") } },
+        actions = { TextButton(onClick = onSave, enabled = saveEnabled) { Text("Save") } },
     )
 }
 
