@@ -6,9 +6,13 @@ data class Character(
     private val details: CharacterDetails,
     private val weapons: List<Weapon> = emptyList(),
     private val equippedWeaponId: Uuid? = null,
+    val playState: PlayState = PlayState(),
 ) {
     init {
         require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
+        require(playState.damageTaken <= hitpoints()) {
+            "Damage taken ${playState.damageTaken} exceeds max hit points ${hitpoints()}"
+        }
     }
 
     data class StatResult(
@@ -44,7 +48,10 @@ data class Character(
 
     fun unequip(): Character = copy(equippedWeaponId = null)
 
-    fun withDetails(details: CharacterDetails): Character = copy(details = details)
+    fun withDetails(details: CharacterDetails): Character {
+        val damageTaken = playState.damageTaken.coerceAtMost(maxHitPoints(details))
+        return copy(details = details, playState = playState.copy(damageTaken = damageTaken))
+    }
 
     fun proficiencyBonus(): Int = CharacterRules.proficiencyBonus(details.level)
 
@@ -61,12 +68,14 @@ data class Character(
         )
     }
 
-    fun hitpoints(): Int = CharacterRules.hitPoints(
-        hitDie = details.characterClass.hitDie,
-        level = details.level,
-        constitutionModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier,
-    )
+    fun hitpoints(): Int = maxHitPoints(details)
 
     fun armourClass(): Int =
         details.armourClassOverride ?: CharacterRules.armourClass(details.abilityScores.get(ScoreName.DEXTERITY).modifier)
 }
+
+private fun maxHitPoints(details: CharacterDetails): Int = CharacterRules.hitPoints(
+    hitDie = details.characterClass.hitDie,
+    level = details.level,
+    constitutionModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier,
+)

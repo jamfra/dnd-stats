@@ -3,11 +3,16 @@ package com.dndstats.gateways
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.PlayState
+import com.dndstats.domain.currentHitPoints
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import java.sql.DriverManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class JvmCharacterStoreFactoryTest {
 
@@ -37,5 +42,30 @@ class JvmCharacterStoreFactoryTest {
 
         assertEquals(character, reopened.get(id))
         assertEquals(listOf(id), reopened.getAll().map { it.id })
+    }
+
+    @Test
+    fun `characters in a version 4 database open at full hit points after migrating`() {
+        val dbFile = File(tempDir, "v4.db")
+        File("src/commonMain/sqldelight/databases/4.db").copyTo(dbFile)
+        DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}").use { connection ->
+            connection.createStatement().use { statement ->
+                statement.execute(
+                    "INSERT INTO character_record (id, name, species, character_class, level, " +
+                        "strength, dexterity, constitution, intelligence, wisdom, charisma) " +
+                        "VALUES ('$LEGACY_ID', 'Bob', 'Human', 'Fighter', 3, 15, 13, 14, 10, 12, 8)"
+                )
+                statement.execute("PRAGMA user_version = 4")
+            }
+        }
+
+        val migrated = assertNotNull(createJvmCharacterStore(dbFile.absolutePath).get(Uuid.parse(LEGACY_ID)))
+
+        assertEquals(PlayState(), migrated.playState)
+        assertEquals(migrated.hitpoints(), migrated.currentHitPoints())
+    }
+
+    private companion object {
+        const val LEGACY_ID = "00000000-0000-0000-0000-000000000004"
     }
 }

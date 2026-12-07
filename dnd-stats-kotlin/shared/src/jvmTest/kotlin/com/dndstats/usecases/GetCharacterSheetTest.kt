@@ -4,7 +4,9 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.PlayState
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.withPlayState
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -42,6 +44,8 @@ class GetCharacterSheetTest {
                     "charisma" to GetCharacterSheet.AbilityStat(8, -1, 1, true),
                 ),
                 hitpoints = 12,
+                currentHitpoints = 12,
+                temporaryHitpoints = 0,
                 armourClass = 11,
                 armourClassOverride = null,
                 equipped = null,
@@ -49,6 +53,17 @@ class GetCharacterSheetTest {
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet,
         )
+    }
+
+    @Test
+    fun `shows current and temporary hit points from play state`() {
+        every { store.get(any()) } returns mockCharacter.withPlayState(PlayState(damageTaken = 5, temporaryHitPoints = 3))
+
+        val sheet = assertIs<GetCharacterSheet.Output.Found>(getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))).sheet
+
+        assertEquals(12, sheet.hitpoints)
+        assertEquals(7, sheet.currentHitpoints)
+        assertEquals(3, sheet.temporaryHitpoints)
     }
 
     @Test

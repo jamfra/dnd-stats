@@ -48,6 +48,8 @@ object SampleData {
             "charisma" to AbilityStat(8, -1, -1, false),
         ),
         hitpoints = 44,
+        currentHitpoints = 44,
+        temporaryHitpoints = 0,
         armourClass = 18,
         armourClassOverride = 18,
         equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),

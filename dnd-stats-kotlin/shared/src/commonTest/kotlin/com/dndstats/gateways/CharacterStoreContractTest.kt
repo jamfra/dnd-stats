@@ -6,9 +6,11 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.PlayState
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -219,6 +221,27 @@ abstract class CharacterStoreContractTest {
 
         assertEquals(listOf(bow), assertNotNull(store.get(ariaId)).weapons())
         assertTrue(assertNotNull(store.get(borinId)).weapons().isEmpty())
+    }
+
+    @Test
+    fun `play state round trips and survives updates`() {
+        val store = createStore()
+        val playState = PlayState(damageTaken = 4, temporaryHitPoints = 3)
+        val id = store.save(createCharacter("Aria").withPlayState(playState))
+
+        assertEquals(playState, assertNotNull(store.get(id)).playState)
+        assertEquals(playState, store.getAll().single().character.playState)
+
+        store.update(id, createCharacter("Aria").withPlayState(PlayState(damageTaken = 1)))
+        assertEquals(PlayState(damageTaken = 1), assertNotNull(store.get(id)).playState)
+    }
+
+    @Test
+    fun `characters saved without play state are at full hit points`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria"))
+
+        assertEquals(PlayState(), assertNotNull(store.get(id)).playState)
     }
 }
 

@@ -8,6 +8,7 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.PlayState
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.gateways.db.Character_record
@@ -42,6 +43,8 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             charisma = info.abilityScores.charisma.toLong(),
             armour_class_override = info.armourClassOverride?.toLong(),
             equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
+            damage_taken = character.playState.damageTaken.toLong(),
+            temporary_hit_points = character.playState.temporaryHitPoints.toLong(),
         )
         insertWeapons(id, character.weapons())
         id
@@ -79,6 +82,8 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             charisma = info.abilityScores.charisma.toLong(),
             armour_class_override = info.armourClassOverride?.toLong(),
             equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
+            damage_taken = character.playState.damageTaken.toLong(),
+            temporary_hit_points = character.playState.temporaryHitPoints.toLong(),
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0
@@ -131,6 +136,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             armourClassOverride = armour_class_override?.toInt(),
         ),
         weapons = weaponRecords.map { it.toDomain() },
+        playState = PlayState(damageTaken = damage_taken.toInt(), temporaryHitPoints = temporary_hit_points.toInt()),
     )
 
     private fun Weapon_record.toDomain() = Weapon(

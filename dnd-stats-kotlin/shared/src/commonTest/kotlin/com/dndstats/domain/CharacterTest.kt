@@ -2,6 +2,7 @@ package com.dndstats.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class CharacterTest {
@@ -161,5 +162,62 @@ class CharacterTest {
             Character.StatResult(score = 10, modifier = 0, savingThrow = 0, proficient = false),
             wizard.getStat(ScoreName.CONSTITUTION),
         )
+    }
+
+    @Test
+    fun `a new character is at full hit points`() {
+        assertEquals(11, aria.hitpoints())
+        assertEquals(11, aria.currentHitPoints())
+        assertEquals(0, aria.temporaryHitPoints())
+    }
+
+    @Test
+    fun `current hit points are max minus damage taken`() {
+        val hurt = aria.withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+
+        assertEquals(7, hurt.currentHitPoints())
+        assertEquals(2, hurt.temporaryHitPoints())
+    }
+
+    @Test
+    fun `current hit points are never negative`() {
+        assertEquals(0, aria.withPlayState(PlayState(damageTaken = 11)).currentHitPoints())
+        assertFailsWith<IllegalArgumentException> { aria.withPlayState(PlayState(damageTaken = 12)) }
+    }
+
+    @Test
+    fun `play state rejects negative values`() {
+        assertFailsWith<IllegalArgumentException> { PlayState(damageTaken = -1) }
+        assertFailsWith<IllegalArgumentException> { PlayState(temporaryHitPoints = -1) }
+    }
+
+    @Test
+    fun `editing details keeps play state`() {
+        val playState = PlayState(damageTaken = 3, temporaryHitPoints = 5)
+
+        val edited = aria.withPlayState(playState).withDetails(aria.details().copy(name = "Ari"))
+
+        assertEquals(playState, edited.playState)
+    }
+
+    @Test
+    fun `levelling up raises current hit points by the max hit point gain`() {
+        val hurt = aria.withPlayState(PlayState(damageTaken = 4))
+
+        val levelled = hurt.withDetails(aria.details().copy(level = 2))
+
+        assertEquals(18, levelled.hitpoints())
+        assertEquals(14, levelled.currentHitPoints())
+    }
+
+    @Test
+    fun `lowering max hit points clamps damage taken`() {
+        val down = aria.withPlayState(PlayState(damageTaken = 11))
+
+        val weaker = down.withDetails(aria.details().copy(abilityScores = AbilityScores(15, 8, 8, 10, 12, 14)))
+
+        assertEquals(9, weaker.hitpoints())
+        assertEquals(9, weaker.playState.damageTaken)
+        assertEquals(0, weaker.currentHitPoints())
     }
 }

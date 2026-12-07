@@ -4,6 +4,8 @@ import com.dndstats.domain.Attack
 import com.dndstats.domain.Character
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.attackWith
+import com.dndstats.domain.currentHitPoints
+import com.dndstats.domain.temporaryHitPoints
 import kotlin.uuid.Uuid
 
 class GetCharacterSheet(private val store: CharacterStore) {
@@ -23,6 +25,8 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val proficiencyBonus: Int,
         val abilityScores: Map<String, AbilityStat>,
         val hitpoints: Int,
+        val currentHitpoints: Int,
+        val temporaryHitpoints: Int,
         val armourClass: Int,
         val armourClassOverride: Int? = null,
         val equipped: EquippedWeapon? = null,
@@ -82,6 +86,8 @@ class GetCharacterSheet(private val store: CharacterStore) {
             proficiencyBonus = proficiencyBonus(),
             abilityScores = abilityScores,
             hitpoints = hitpoints(),
+            currentHitpoints = currentHitPoints(),
+            temporaryHitpoints = temporaryHitPoints(),
             armourClass = armourClass(),
             armourClassOverride = info.armourClassOverride,
             equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
