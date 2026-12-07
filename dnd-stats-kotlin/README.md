@@ -90,7 +90,7 @@ Debug builds enable `StrictMode`, which crashes the app on main-thread disk or n
 ./gradlew check
 ```
 
-This runs all unit, integration and architecture tests, Android lint, detekt, and SQLDelight migration verification. CI runs `./gradlew check :androidApp:assembleDebug`.
+This runs all unit, integration and architecture tests, Android screenshot tests, Android lint, detekt, and SQLDelight migration verification. CI runs `./gradlew check :androidApp:assembleDebug`.
 
 Test reports:
 
@@ -99,6 +99,8 @@ Test reports:
 - `androidApp/build/reports/tests/testDebugUnitTest/index.html`
 
 Use `./gradlew detekt -PdetektAutoCorrect` to apply detekt's formatting fixes.
+
+Android screenshot tests (Roborazzi on Robolectric) compare the Ledger screens against the baselines in `androidApp/src/test/screenshots/`. After an intended visual change, re-record with `./gradlew :androidApp:recordRoborazziDebug`, then review and commit the updated images. A failed comparison writes `*_compare.png` diffs next to the baselines.
 
 ## Persistence
 

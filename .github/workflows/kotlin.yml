@@ -44,4 +44,5 @@ jobs:
           path: |
             dnd-stats-kotlin/**/build/reports/
             dnd-stats-kotlin/**/build/test-results/
+            dnd-stats-kotlin/androidApp/src/test/screenshots/*_compare.png
           retention-days: 7

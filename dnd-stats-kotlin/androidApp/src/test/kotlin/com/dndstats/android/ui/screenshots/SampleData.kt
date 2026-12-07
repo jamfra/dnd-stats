@@ -1,0 +1,141 @@
+package com.dndstats.android.ui.screenshots
+
+import com.dndstats.android.ui.characterform.Ability
+import com.dndstats.android.ui.characterform.CharacterFormActions
+import com.dndstats.android.ui.characterform.CharacterFormUiState
+import com.dndstats.android.ui.characterlist.CharacterListActions
+import com.dndstats.android.ui.charactersheet.WeaponActions
+import com.dndstats.android.ui.weaponform.WeaponFormActions
+import com.dndstats.android.ui.weaponform.WeaponFormUiState
+import com.dndstats.usecases.GetCharacterSheet.AbilityStat
+import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
+import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
+import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
+import com.dndstats.usecases.ListCharacters.CharacterSummary
+import com.dndstats.usecases.PreviewAttack
+import com.dndstats.usecases.PreviewCharacter
+import kotlin.uuid.Uuid
+
+object SampleData {
+    private fun id(n: Int) = Uuid.parse("00000000-0000-0000-0000-%012d".format(n))
+
+    private val longswordId = id(11)
+
+    val characters = listOf(
+        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", "Fighter", 5, 18, 44),
+        CharacterSummary(id(2), "Ilse Vantor", "Human", "Wizard", 3, 12, 14),
+        CharacterSummary(id(3), "Pip Underbough", "Halfling", "Rogue", 4, 14, 27),
+    )
+
+    private val weapons = listOf(
+        WeaponSummary(longswordId, "Longsword +1", 1, 8, "1d8", "slashing", "Strength", 1, true, 7, 4),
+        WeaponSummary(id(12), "Handaxe", 1, 6, "1d6", "slashing", "Strength", 0, true, 6, 3),
+        WeaponSummary(id(13), "Light crossbow", 1, 8, "1d8", "piercing", "Dexterity", 0, true, 4, 1),
+    )
+
+    val brakka = CharacterSheet(
+        name = "Brakka Stonehelm",
+        species = "Dwarf",
+        level = 5,
+        characterClass = "Fighter",
+        proficiencyBonus = 3,
+        abilityScores = mapOf(
+            "strength" to AbilityStat(16, 3, 6, true),
+            "dexterity" to AbilityStat(12, 1, 1, false),
+            "constitution" to AbilityStat(15, 2, 5, true),
+            "intelligence" to AbilityStat(10, 0, 0, false),
+            "wisdom" to AbilityStat(13, 1, 1, false),
+            "charisma" to AbilityStat(8, -1, -1, false),
+        ),
+        hitpoints = 44,
+        armourClass = 18,
+        armourClassOverride = 18,
+        equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
+        weapons = weapons,
+    )
+
+    val brakkaUnequipped = brakka.copy(equipped = null)
+
+    private val brakkaPreview = PreviewCharacter.Output(
+        modifiers = mapOf(
+            "strength" to 3,
+            "dexterity" to 1,
+            "constitution" to 2,
+            "intelligence" to 0,
+            "wisdom" to 1,
+            "charisma" to -1,
+        ),
+        calculatedArmourClass = 11,
+        armourClass = 18,
+        hitpoints = 44,
+        proficiencyBonus = 3,
+        hitDie = 10,
+        savingThrowProficiencies = listOf("Strength", "Constitution"),
+        errors = emptyList(),
+    )
+
+    val characterFormOverrideOn = CharacterFormUiState(
+        name = "Brakka Stonehelm",
+        species = "Dwarf",
+        characterClass = "Fighter",
+        level = "5",
+        abilityScores = mapOf(
+            Ability.STRENGTH to "16",
+            Ability.DEXTERITY to "12",
+            Ability.CONSTITUTION to "15",
+            Ability.INTELLIGENCE to "10",
+            Ability.WISDOM to "13",
+            Ability.CHARISMA to "8",
+        ),
+        armourClassOverride = "18",
+        overrideArmourClass = true,
+        preview = brakkaPreview,
+        isEditing = true,
+    )
+
+    val characterFormOverrideOff = characterFormOverrideOn.copy(
+        armourClassOverride = "",
+        overrideArmourClass = false,
+        preview = brakkaPreview.copy(armourClass = 11),
+    )
+
+    val weaponForm = WeaponFormUiState(
+        name = "Longsword +1",
+        diceCount = "1",
+        dieSize = 8,
+        damageType = "slashing",
+        ability = "Strength",
+        magicBonus = "1",
+        proficient = true,
+        isEdit = true,
+        preview = PreviewAttack.Output.Preview(7, "1d8", 4, "slashing"),
+        characterName = "Brakka Stonehelm",
+    )
+
+    val listActions = CharacterListActions({}, {}, {}, {}, {})
+    val weaponActions = WeaponActions({}, {}, {}, {})
+
+    val characterFormActions = object : CharacterFormActions {
+        override fun onNameChange(value: String) = Unit
+        override fun onSpeciesChange(value: String) = Unit
+        override fun onClassChange(value: String) = Unit
+        override fun onLevelChange(value: String) = Unit
+        override fun incrementLevel() = Unit
+        override fun decrementLevel() = Unit
+        override fun onAbilityScoreChange(ability: Ability, value: String) = Unit
+        override fun onArmourClassOverrideChange(value: String) = Unit
+        override fun onOverrideArmourClassChange(enabled: Boolean) = Unit
+        override fun submit() = Unit
+    }
+
+    val weaponFormActions = object : WeaponFormActions {
+        override fun onNameChange(value: String) = Unit
+        override fun onDiceCountChange(value: String) = Unit
+        override fun onDieSizeChange(value: Int) = Unit
+        override fun onDamageTypeChange(value: String) = Unit
+        override fun onAbilityChange(value: String) = Unit
+        override fun onMagicBonusChange(value: String) = Unit
+        override fun onProficientChange(value: Boolean) = Unit
+        override fun submit() = Unit
+    }
+}
