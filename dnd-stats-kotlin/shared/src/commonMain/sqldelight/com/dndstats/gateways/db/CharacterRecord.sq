@@ -14,15 +14,19 @@ CREATE TABLE character_record (
     armour_class_override INTEGER,
     equipped_weapon_id TEXT,
     damage_taken INTEGER NOT NULL DEFAULT 0,
-    temporary_hit_points INTEGER NOT NULL DEFAULT 0
+    temporary_hit_points INTEGER NOT NULL DEFAULT 0,
+    exhaustion_level INTEGER NOT NULL DEFAULT 0,
+    concentrating INTEGER NOT NULL DEFAULT 0,
+    concentration_label TEXT
 );
 
 insert:
 INSERT INTO character_record (
     id, name, species, character_class, level,
     strength, dexterity, constitution, intelligence, wisdom, charisma,
-    armour_class_override, equipped_weapon_id, damage_taken, temporary_hit_points
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    armour_class_override, equipped_weapon_id, damage_taken, temporary_hit_points,
+    exhaustion_level, concentrating, concentration_label
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 selectById:
 SELECT * FROM character_record WHERE id = ?;
@@ -35,7 +39,8 @@ UPDATE character_record SET
     name = ?, species = ?, character_class = ?, level = ?,
     strength = ?, dexterity = ?, constitution = ?, intelligence = ?, wisdom = ?, charisma = ?,
     armour_class_override = ?, equipped_weapon_id = ?,
-    damage_taken = ?, temporary_hit_points = ?
+    damage_taken = ?, temporary_hit_points = ?,
+    exhaustion_level = ?, concentrating = ?, concentration_label = ?
 WHERE id = ?;
 
 deleteById:

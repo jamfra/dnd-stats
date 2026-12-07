@@ -19,3 +19,17 @@ fun Character.heal(amount: HitPointAmount): Character =
 
 fun Character.gainTemporaryHitPoints(amount: HitPointAmount): Character =
     withPlayState(playState.copy(temporaryHitPoints = maxOf(playState.temporaryHitPoints, amount.value)))
+
+fun Character.addCondition(condition: Condition): Character =
+    withPlayState(playState.copy(conditions = playState.conditions + condition))
+
+fun Character.removeCondition(condition: Condition): Character =
+    withPlayState(playState.copy(conditions = playState.conditions - condition))
+
+fun Character.withExhaustion(level: ExhaustionLevel): Character =
+    withPlayState(playState.copy(exhaustionLevel = level.value))
+
+fun Character.startConcentrating(concentration: Concentration): Character =
+    withPlayState(playState.copy(concentration = concentration))
+
+fun Character.stopConcentrating(): Character = withPlayState(playState.copy(concentration = null))

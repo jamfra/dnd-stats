@@ -273,4 +273,42 @@ class CharacterTest {
         assertEquals(Validated.Invalid(listOf(HitPointAmountError.NotPositive)), HitPointAmount.of(-4))
         assertFailsWith<IllegalArgumentException> { HitPointAmount(0) }
     }
+
+    @Test
+    fun `adding and removing conditions is idempotent`() {
+        val poisoned = aria.addCondition(Condition.POISONED)
+
+        assertEquals(setOf(Condition.POISONED), poisoned.addCondition(Condition.POISONED).playState.conditions)
+        assertEquals(emptySet(), poisoned.removeCondition(Condition.POISONED).removeCondition(Condition.POISONED).playState.conditions)
+        assertEquals(setOf(Condition.POISONED), poisoned.removeCondition(Condition.PRONE).playState.conditions)
+    }
+
+    @Test
+    fun `exhaustion level is between 0 and 6`() {
+        assertEquals(Validated.Valid(ExhaustionLevel(0)), ExhaustionLevel.of(0))
+        assertEquals(6, aria.withExhaustion(assertValid(ExhaustionLevel.of(6))).playState.exhaustionLevel)
+        assertEquals(Validated.Invalid(listOf(ExhaustionError.OutOfRange(0..6))), ExhaustionLevel.of(7))
+        assertEquals(Validated.Invalid(listOf(ExhaustionError.OutOfRange(0..6))), ExhaustionLevel.of(-1))
+        assertFailsWith<IllegalArgumentException> { PlayState(exhaustionLevel = 7) }
+    }
+
+    @Test
+    fun `concentration labels are trimmed, blank means no label, and have a maximum length`() {
+        assertEquals(Validated.Valid(Concentration("Bless")), Concentration.of("  Bless "))
+        assertEquals(Validated.Valid(Concentration(null)), Concentration.of("   "))
+        assertEquals(Validated.Valid(Concentration(null)), Concentration.of(null))
+        assertEquals(Validated.Valid(Concentration("x".repeat(60))), Concentration.of("x".repeat(60)))
+        assertEquals(Validated.Invalid(listOf(ConcentrationError.LabelTooLong(60))), Concentration.of("x".repeat(61)))
+        assertFailsWith<IllegalArgumentException> { Concentration(" Bless") }
+    }
+
+    @Test
+    fun `starting and stopping concentration`() {
+        val concentrating = aria.startConcentrating(Concentration("Bless"))
+
+        assertEquals(Concentration("Bless"), concentrating.playState.concentration)
+        assertEquals(null, concentrating.stopConcentrating().playState.concentration)
+    }
+
+    private fun <T> assertValid(validated: Validated<T, *>): T = (validated as Validated.Valid).value
 }

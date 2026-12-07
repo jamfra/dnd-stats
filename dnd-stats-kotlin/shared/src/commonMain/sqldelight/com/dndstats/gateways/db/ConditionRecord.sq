@@ -1,0 +1,20 @@
+CREATE TABLE condition_record (
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    condition TEXT NOT NULL,
+    PRIMARY KEY (character_id, condition)
+);
+
+insert:
+INSERT INTO condition_record (character_id, condition) VALUES (?, ?);
+
+selectByCharacter:
+SELECT condition FROM condition_record WHERE character_id = ?;
+
+selectAll:
+SELECT * FROM condition_record;
+
+deleteByCharacter:
+DELETE FROM condition_record WHERE character_id = ?;
+
+count:
+SELECT COUNT(*) FROM condition_record;

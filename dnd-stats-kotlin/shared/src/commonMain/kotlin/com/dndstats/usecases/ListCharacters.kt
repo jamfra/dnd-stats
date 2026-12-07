@@ -16,6 +16,7 @@ class ListCharacters(private val store: CharacterStore) {
         val armourClass: Int,
         val hitpoints: Int,
         val currentHitpoints: Int,
+        val conditions: List<String> = emptyList(),
     )
 
     fun execute(): Output {
@@ -31,6 +32,7 @@ class ListCharacters(private val store: CharacterStore) {
                 armourClass = character.armourClass(),
                 hitpoints = character.hitpoints(),
                 currentHitpoints = character.currentHitPoints(),
+                conditions = character.playState.activeConditions().labels,
             )
         }
         return Output(characters = summaries)

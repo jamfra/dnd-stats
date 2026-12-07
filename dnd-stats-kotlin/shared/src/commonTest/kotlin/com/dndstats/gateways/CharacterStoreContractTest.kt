@@ -4,6 +4,8 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Concentration
+import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.PlayState
@@ -234,6 +236,24 @@ abstract class CharacterStoreContractTest {
 
         store.update(id, createCharacter("Aria").withPlayState(PlayState(damageTaken = 1)))
         assertEquals(PlayState(damageTaken = 1), assertNotNull(store.get(id)).playState)
+    }
+
+    @Test
+    fun `conditions, exhaustion and concentration round trip and survive updates`() {
+        val store = createStore()
+        val playState = PlayState(
+            conditions = setOf(Condition.POISONED, Condition.PRONE),
+            exhaustionLevel = 2,
+            concentration = Concentration("Bless"),
+        )
+        val id = store.save(createCharacter("Aria").withPlayState(playState))
+
+        assertEquals(playState, assertNotNull(store.get(id)).playState)
+        assertEquals(playState, store.getAll().single().character.playState)
+
+        val changed = PlayState(conditions = setOf(Condition.BLINDED), concentration = Concentration(null))
+        store.update(id, createCharacter("Aria").withPlayState(changed))
+        assertEquals(changed, assertNotNull(store.get(id)).playState)
     }
 
     @Test

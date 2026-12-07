@@ -4,6 +4,8 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Concentration
+import com.dndstats.domain.Condition
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.withPlayState
@@ -64,6 +66,21 @@ class GetCharacterSheetTest {
         assertEquals(12, sheet.hitpoints)
         assertEquals(7, sheet.currentHitpoints)
         assertEquals(3, sheet.temporaryHitpoints)
+    }
+
+    @Test
+    fun `shows active conditions as display strings`() {
+        every { store.get(any()) } returns mockCharacter.withPlayState(
+            PlayState(conditions = setOf(Condition.PRONE, Condition.POISONED), exhaustionLevel = 2, concentration = Concentration("Bless"))
+        )
+
+        val conditions = assertIs<GetCharacterSheet.Output.Found>(
+            getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
+        ).sheet.conditions
+
+        assertEquals(ActiveConditions(listOf("Poisoned", "Prone"), 2, true, "Bless"), conditions)
+        assertEquals(listOf("Poisoned", "Prone", "Exhaustion 2", "Concentrating: Bless"), conditions.labels)
+        assertEquals(listOf("Concentrating"), ActiveConditions(concentrating = true).labels)
     }
 
     @Test

@@ -6,6 +6,8 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Concentration
+import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.PlayState
@@ -25,6 +27,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     }
     private val characters by lazy { database.characterRecordQueries }
     private val weapons by lazy { database.weaponRecordQueries }
+    private val conditions by lazy { database.conditionRecordQueries }
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
@@ -45,20 +48,33 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
             damage_taken = character.playState.damageTaken.toLong(),
             temporary_hit_points = character.playState.temporaryHitPoints.toLong(),
+            exhaustion_level = character.playState.exhaustionLevel.toLong(),
+            concentrating = if (character.playState.concentration != null) 1L else 0L,
+            concentration_label = character.playState.concentration?.label,
         )
         insertWeapons(id, character.weapons())
+        insertConditions(id, character.playState.conditions)
         id
     }
 
     override fun get(id: Uuid): Character? = database.transactionWithResult {
         characters.selectById(id.toString()).executeAsOneOrNull()
-            ?.let { record -> record.toDomain(weapons.selectByCharacter(record.id).executeAsList()) }
+            ?.let { record ->
+                record.toDomain(
+                    weapons.selectByCharacter(record.id).executeAsList(),
+                    conditions.selectByCharacter(record.id).executeAsList(),
+                )
+            }
     }
 
     override fun getAll(): List<StoredCharacter> = database.transactionWithResult {
         val weaponsByCharacter = weapons.selectAll().executeAsList().groupBy { it.character_id }
+        val conditionsByCharacter = conditions.selectAll().executeAsList().groupBy({ it.character_id }, { it.condition })
         characters.selectAll().executeAsList().map {
-            StoredCharacter(Uuid.parse(it.id), it.toDomain(weaponsByCharacter[it.id].orEmpty()))
+            StoredCharacter(
+                Uuid.parse(it.id),
+                it.toDomain(weaponsByCharacter[it.id].orEmpty(), conditionsByCharacter[it.id].orEmpty()),
+            )
         }
     }
 
@@ -84,12 +100,17 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
             damage_taken = character.playState.damageTaken.toLong(),
             temporary_hit_points = character.playState.temporaryHitPoints.toLong(),
+            exhaustion_level = character.playState.exhaustionLevel.toLong(),
+            concentrating = if (character.playState.concentration != null) 1L else 0L,
+            concentration_label = character.playState.concentration?.label,
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0
         if (updated) {
             weapons.deleteByCharacter(id.toString())
             insertWeapons(id, character.weapons())
+            conditions.deleteByCharacter(id.toString())
+            insertConditions(id, character.playState.conditions)
         }
         updated
     }
@@ -110,6 +131,10 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         }
     }
 
+    private fun insertConditions(characterId: Uuid, set: Set<Condition>) {
+        set.forEach { conditions.insert(character_id = characterId.toString(), condition = it.name) }
+    }
+
     private fun foreignKeysEnabled(driver: SqlDriver): Boolean =
         driver.executeQuery(
             identifier = null,
@@ -118,7 +143,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             parameters = 0,
         ).value
 
-    private fun Character_record.toDomain(weaponRecords: List<Weapon_record>) = Character(
+    private fun Character_record.toDomain(weaponRecords: List<Weapon_record>, conditionNames: List<String>) = Character(
         equippedWeaponId = equipped_weapon_id?.let(Uuid::parse),
         details = CharacterDetails(
             name = name,
@@ -136,7 +161,13 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             armourClassOverride = armour_class_override?.toInt(),
         ),
         weapons = weaponRecords.map { it.toDomain() },
-        playState = PlayState(damageTaken = damage_taken.toInt(), temporaryHitPoints = temporary_hit_points.toInt()),
+        playState = PlayState(
+            damageTaken = damage_taken.toInt(),
+            temporaryHitPoints = temporary_hit_points.toInt(),
+            conditions = conditionNames.map { Condition.valueOf(it) }.toSet(),
+            exhaustionLevel = exhaustion_level.toInt(),
+            concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
+        ),
     )
 
     private fun Weapon_record.toDomain() = Weapon(

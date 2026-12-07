@@ -5,10 +5,12 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.addCondition
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterStore
 import org.junit.jupiter.api.io.TempDir
@@ -50,6 +52,20 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         store.delete(id)
 
         assertEquals(0, weapons.count().executeAsOne())
+    }
+
+    @Test
+    fun `deleting a character removes its conditions`() {
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        DndStatsDatabase.Schema.create(driver)
+        val store = SqlDelightCharacterStore(driver)
+        val conditions = DndStatsDatabase(driver).conditionRecordQueries
+        val id = store.save(Character(CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1)).addCondition(Condition.POISONED))
+        assertEquals(1, conditions.count().executeAsOne())
+
+        store.delete(id)
+
+        assertEquals(0, conditions.count().executeAsOne())
     }
 
     @Test

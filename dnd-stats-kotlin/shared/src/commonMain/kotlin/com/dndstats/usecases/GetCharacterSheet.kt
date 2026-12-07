@@ -31,6 +31,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val armourClassOverride: Int? = null,
         val equipped: EquippedWeapon? = null,
         val weapons: List<WeaponSummary> = emptyList(),
+        val conditions: ActiveConditions = ActiveConditions(),
     )
 
     data class WeaponSummary(
@@ -92,6 +93,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             armourClassOverride = info.armourClassOverride,
             equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
             weapons = weapons().map { attackWith(it).toWeaponSummary() },
+            conditions = playState.activeConditions(),
         )
     }
 

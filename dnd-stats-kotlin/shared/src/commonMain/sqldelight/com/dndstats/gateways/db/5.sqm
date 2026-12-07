@@ -1,0 +1,9 @@
+CREATE TABLE condition_record (
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    condition TEXT NOT NULL,
+    PRIMARY KEY (character_id, condition)
+);
+
+ALTER TABLE character_record ADD COLUMN exhaustion_level INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_record ADD COLUMN concentrating INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_record ADD COLUMN concentration_label TEXT;

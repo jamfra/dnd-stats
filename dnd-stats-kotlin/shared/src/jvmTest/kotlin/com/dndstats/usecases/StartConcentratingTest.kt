@@ -1,0 +1,46 @@
+package com.dndstats.usecases
+
+import com.dndstats.domain.Concentration
+import io.mockk.every
+import io.mockk.mockk
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import kotlin.uuid.Uuid
+
+class StartConcentratingTest {
+
+    private val store = mockk<CharacterStore>()
+    private val startConcentrating = StartConcentrating(store)
+    private val id = Uuid.random()
+
+    @Test
+    fun `starts concentrating with a trimmed label`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        assertEquals(StartConcentrating.Output.Applied, startConcentrating.execute(StartConcentrating.Input(id, " Bless ")))
+        assertEquals(Concentration("Bless"), saved().playState.concentration)
+    }
+
+    @Test
+    fun `starts concentrating without a label`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        assertEquals(StartConcentrating.Output.Applied, startConcentrating.execute(StartConcentrating.Input(id)))
+        assertEquals(Concentration(null), saved().playState.concentration)
+    }
+
+    @Test
+    fun `rejects a label that is too long`() {
+        assertEquals(
+            StartConcentrating.Output.Invalid(listOf(ConditionInputError.ConcentrationLabelTooLong(60))),
+            startConcentrating.execute(StartConcentrating.Input(id, "x".repeat(61))),
+        )
+    }
+
+    @Test
+    fun `reports an unknown character`() {
+        every { store.get(id) } returns null
+
+        assertEquals(StartConcentrating.Output.NotFound, startConcentrating.execute(StartConcentrating.Input(id, "Bless")))
+    }
+}

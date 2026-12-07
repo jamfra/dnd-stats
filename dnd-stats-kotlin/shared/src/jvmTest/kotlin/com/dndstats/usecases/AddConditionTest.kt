@@ -1,0 +1,49 @@
+package com.dndstats.usecases
+
+import com.dndstats.domain.Condition
+import com.dndstats.domain.addCondition
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import kotlin.uuid.Uuid
+
+class AddConditionTest {
+
+    private val store = mockk<CharacterStore>()
+    private val addCondition = AddCondition(store)
+    private val id = Uuid.random()
+
+    @Test
+    fun `adds a condition by display name`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        assertEquals(AddCondition.Output.Applied, addCondition.execute(AddCondition.Input(id, "Poisoned")))
+        assertEquals(setOf(Condition.POISONED), saved().playState.conditions)
+    }
+
+    @Test
+    fun `adding an active condition still succeeds`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.addCondition(Condition.PRONE))
+
+        assertEquals(AddCondition.Output.Applied, addCondition.execute(AddCondition.Input(id, "prone")))
+        assertEquals(setOf(Condition.PRONE), saved().playState.conditions)
+    }
+
+    @Test
+    fun `rejects an unknown condition without loading the character`() {
+        assertEquals(
+            AddCondition.Output.Invalid(listOf(ConditionInputError.UnknownCondition)),
+            addCondition.execute(AddCondition.Input(id, "Sleepy")),
+        )
+        verify(exactly = 0) { store.get(any()) }
+    }
+
+    @Test
+    fun `reports an unknown character`() {
+        every { store.get(id) } returns null
+
+        assertEquals(AddCondition.Output.NotFound, addCondition.execute(AddCondition.Input(id, "Poisoned")))
+    }
+}
