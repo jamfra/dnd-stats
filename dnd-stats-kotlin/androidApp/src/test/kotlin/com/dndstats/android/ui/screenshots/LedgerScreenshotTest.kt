@@ -69,8 +69,8 @@ class LedgerScreenshotTest {
     }
 
     @Test
-    fun `sheet features tab with pips`() = capture("sheet_features") {
-        sheet(SampleData.brakka, SheetTab.FEATURES)
+    fun `sheet actions tab grouped by action economy`() = capture("sheet_actions") {
+        sheet(SampleData.brakka, SheetTab.ACTIONS)
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
@@ -78,7 +78,7 @@ class LedgerScreenshotTest {
     fun `feature form bottom sheet with the preview bar`() {
         compose.setContent {
             DndStatsTheme {
-                sheet(SampleData.brakka, SheetTab.FEATURES)
+                sheet(SampleData.brakka, SheetTab.ACTIONS)
                 ModalBottomSheet(
                     onDismissRequest = {},
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -161,7 +161,7 @@ class LedgerScreenshotTest {
 
     @Composable
     private fun sheet(sheet: GetCharacterSheet.CharacterSheet, tab: SheetTab) =
-        CharacterSheetContent(CharacterSheetUiState.Success(sheet), SampleData.sheetActions, {}, {}, initialTab = tab)
+        CharacterSheetContent(CharacterSheetUiState.Success(sheet, selectedTab = tab), SampleData.sheetActions, {}, {})
 
     @Composable
     private fun characterForm(state: CharacterFormUiState) =

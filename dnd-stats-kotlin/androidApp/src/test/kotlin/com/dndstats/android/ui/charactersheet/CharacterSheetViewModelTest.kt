@@ -412,4 +412,71 @@ class CharacterSheetViewModelTest {
 
         assertEquals(CharacterSheetUiState.Error("Feature not found"), viewModel.uiState.value)
     }
+
+    private fun addFeature(id: Uuid, name: String, cost: String) {
+        AddFeature(store).execute(AddFeature.Input(id, FeatureInput(name, cost, "Fixed", 1, "", "Short rest")))
+    }
+
+    private fun TestScope.sectionsOf(viewModel: CharacterSheetViewModel): List<ActionSection> {
+        advanceUntilIdle()
+        return assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).actionSections
+    }
+
+    @Test
+    fun `the actions tab is selected by default and tabs can be switched`() = runTest {
+        val viewModel = sheetViewModel(newCharacterId())
+        advanceUntilIdle()
+        assertEquals(SheetTab.ACTIONS, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
+        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.WEAPONS), SheetTab.entries)
+
+        viewModel.selectTab(SheetTab.WEAPONS)
+        viewModel.loadSheet()
+        advanceUntilIdle()
+
+        assertEquals(SheetTab.WEAPONS, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
+    }
+
+    @Test
+    fun `features are grouped by what they cost and empty sections are hidden`() = runTest {
+        val id = newCharacterId()
+        addFeature(id, "Second Wind", "Bonus action")
+        addFeature(id, "Action Surge", "Free")
+        addFeature(id, "Riposte", "Reaction")
+        addFeature(id, "Rally", "Bonus action")
+
+        val sections = sectionsOf(sheetViewModel(id))
+
+        val economies = sections.map { it.economy }
+        assertEquals(listOf(ActionEconomy.BONUS_ACTION, ActionEconomy.REACTION, ActionEconomy.FREE), economies)
+        assertEquals(
+            listOf("Second Wind", "Rally"),
+            sections.first().rows.map { (it as ActionRow.Feature).feature.name },
+        )
+    }
+
+    @Test
+    fun `attack and opportunity attack rows appear only with an equipped weapon`() = runTest {
+        val id = newCharacterId()
+        val weaponId = AddWeapon(store).execute(
+            AddWeapon.Input(id, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+        ).weaponId
+        addFeature(id, "Action Surge", "Action")
+        val viewModel = sheetViewModel(id)
+
+        assertEquals(listOf(ActionEconomy.ACTION), sectionsOf(viewModel).map { it.economy })
+        assertEquals(1, sectionsOf(viewModel).single().rows.size)
+
+        viewModel.equip(weaponId)
+        val sections = sectionsOf(viewModel)
+
+        assertEquals(listOf(ActionEconomy.ACTION, ActionEconomy.REACTION), sections.map { it.economy })
+        assertEquals(ActionRow.Attack("Longsword", "1d8 + 3 slashing", 5), sections[0].rows[0])
+        assertIs<ActionRow.Feature>(sections[0].rows[1])
+        assertEquals(listOf(ActionRow.OpportunityAttack("Longsword", 5)), sections[1].rows)
+    }
+
+    @Test
+    fun `a character with nothing to do has no action sections`() = runTest {
+        assertEquals(emptyList(), sectionsOf(sheetViewModel(newCharacterId())))
+    }
 }

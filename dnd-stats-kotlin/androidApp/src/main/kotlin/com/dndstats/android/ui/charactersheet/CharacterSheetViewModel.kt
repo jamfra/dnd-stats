@@ -29,7 +29,10 @@ sealed interface CharacterSheetUiState {
         val sheet: GetCharacterSheet.CharacterSheet,
         val pendingDeleteWeapon: GetCharacterSheet.WeaponSummary? = null,
         val conditions: ConditionsUiState = ConditionsUiState(),
-    ) : CharacterSheetUiState
+        val selectedTab: SheetTab = SheetTab.ACTIONS,
+    ) : CharacterSheetUiState {
+        val actionSections: List<ActionSection> get() = sheet.actionSections()
+    }
     data class Error(val message: String) : CharacterSheetUiState
 }
 
@@ -75,6 +78,8 @@ class CharacterSheetViewModel(
             }
         }
     }
+
+    fun selectTab(tab: SheetTab) = updateSuccess { it.copy(selectedTab = tab) }
 
     fun requestDeleteWeapon(weaponId: Uuid) = updateSuccess { state ->
         state.copy(pendingDeleteWeapon = state.sheet.weapons.firstOrNull { it.id == weaponId })

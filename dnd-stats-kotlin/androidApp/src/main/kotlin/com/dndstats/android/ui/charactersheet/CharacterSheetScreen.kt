@@ -23,7 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,6 +90,7 @@ fun CharacterSheetScreen(
             onUse = viewModel::useFeature,
             onRestore = viewModel::restoreFeatureUse,
         ),
+        onSelectTab = viewModel::selectTab,
     )
     CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
 
@@ -158,7 +158,6 @@ fun CharacterSheetContent(
     actions: SheetActions,
     onNavigateBack: () -> Unit,
     onNavigateToEdit: () -> Unit,
-    initialTab: SheetTab = SheetTab.STATS,
 ) {
     val snackbar = remember { SnackbarHostState() }
     val success = uiState as? CharacterSheetUiState.Success
@@ -180,7 +179,7 @@ fun CharacterSheetContent(
                     modifier = Modifier.align(Alignment.Center),
                     color = MaterialTheme.colorScheme.error,
                 )
-                is CharacterSheetUiState.Success -> SheetContent(uiState.sheet, actions, initialTab)
+                is CharacterSheetUiState.Success -> SheetContent(uiState, actions)
             }
         }
     }
@@ -199,20 +198,20 @@ private fun UndoRemovedCondition(removed: ConditionChip?, snackbar: SnackbarHost
 }
 
 @Composable
-private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, initialTab: SheetTab) {
-    var selected by rememberSaveable { mutableStateOf(initialTab) }
+private fun SheetContent(state: CharacterSheetUiState.Success, actions: SheetActions) {
+    val sheet = state.sheet
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         SheetHeader(sheet, actions, Modifier.padding(bottom = 12.dp))
-        ScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = 0.dp) {
+        ScrollableTabRow(selectedTabIndex = state.selectedTab.ordinal, edgePadding = 0.dp) {
             SheetTab.entries.forEach { tab ->
-                Tab(selected = tab == selected, onClick = { selected = tab }, text = { Text(tab.title) })
+                Tab(selected = tab == state.selectedTab, onClick = { actions.onSelectTab(tab) }, text = { Text(tab.title) })
             }
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when (selected) {
+            when (state.selectedTab) {
+                SheetTab.ACTIONS -> ActionsTab(state.actionSections, actions)
                 SheetTab.STATS -> StatsTab(sheet)
                 SheetTab.WEAPONS -> WeaponsTab(sheet, actions.weapons)
-                SheetTab.FEATURES -> FeaturesTab(sheet, actions.features)
             }
         }
     }

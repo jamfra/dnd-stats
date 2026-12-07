@@ -152,6 +152,7 @@ object SampleData {
         HitPointActions({}, {}),
         conditionActions,
         FeatureActions({}, {}, {}, {}),
+        onSelectTab = {},
     )
 
     val featureForm = FeatureFormUiState(

@@ -1,0 +1,37 @@
+package com.dndstats.android.ui.charactersheet
+
+import com.dndstats.android.ui.components.damage
+import com.dndstats.usecases.GetCharacterSheet
+
+enum class ActionEconomy(val label: String, val limit: String?) {
+    ACTION("Action", "1 per turn"),
+    BONUS_ACTION("Bonus action", "1 per turn"),
+    REACTION("Reaction", "1 per round"),
+    FREE("Free", null),
+}
+
+sealed interface ActionRow {
+    data class Attack(val weapon: String, val detail: String, val attackBonus: Int) : ActionRow
+
+    data class OpportunityAttack(val weapon: String, val attackBonus: Int) : ActionRow
+
+    data class Feature(val feature: GetCharacterSheet.FeatureSummary) : ActionRow
+}
+
+data class ActionSection(val economy: ActionEconomy, val rows: List<ActionRow>)
+
+fun GetCharacterSheet.CharacterSheet.actionSections(): List<ActionSection> {
+    val attack = equipped?.let {
+        ActionRow.Attack(it.name, "${damage(it.damageDice, it.damageBonus)} ${it.damageType}", it.attackBonus)
+    }
+    val opportunity = equipped?.let { ActionRow.OpportunityAttack(it.name, it.attackBonus) }
+    return ActionEconomy.entries.map { economy ->
+        val weaponRows = when (economy) {
+            ActionEconomy.ACTION -> listOfNotNull(attack)
+            ActionEconomy.REACTION -> listOfNotNull(opportunity)
+            else -> emptyList()
+        }
+        val featureRows = features.filter { it.actionCost == economy.label }.map { ActionRow.Feature(it) }
+        ActionSection(economy, weaponRows + featureRows)
+    }.filter { it.rows.isNotEmpty() }
+}

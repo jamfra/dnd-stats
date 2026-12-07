@@ -23,4 +23,5 @@ class SheetActions(
     val hitPoints: HitPointActions,
     val conditions: ConditionActions,
     val features: FeatureActions,
+    val onSelectTab: (SheetTab) -> Unit,
 )
