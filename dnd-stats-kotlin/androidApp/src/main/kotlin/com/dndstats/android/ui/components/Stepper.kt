@@ -3,6 +3,7 @@ package com.dndstats.android.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.IconButton
@@ -19,6 +20,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.theme.LedgerText
+
+private val STEP_BUTTON_SIZE = 40.dp
 
 @Composable
 fun Stepper(
@@ -52,7 +55,11 @@ fun Stepper(
 
 @Composable
 private fun StepButton(symbol: String, description: String, onClick: () -> Unit, enabled: Boolean) {
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.semantics { contentDescription = description }) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(STEP_BUTTON_SIZE).semantics { contentDescription = description },
+    ) {
         Text(symbol, style = LedgerText.number, modifier = Modifier.clearAndSetSemantics {})
     }
 }

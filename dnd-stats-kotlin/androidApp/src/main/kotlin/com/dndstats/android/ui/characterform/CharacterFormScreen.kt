@@ -86,7 +86,7 @@ fun CharacterFormContent(uiState: CharacterFormUiState, actions: CharacterFormAc
 private fun CharacterDetailsFields(uiState: CharacterFormUiState, actions: CharacterFormActions) {
     FormTextField(value = uiState.name, onValueChange = actions::onNameChange, label = "Name")
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
-        FormTextField(uiState.species, actions::onSpeciesChange, "Species", Modifier.weight(2f))
+        FormTextField(uiState.species, actions::onSpeciesChange, "Species", Modifier.weight(1f))
         Stepper(
             label = "Level",
             value = uiState.level,
