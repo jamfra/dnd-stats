@@ -14,6 +14,7 @@ import kotlin.uuid.Uuid
 const val UNEXPECTED_ERROR = "An unexpected error occurred"
 const val WEAPON_NOT_FOUND = "Weapon not found"
 const val FEATURE_NOT_FOUND = "Feature not found"
+const val SLOT_NOT_FOUND = "No spell slots at that level"
 
 fun characterNotFound(id: Uuid) = "No character with id: $id"
 

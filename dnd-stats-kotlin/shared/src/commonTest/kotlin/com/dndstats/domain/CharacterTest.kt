@@ -311,4 +311,58 @@ class CharacterTest {
     }
 
     private fun <T> assertValid(validated: Validated<T, *>): T = (validated as Validated.Valid).value
+
+    private fun caster(characterClass: CharacterClass, level: Int = 5) =
+        Character(CharacterDetails("Caster", "Human", characterClass, level, AbilityScores(10, 10, 10, 16, 14, 18)))
+
+    @Test
+    fun `spell save DC and attack use the class's casting ability`() {
+        assertEquals(
+            Spellcasting(ScoreName.CHARISMA, 15, 7, false, listOf(SlotLevel(1, 4, 4), SlotLevel(2, 3, 3), SlotLevel(3, 2, 2))),
+            caster(CharacterClass.BARD).spellcasting()
+        )
+        assertEquals(13, caster(CharacterClass.CLERIC).spellcasting()?.saveDc)
+        assertEquals(5, caster(CharacterClass.DRUID).spellcasting()?.attackBonus)
+        assertEquals(13, caster(CharacterClass.RANGER).spellcasting()?.saveDc)
+        assertEquals(14, caster(CharacterClass.WIZARD).spellcasting()?.saveDc)
+        assertEquals(15, caster(CharacterClass.PALADIN).spellcasting()?.saveDc)
+        assertEquals(true, caster(CharacterClass.WARLOCK).spellcasting()?.pactMagic)
+    }
+
+    @Test
+    fun `non-casters have no spellcasting`() {
+        listOf(CharacterClass.BARBARIAN, CharacterClass.FIGHTER, CharacterClass.MONK, CharacterClass.ROGUE).forEach {
+            assertNull(caster(it).spellcasting())
+        }
+    }
+
+    @Test
+    fun `spending stops at 0 slots and restoring stops at max`() {
+        val bard = caster(CharacterClass.BARD, level = 3)
+        val spent = checkNotNull(checkNotNull(bard.spendSlot(2)).spendSlot(2))
+
+        assertNull(spent.spendSlot(2))
+        assertNull(bard.spendSlot(4))
+        assertEquals(0, spent.spellcasting()?.slots?.first { it.level == 2 }?.remaining)
+        assertEquals(emptyMap(), spent.restoreSlot(2).restoreSlot(2).restoreSlot(2).playState.spentSlots)
+    }
+
+    @Test
+    fun `spent slots are clamped when the character levels down`() {
+        val bard = caster(CharacterClass.BARD, level = 3)
+        val spent = checkNotNull(checkNotNull(bard.spendSlot(1)).spendSlot(2)).let {
+            it.spendSlot(1)!!.spendSlot(1)!!.spendSlot(1)!!
+        }
+
+        val levelOne = spent.withDetails(spent.details().copy(level = 1))
+
+        assertEquals(mapOf(1 to 2), levelOne.playState.spentSlots)
+    }
+
+    @Test
+    fun `spent slots must fit the character's slots`() {
+        assertFailsWith<IllegalArgumentException> {
+            caster(CharacterClass.FIGHTER).withPlayState(PlayState(spentSlots = mapOf(1 to 1)))
+        }
+    }
 }

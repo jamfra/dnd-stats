@@ -10,6 +10,7 @@ data class PlayState(
     val concentration: Concentration? = null,
     val spentUses: Map<Uuid, Int> = emptyMap(),
     val combat: Combat? = null,
+    val spentSlots: Map<Int, Int> = emptyMap(),
 ) {
     init {
         require(exhaustionLevel in ExhaustionLevel.RANGE) {
@@ -18,6 +19,16 @@ data class PlayState(
         require(damageTaken >= 0) { "Damage taken must not be negative: $damageTaken" }
         require(temporaryHitPoints >= 0) { "Temporary hit points must not be negative: $temporaryHitPoints" }
         require(spentUses.values.all { it > 0 }) { "Spent uses must be positive: $spentUses" }
+        require(spentSlots.values.all { it > 0 }) { "Spent slots must be positive: $spentSlots" }
+    }
+
+    fun spentSlot(level: Int): Int = spentSlots[level] ?: 0
+
+    fun spendSlot(level: Int): PlayState = copy(spentSlots = spentSlots + (level to spentSlot(level) + 1))
+
+    fun restoreSlot(level: Int): PlayState {
+        val remaining = spentSlot(level) - 1
+        return copy(spentSlots = if (remaining > 0) spentSlots + (level to remaining) else spentSlots - level)
     }
 
     fun spendUse(featureId: Uuid): PlayState = copy(spentUses = spentUses + (featureId to spent(featureId) + 1))

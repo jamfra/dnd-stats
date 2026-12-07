@@ -3,13 +3,16 @@ package com.dndstats.usecases
 import com.dndstats.domain.Attack
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.Spellcasting
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.UsesKind
 import com.dndstats.domain.attackWith
 import com.dndstats.domain.currentHitPoints
 import com.dndstats.domain.maxUses
 import com.dndstats.domain.remainingUses
+import com.dndstats.domain.spellcasting
 import com.dndstats.domain.temporaryHitPoints
 import kotlin.uuid.Uuid
 
@@ -40,7 +43,19 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val conditions: ActiveConditions = ActiveConditions(),
         val features: List<FeatureSummary> = emptyList(),
         val combat: CombatState? = null,
+        val spellcasting: SpellcastingSummary? = null,
     )
+
+    data class SpellcastingSummary(
+        val ability: String,
+        val saveDc: Int,
+        val attackBonus: Int,
+        val pactMagic: Boolean,
+        val recharge: String,
+        val slots: List<SlotSummary>,
+    )
+
+    data class SlotSummary(val level: Int, val max: Int, val remaining: Int)
 
     data class FeatureSummary(
         val id: Uuid,
@@ -117,6 +132,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             conditions = playState.activeConditions(),
             features = features.map { it.toSummary(this) },
             combat = playState.combat?.toState(),
+            spellcasting = spellcasting()?.toSummary(),
         )
     }
 
@@ -157,5 +173,14 @@ class GetCharacterSheet(private val store: CharacterStore) {
         recharge = recharge.displayName,
         maxUses = character.maxUses(this),
         remainingUses = character.remainingUses(this),
+    )
+
+    private fun Spellcasting.toSummary() = SpellcastingSummary(
+        ability = ability.displayName,
+        saveDc = saveDc,
+        attackBonus = attackBonus,
+        pactMagic = pactMagic,
+        recharge = if (pactMagic) Recharge.SHORT_REST.displayName else Recharge.LONG_REST.displayName,
+        slots = slots.map { SlotSummary(it.level, it.max, it.remaining) },
     )
 }

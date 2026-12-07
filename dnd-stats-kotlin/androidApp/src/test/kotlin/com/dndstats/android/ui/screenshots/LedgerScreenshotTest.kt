@@ -74,6 +74,11 @@ class LedgerScreenshotTest {
     }
 
     @Test
+    fun `sheet spells tab for a wizard`() = capture("sheet_spells") {
+        sheet(SampleData.ilse, SheetTab.SPELLS)
+    }
+
+    @Test
     fun `sheet actions tab in turn mode`() = capture("sheet_actions_combat") {
         sheet(SampleData.brakkaInCombat, SheetTab.ACTIONS)
     }

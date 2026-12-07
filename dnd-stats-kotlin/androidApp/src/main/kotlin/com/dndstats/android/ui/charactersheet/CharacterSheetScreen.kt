@@ -73,24 +73,27 @@ fun CharacterSheetScreen(
     }
 
     val actions = SheetActions(
+        play = PlayActions(
+            hitPoints = HitPointActions(
+                onDamage = { openForms.openHitPoints(HitPointChange.DAMAGE) },
+                onHeal = { openForms.openHitPoints(HitPointChange.HEALING) },
+            ),
+            conditions = viewModel.conditions,
+            combat = viewModel.combat,
+        ),
         weapons = WeaponActions(
             onAdd = { openForms.openWeapon(null) },
             onEdit = { openForms.openWeapon(it) },
             onEquip = viewModel::equip,
             onUnequip = viewModel::unequip,
         ),
-        hitPoints = HitPointActions(
-            onDamage = { openForms.openHitPoints(HitPointChange.DAMAGE) },
-            onHeal = { openForms.openHitPoints(HitPointChange.HEALING) },
-        ),
-        conditions = viewModel.conditions,
         features = FeatureActions(
             onAdd = { openForms.openFeature(null) },
             onEdit = { openForms.openFeature(it) },
             onUse = viewModel::useFeature,
             onRestore = viewModel::restoreFeatureUse,
         ),
-        combat = viewModel.combat,
+        spells = SpellActions(onSpend = viewModel::spendSlot, onRestore = viewModel::restoreSlot),
         onSelectTab = viewModel::selectTab,
     )
     CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
@@ -162,7 +165,7 @@ fun CharacterSheetContent(
 ) {
     val snackbar = remember { SnackbarHostState() }
     val success = uiState as? CharacterSheetUiState.Success
-    UndoRemovedCondition(success?.conditions?.removed, snackbar, actions.conditions)
+    UndoRemovedCondition(success?.conditions?.removed, snackbar, actions.play.conditions)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -185,7 +188,7 @@ fun CharacterSheetContent(
         }
     }
     if (success != null && success.conditions.addSheetOpen) {
-        AddConditionSheet(success.sheet.conditions, success.conditions.error, actions.conditions)
+        AddConditionSheet(success.sheet.conditions, success.conditions.error, actions.play.conditions)
     }
 }
 
@@ -203,15 +206,16 @@ private fun SheetContent(state: CharacterSheetUiState.Success, actions: SheetAct
     val sheet = state.sheet
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         SheetHeader(sheet, actions, Modifier.padding(bottom = 12.dp))
-        ScrollableTabRow(selectedTabIndex = state.selectedTab.ordinal, edgePadding = 0.dp) {
-            SheetTab.entries.forEach { tab ->
-                Tab(selected = tab == state.selectedTab, onClick = { actions.onSelectTab(tab) }, text = { Text(tab.title) })
+        ScrollableTabRow(selectedTabIndex = state.tabs.indexOf(state.visibleTab), edgePadding = 0.dp) {
+            state.tabs.forEach { tab ->
+                Tab(selected = tab == state.visibleTab, onClick = { actions.onSelectTab(tab) }, text = { Text(tab.title) })
             }
         }
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            when (state.selectedTab) {
+            when (state.visibleTab) {
                 SheetTab.ACTIONS -> ActionsTab(sheet, state.actionSections, actions)
                 SheetTab.STATS -> StatsTab(sheet)
+                SheetTab.SPELLS -> sheet.spellcasting?.let { SpellsTab(it, actions.spells) }
                 SheetTab.WEAPONS -> WeaponsTab(sheet, actions.weapons)
             }
         }

@@ -14,6 +14,9 @@ data class Character(
         require(playState.damageTaken <= hitpoints()) {
             "Damage taken ${playState.damageTaken} exceeds max hit points ${hitpoints()}"
         }
+        require(playState.spentSlots.all { (level, spent) -> spent <= (maxSlots(details)[level] ?: 0) }) {
+            "Spent slots ${playState.spentSlots} exceed the slots for this character"
+        }
         require((playState.combat?.feetMoved ?: 0) <= details.speed) { "Feet moved exceeds speed ${details.speed}" }
         require(playState.spentUses.all { (id, spent) -> features.any { it.id == id && spent <= it.maxUses(details) } }) {
             "Spent uses ${playState.spentUses} do not match the features"
@@ -60,6 +63,7 @@ data class Character(
             damageTaken = damageTaken,
             spentUses = clampSpentUses(playState.spentUses, features, details),
             combat = combat,
+            spentSlots = clampSpentSlots(playState.spentSlots, details),
         )
         return copy(details = details, playState = clamped)
     }

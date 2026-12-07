@@ -59,6 +59,7 @@ class GetCharacterSheetTest {
                 armourClassOverride = null,
                 equipped = null,
                 weapons = emptyList(),
+                spellcasting = GetCharacterSheet.SpellcastingSummary("Charisma", 9, 1, false, "Long rest", emptyList()),
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet,
         )

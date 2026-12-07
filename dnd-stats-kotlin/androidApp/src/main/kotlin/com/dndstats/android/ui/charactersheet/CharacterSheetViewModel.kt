@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.android.ui.FEATURE_NOT_FOUND
+import com.dndstats.android.ui.SLOT_NOT_FOUND
 import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
@@ -11,6 +12,8 @@ import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.RestoreFeatureUse
+import com.dndstats.usecases.RestoreSpellSlot
+import com.dndstats.usecases.SpendSpellSlot
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,6 +35,8 @@ sealed interface CharacterSheetUiState {
         val selectedTab: SheetTab = SheetTab.ACTIONS,
     ) : CharacterSheetUiState {
         val actionSections: List<ActionSection> get() = sheet.actionSections()
+        val tabs: List<SheetTab> get() = SheetTab.entries.filter { it != SheetTab.SPELLS || sheet.spellcasting != null }
+        val visibleTab: SheetTab get() = selectedTab.takeIf { it in tabs } ?: SheetTab.ACTIONS
     }
     data class Error(val message: String) : CharacterSheetUiState
 }
@@ -127,6 +132,22 @@ class CharacterSheetViewModel(
         when (useCases.features.restoreFeatureUse.execute(RestoreFeatureUse.Input(characterId, featureId))) {
             RestoreFeatureUse.Output.Restored -> null
             RestoreFeatureUse.Output.NotFound -> FEATURE_NOT_FOUND
+        }
+    }
+
+    fun spendSlot(level: Int) = runThenReload {
+        when (useCases.spells.spendSpellSlot.execute(SpendSpellSlot.Input(characterId, level))) {
+            SpendSpellSlot.Output.Spent, SpendSpellSlot.Output.NoSlotsLeft -> null
+            SpendSpellSlot.Output.NoSuchSlotLevel -> SLOT_NOT_FOUND
+            SpendSpellSlot.Output.NotFound -> characterNotFound(characterId)
+        }
+    }
+
+    fun restoreSlot(level: Int) = runThenReload {
+        when (useCases.spells.restoreSpellSlot.execute(RestoreSpellSlot.Input(characterId, level))) {
+            RestoreSpellSlot.Output.Restored -> null
+            RestoreSpellSlot.Output.NoSuchSlotLevel -> SLOT_NOT_FOUND
+            RestoreSpellSlot.Output.NotFound -> characterNotFound(characterId)
         }
     }
 

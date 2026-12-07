@@ -72,6 +72,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
             exhaustionLevel = exhaustion_level.toInt(),
             concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
             combat = combat(),
+            spentSlots = children.spentSlots.associate { it.slot_level.toInt() to it.spent.toInt() },
             spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },
         ),
     )

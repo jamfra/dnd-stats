@@ -16,13 +16,16 @@ class FeatureActions(
     val onRestore: (Uuid) -> Unit,
 )
 
+class SpellActions(val onSpend: (Int) -> Unit, val onRestore: (Int) -> Unit)
+
 class HitPointActions(val onDamage: () -> Unit, val onHeal: () -> Unit)
 
+class PlayActions(val hitPoints: HitPointActions, val conditions: ConditionActions, val combat: CombatActions)
+
 class SheetActions(
+    val play: PlayActions,
     val weapons: WeaponActions,
-    val hitPoints: HitPointActions,
-    val conditions: ConditionActions,
     val features: FeatureActions,
-    val combat: CombatActions,
+    val spells: SpellActions,
     val onSelectTab: (SheetTab) -> Unit,
 )

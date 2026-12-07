@@ -37,9 +37,11 @@ fun ActionsTab(
     val combat = sheet.combat
     Column(modifier = modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (combat == null) {
-            LedgerOutlinedButton(onClick = actions.combat::startCombat, modifier = Modifier.fillMaxWidth()) { Text("Start combat") }
+            LedgerOutlinedButton(onClick = actions.play.combat::startCombat, modifier = Modifier.fillMaxWidth()) {
+                Text("Start combat")
+            }
         } else {
-            TurnStrip(combat, sheet.speed, actions.combat)
+            TurnStrip(combat, sheet.speed, actions.play.combat)
         }
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
@@ -52,7 +54,7 @@ fun ActionsTab(
                 LedgerButton(onClick = actions.features.onAdd, modifier = Modifier.fillMaxWidth()) { Text("Add feature") }
             }
         }
-        if (combat != null) CombatButtons(actions.combat)
+        if (combat != null) CombatButtons(actions.play.combat)
     }
 }
 
@@ -91,7 +93,7 @@ private fun ActionRowItem(row: ActionRow, section: ActionSection, combat: Combat
         is ActionRow.Attack -> LedgerRow(
             title = "Attack · ${row.weapon}",
             detail = row.detail,
-            onClick = if (canTick) ({ actions.combat.setSlot(Slot.ACTION, true) }) else null,
+            onClick = if (canTick) ({ actions.play.combat.setSlot(Slot.ACTION, true) }) else null,
             showDivider = showDivider,
         ) {
             Text(signed(row.attackBonus), style = LedgerText.number)
@@ -99,7 +101,7 @@ private fun ActionRowItem(row: ActionRow, section: ActionSection, combat: Combat
         is ActionRow.OpportunityAttack -> LedgerRow(
             title = "Opportunity attack",
             detail = row.weapon,
-            onClick = if (canTick) ({ actions.combat.setSlot(Slot.REACTION, true) }) else null,
+            onClick = if (canTick) ({ actions.play.combat.setSlot(Slot.REACTION, true) }) else null,
             showDivider = showDivider,
         ) {
             Text(signed(row.attackBonus), style = LedgerText.number)

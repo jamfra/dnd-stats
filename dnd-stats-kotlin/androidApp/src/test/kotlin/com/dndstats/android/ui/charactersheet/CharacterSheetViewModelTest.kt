@@ -18,10 +18,12 @@ import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
+import com.dndstats.usecases.RestoreSpellSlot
 import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.SetMovement
 import com.dndstats.usecases.SetTurnSlot
 import com.dndstats.usecases.Slot
+import com.dndstats.usecases.SpendSpellSlot
 import com.dndstats.usecases.StartCombat
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StartTurn
@@ -88,6 +90,7 @@ class CharacterSheetViewModelTest {
                 SetTurnSlot(io.guard(store)),
                 SetMovement(io.guard(store)),
             ),
+            SpellUseCases(SpendSpellSlot(io.guard(store)), RestoreSpellSlot(io.guard(store))),
         ),
         id,
         io.dispatcher,
@@ -439,7 +442,10 @@ class CharacterSheetViewModelTest {
         val viewModel = sheetViewModel(newCharacterId())
         advanceUntilIdle()
         assertEquals(SheetTab.ACTIONS, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
-        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.WEAPONS), SheetTab.entries)
+        assertEquals(
+            listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.WEAPONS),
+            assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).tabs
+        )
 
         viewModel.selectTab(SheetTab.WEAPONS)
         viewModel.loadSheet()
@@ -561,5 +567,44 @@ class CharacterSheetViewModelTest {
         advanceUntilIdle()
 
         assertEquals(CharacterSheetUiState.Error("Movement must be a multiple of 5 between 0 and 30 ft"), viewModel.uiState.value)
+    }
+
+    private fun newWizardId() = createCharacter.execute(
+        CreateCharacter.Input(CharacterInput("Ilse", "Human", "Wizard", 3, CharacterInput.AbilityScoreInput(8, 14, 12, 16, 12, 10)))
+    ).id
+
+    @Test
+    fun `the spells tab only shows for casters`() = runTest {
+        val fighter = sheetViewModel(newCharacterId())
+        val wizard = sheetViewModel(newWizardId())
+        advanceUntilIdle()
+
+        assertFalse(SheetTab.SPELLS in assertIs<CharacterSheetUiState.Success>(fighter.uiState.value).tabs)
+        val wizardState = assertIs<CharacterSheetUiState.Success>(wizard.uiState.value)
+        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.SPELLS, SheetTab.WEAPONS), wizardState.tabs)
+        assertEquals(13, wizardState.sheet.spellcasting?.saveDc)
+        assertEquals(5, wizardState.sheet.spellcasting?.attackBonus)
+
+        fighter.selectTab(SheetTab.SPELLS)
+        advanceUntilIdle()
+        assertEquals(SheetTab.ACTIONS, assertIs<CharacterSheetUiState.Success>(fighter.uiState.value).visibleTab)
+    }
+
+    @Test
+    fun `spending and restoring spell slots`() = runTest {
+        val viewModel = sheetViewModel(newWizardId())
+        advanceUntilIdle()
+
+        viewModel.spendSlot(2)
+        viewModel.spendSlot(2)
+        viewModel.spendSlot(2)
+        advanceUntilIdle()
+        val spent = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
+        assertEquals(listOf(GetCharacterSheet.SlotSummary(1, 4, 4), GetCharacterSheet.SlotSummary(2, 2, 0)), spent)
+
+        viewModel.restoreSlot(2)
+        advanceUntilIdle()
+        val restored = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
+        assertEquals(GetCharacterSheet.SlotSummary(2, 2, 1), restored?.last())
     }
 }

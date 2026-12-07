@@ -9,7 +9,9 @@ import com.dndstats.android.ui.charactersheet.ConditionActions
 import com.dndstats.android.ui.charactersheet.ConditionChip
 import com.dndstats.android.ui.charactersheet.FeatureActions
 import com.dndstats.android.ui.charactersheet.HitPointActions
+import com.dndstats.android.ui.charactersheet.PlayActions
 import com.dndstats.android.ui.charactersheet.SheetActions
+import com.dndstats.android.ui.charactersheet.SpellActions
 import com.dndstats.android.ui.charactersheet.WeaponActions
 import com.dndstats.android.ui.featureform.FeatureFormActions
 import com.dndstats.android.ui.featureform.FeatureFormUiState
@@ -23,6 +25,8 @@ import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
 import com.dndstats.usecases.GetCharacterSheet.FeatureSummary
+import com.dndstats.usecases.GetCharacterSheet.SlotSummary
+import com.dndstats.usecases.GetCharacterSheet.SpellcastingSummary
 import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
 import com.dndstats.usecases.HitPointChange
 import com.dndstats.usecases.ListCharacters.CharacterSummary
@@ -163,12 +167,32 @@ object SampleData {
     val brakkaInCombat = brakka.copy(combat = CombatState(3, actionUsed = true, bonusUsed = false, reactionUsed = false, feetMoved = 15))
 
     val sheetActions = SheetActions(
-        WeaponActions({}, {}, {}, {}),
-        HitPointActions({}, {}),
-        conditionActions,
-        FeatureActions({}, {}, {}, {}),
-        combatActions,
+        play = PlayActions(HitPointActions({}, {}), conditionActions, combatActions),
+        weapons = WeaponActions({}, {}, {}, {}),
+        features = FeatureActions({}, {}, {}, {}),
+        spells = SpellActions({}, {}),
         onSelectTab = {},
+    )
+
+    val ilse = CharacterSheet(
+        name = "Ilse Vantor",
+        species = "Human",
+        level = 3,
+        characterClass = "Wizard",
+        proficiencyBonus = 2,
+        abilityScores = brakka.abilityScores,
+        hitpoints = 14,
+        currentHitpoints = 14,
+        temporaryHitpoints = 0,
+        armourClass = 12,
+        spellcasting = SpellcastingSummary(
+            ability = "Intelligence",
+            saveDc = 13,
+            attackBonus = 5,
+            pactMagic = false,
+            recharge = "Long rest",
+            slots = listOf(SlotSummary(1, 4, 2), SlotSummary(2, 2, 2)),
+        ),
     )
 
     val featureForm = FeatureFormUiState(

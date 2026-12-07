@@ -1,0 +1,21 @@
+CREATE TABLE spell_slot_spent (
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    slot_level INTEGER NOT NULL,
+    spent INTEGER NOT NULL,
+    PRIMARY KEY (character_id, slot_level)
+);
+
+insert:
+INSERT INTO spell_slot_spent (character_id, slot_level, spent) VALUES (?, ?, ?);
+
+selectByCharacter:
+SELECT * FROM spell_slot_spent WHERE character_id = ?;
+
+selectAll:
+SELECT * FROM spell_slot_spent;
+
+deleteByCharacter:
+DELETE FROM spell_slot_spent WHERE character_id = ?;
+
+count:
+SELECT COUNT(*) FROM spell_slot_spent;

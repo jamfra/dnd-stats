@@ -1,0 +1,6 @@
+CREATE TABLE spell_slot_spent (
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    slot_level INTEGER NOT NULL,
+    spent INTEGER NOT NULL,
+    PRIMARY KEY (character_id, slot_level)
+);

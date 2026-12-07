@@ -4,6 +4,7 @@ import com.dndstats.android.ui.charactersheet.CombatUseCases
 import com.dndstats.android.ui.charactersheet.ConditionUseCases
 import com.dndstats.android.ui.charactersheet.FeatureUseCases
 import com.dndstats.android.ui.charactersheet.SheetUseCases
+import com.dndstats.android.ui.charactersheet.SpellUseCases
 import com.dndstats.android.ui.charactersheet.WeaponUseCases
 import com.dndstats.android.ui.featureform.FeatureFormUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
@@ -30,9 +31,11 @@ import com.dndstats.usecases.PreviewFeature
 import com.dndstats.usecases.PreviewHitPoints
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
+import com.dndstats.usecases.RestoreSpellSlot
 import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.SetMovement
 import com.dndstats.usecases.SetTurnSlot
+import com.dndstats.usecases.SpendSpellSlot
 import com.dndstats.usecases.StartCombat
 import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StartTurn
@@ -71,6 +74,7 @@ class AppContainer(store: CharacterStore) {
         ),
         FeatureUseCases(UseFeature(store), RestoreFeatureUse(store)),
         CombatUseCases(StartCombat(store), EndCombat(store), StartTurn(store), SetTurnSlot(store), SetMovement(store)),
+        SpellUseCases(SpendSpellSlot(store), RestoreSpellSlot(store)),
     )
     val featureForm = FeatureFormUseCases(
         AddFeature(store),

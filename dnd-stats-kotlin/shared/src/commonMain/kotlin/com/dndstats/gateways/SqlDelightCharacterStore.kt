@@ -5,6 +5,7 @@ import app.cash.sqldelight.db.SqlDriver
 import com.dndstats.domain.Character
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.gateways.db.Feature_record
+import com.dndstats.gateways.db.Spell_slot_spent
 import com.dndstats.gateways.db.Weapon_record
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
@@ -19,6 +20,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     private val weapons by lazy { database.weaponRecordQueries }
     private val conditions by lazy { database.conditionRecordQueries }
     private val features by lazy { database.featureRecordQueries }
+    private val spellSlots by lazy { database.spellSlotSpentQueries }
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
@@ -61,6 +63,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
                     weapons = weapons.selectByCharacter(record.id).executeAsList(),
                     conditions = conditions.selectByCharacter(record.id).executeAsList(),
                     features = features.selectByCharacter(record.id).executeAsList(),
+                    spentSlots = spellSlots.selectByCharacter(record.id).executeAsList(),
                 ),
             )
         }
@@ -70,11 +73,13 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         val weaponsByCharacter = weapons.selectAll().executeAsList().groupBy { it.character_id }
         val conditionsByCharacter = conditions.selectAll().executeAsList().groupBy({ it.character_id }, { it.condition })
         val featuresByCharacter = features.selectAll().executeAsList().groupBy { it.character_id }
+        val slotsByCharacter = spellSlots.selectAll().executeAsList().groupBy { it.character_id }
         characters.selectAll().executeAsList().map {
             val children = ChildRecords(
                 weapons = weaponsByCharacter[it.id].orEmpty(),
                 conditions = conditionsByCharacter[it.id].orEmpty(),
                 features = featuresByCharacter[it.id].orEmpty(),
+                spentSlots = slotsByCharacter[it.id].orEmpty(),
             )
             StoredCharacter(Uuid.parse(it.id), it.toDomain(children))
         }
@@ -119,6 +124,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             weapons.deleteByCharacter(id.toString())
             conditions.deleteByCharacter(id.toString())
             features.deleteByCharacter(id.toString())
+            spellSlots.deleteByCharacter(id.toString())
             insertChildren(id, character)
         }
         updated
@@ -129,6 +135,9 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         character.weapons().forEach { insertWeapon(it.toRecord(owner)) }
         character.playState.conditions.forEach { conditions.insert(character_id = owner, condition = it.name) }
         character.features.forEach { insertFeature(it.toRecord(owner, character.playState.spent(it.id))) }
+        character.playState.spentSlots.forEach { (level, spent) ->
+            spellSlots.insert(character_id = owner, slot_level = level.toLong(), spent = spent.toLong())
+        }
     }
 
     private fun insertWeapon(record: Weapon_record) = weapons.insert(
@@ -168,4 +177,5 @@ internal class ChildRecords(
     val weapons: List<Weapon_record>,
     val conditions: List<String>,
     val features: List<Feature_record>,
+    val spentSlots: List<Spell_slot_spent>,
 )

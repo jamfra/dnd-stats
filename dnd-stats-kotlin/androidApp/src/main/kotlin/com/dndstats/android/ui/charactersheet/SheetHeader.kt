@@ -49,10 +49,10 @@ fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, 
             }
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LedgerOutlinedButton(onClick = actions.hitPoints.onDamage, modifier = Modifier.weight(1f)) { Text("− Damage") }
-            LedgerOutlinedButton(onClick = actions.hitPoints.onHeal, modifier = Modifier.weight(1f)) { Text("+ Heal") }
+            LedgerOutlinedButton(onClick = actions.play.hitPoints.onDamage, modifier = Modifier.weight(1f)) { Text("− Damage") }
+            LedgerOutlinedButton(onClick = actions.play.hitPoints.onHeal, modifier = Modifier.weight(1f)) { Text("+ Heal") }
         }
-        ConditionsRow(sheet.conditions, actions.conditions)
+        ConditionsRow(sheet.conditions, actions.play.conditions)
     }
 }
 
