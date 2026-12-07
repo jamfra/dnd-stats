@@ -220,4 +220,57 @@ class CharacterTest {
         assertEquals(9, weaker.playState.damageTaken)
         assertEquals(0, weaker.currentHitPoints())
     }
+
+    private fun hp(value: Int) = HitPointAmount(value)
+
+    @Test
+    fun `damage uses up temporary hit points first`() {
+        val shielded = aria.withPlayState(PlayState(temporaryHitPoints = 5))
+
+        val partly = shielded.takeDamage(hp(3))
+        assertEquals(PlayState(damageTaken = 0, temporaryHitPoints = 2), partly.playState)
+
+        val through = shielded.takeDamage(hp(8))
+        assertEquals(PlayState(damageTaken = 3, temporaryHitPoints = 0), through.playState)
+        assertEquals(8, through.currentHitPoints())
+    }
+
+    @Test
+    fun `damage stops at 0 hit points`() {
+        val down = aria.takeDamage(hp(50))
+
+        assertEquals(11, down.playState.damageTaken)
+        assertEquals(0, down.currentHitPoints())
+    }
+
+    @Test
+    fun `healing stops at max hit points`() {
+        val healed = aria.takeDamage(hp(4)).heal(hp(10))
+
+        assertEquals(0, healed.playState.damageTaken)
+        assertEquals(11, healed.currentHitPoints())
+    }
+
+    @Test
+    fun `healing from 0 hit points works like any other healing`() {
+        val revived = aria.takeDamage(hp(11)).heal(hp(3))
+
+        assertEquals(3, revived.currentHitPoints())
+    }
+
+    @Test
+    fun `temporary hit points keep the higher value`() {
+        val five = aria.gainTemporaryHitPoints(hp(5))
+
+        assertEquals(5, five.gainTemporaryHitPoints(hp(3)).temporaryHitPoints())
+        assertEquals(8, five.gainTemporaryHitPoints(hp(8)).temporaryHitPoints())
+    }
+
+    @Test
+    fun `hit point amounts must be at least 1`() {
+        assertEquals(Validated.Valid(hp(1)), HitPointAmount.of(1))
+        assertEquals(Validated.Invalid(listOf(HitPointAmountError.NotPositive)), HitPointAmount.of(0))
+        assertEquals(Validated.Invalid(listOf(HitPointAmountError.NotPositive)), HitPointAmount.of(-4))
+        assertFailsWith<IllegalArgumentException> { HitPointAmount(0) }
+    }
 }

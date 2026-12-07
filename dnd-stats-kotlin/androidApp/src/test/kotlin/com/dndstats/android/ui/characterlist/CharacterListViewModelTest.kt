@@ -7,6 +7,7 @@ import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.TakeDamage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -95,6 +96,19 @@ class CharacterListViewModelTest {
         val character = viewModel.uiState.value.characters.single()
         assertEquals("Human", character.species)
         assertEquals(11, character.armourClass)
+        assertEquals(44, character.hitpoints)
+    }
+
+    @Test
+    fun `list rows carry current hit points after damage`() = runTest {
+        val id = createTestCharacter("Gandalf").id
+        TakeDamage(store).execute(TakeDamage.Input(id, 10))
+
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
+        advanceUntilIdle()
+
+        val character = viewModel.uiState.value.characters.single()
+        assertEquals(34, character.currentHitpoints)
         assertEquals(44, character.hitpoints)
     }
 

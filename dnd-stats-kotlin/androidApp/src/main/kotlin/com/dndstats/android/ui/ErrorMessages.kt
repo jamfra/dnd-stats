@@ -2,6 +2,7 @@ package com.dndstats.android.ui
 
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
+import com.dndstats.usecases.HitPointInputError
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponInputError
 import kotlin.uuid.Uuid
@@ -30,4 +31,8 @@ fun WeaponInputError.message(): String = when (this) {
     WeaponInputError.UnknownDamageType -> "Damage type must be one of the ${WeaponInput.AVAILABLE_DAMAGE_TYPES.size} damage types"
     WeaponInputError.UnknownAbility -> "Ability must be ${WeaponInput.AVAILABLE_ABILITIES.joinToString(" or ")}"
     is WeaponInputError.MagicBonusOutOfRange -> "Magic bonus must be between ${range.first} and ${range.last}"
+}
+
+fun HitPointInputError.message(): String = when (this) {
+    HitPointInputError.NotPositive -> "Enter a whole number of 1 or more"
 }

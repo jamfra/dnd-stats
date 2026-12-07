@@ -5,3 +5,17 @@ fun Character.withPlayState(playState: PlayState): Character = copy(playState = 
 fun Character.currentHitPoints(): Int = (hitpoints() - playState.damageTaken).coerceAtLeast(0)
 
 fun Character.temporaryHitPoints(): Int = playState.temporaryHitPoints
+
+fun Character.takeDamage(amount: HitPointAmount): Character {
+    val absorbed = minOf(amount.value, playState.temporaryHitPoints)
+    val damageTaken = (playState.damageTaken + amount.value - absorbed).coerceAtMost(hitpoints())
+    return withPlayState(
+        playState.copy(damageTaken = damageTaken, temporaryHitPoints = playState.temporaryHitPoints - absorbed)
+    )
+}
+
+fun Character.heal(amount: HitPointAmount): Character =
+    withPlayState(playState.copy(damageTaken = (playState.damageTaken - amount.value).coerceAtLeast(0)))
+
+fun Character.gainTemporaryHitPoints(amount: HitPointAmount): Character =
+    withPlayState(playState.copy(temporaryHitPoints = maxOf(playState.temporaryHitPoints, amount.value)))

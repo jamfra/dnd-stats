@@ -17,6 +17,7 @@ import com.dndstats.android.ui.characterlist.CharacterListScreen
 import com.dndstats.android.ui.characterlist.CharacterListViewModel
 import com.dndstats.android.ui.charactersheet.CharacterSheetScreen
 import com.dndstats.android.ui.charactersheet.CharacterSheetViewModel
+import com.dndstats.android.ui.hitpoints.HitPointFormViewModel
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import kotlin.uuid.Uuid
 
@@ -72,6 +73,9 @@ private fun NavGraphBuilder.characterSheetDestination(container: AppContainer, n
         CharacterSheetScreen(
             viewModel = viewModel,
             weaponFormViewModel = { key, weaponId -> weaponFormViewModel(container, key, id, weaponId) },
+            hitPointFormViewModel = { key, change ->
+                viewModel(key = key, factory = HitPointFormViewModel.Factory(container.hitPoints, id, change))
+            },
             onNavigateBack = { navController.popBackStack() },
             onNavigateToEdit = { navController.navigate(Routes.characterEdit(id)) },
         )

@@ -1,5 +1,6 @@
 package com.dndstats.android
 
+import com.dndstats.android.ui.hitpoints.HitPointUseCases
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
@@ -8,10 +9,14 @@ import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.EquipWeapon
+import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.Heal
 import com.dndstats.usecases.ListCharacters
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
+import com.dndstats.usecases.PreviewHitPoints
+import com.dndstats.usecases.TakeDamage
 import com.dndstats.usecases.UnequipWeapon
 
 /**
@@ -32,4 +37,6 @@ class AppContainer(store: CharacterStore) {
     val unequipWeapon = UnequipWeapon(store)
     val previewAttack = PreviewAttack(store)
     val previewCharacter = PreviewCharacter()
+    val hitPoints =
+        HitPointUseCases(TakeDamage(store), Heal(store), GainTemporaryHitPoints(store), PreviewHitPoints(store))
 }

@@ -3,6 +3,8 @@ package com.dndstats.usecases
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.PlayState
+import com.dndstats.domain.withPlayState
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -48,6 +50,7 @@ class ListCharactersTest {
                 level = 1,
                 armourClass = 11,
                 hitpoints = 12,
+                currentHitpoints = 12,
             ),
             result.characters[0],
         )
@@ -60,6 +63,7 @@ class ListCharactersTest {
                 level = 5,
                 armourClass = 11,
                 hitpoints = 44,
+                currentHitpoints = 44,
             ),
             result.characters[1],
         )
@@ -73,5 +77,16 @@ class ListCharactersTest {
         val result = listCharacters.execute()
 
         assertEquals(18, result.characters.single().armourClass)
+    }
+
+    @Test
+    fun `shows current hit points after damage`() {
+        val hurt = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1)).withPlayState(PlayState(damageTaken = 5))
+        every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), hurt))
+
+        val summary = listCharacters.execute().characters.single()
+
+        assertEquals(12, summary.hitpoints)
+        assertEquals(7, summary.currentHitpoints)
     }
 }

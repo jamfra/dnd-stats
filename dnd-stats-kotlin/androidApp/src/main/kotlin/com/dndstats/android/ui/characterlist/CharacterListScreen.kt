@@ -134,7 +134,7 @@ private fun CharacterList(
                 onLongClick = { onDelete(character.id) },
                 onLongClickLabel = "Delete",
             ) {
-                Text("AC ${character.armourClass} · ${character.hitpoints}", style = LedgerText.smallNumber)
+                Text("AC ${character.armourClass} · ${character.currentHitpoints}/${character.hitpoints}", style = LedgerText.smallNumber)
             }
         }
     }

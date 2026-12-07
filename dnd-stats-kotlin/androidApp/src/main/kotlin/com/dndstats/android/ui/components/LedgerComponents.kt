@@ -74,6 +74,21 @@ fun SectionHeader(label: String, modifier: Modifier = Modifier, aside: String? =
 }
 
 @Composable
+fun PreviewBar(label: String, value: String, modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.onSurface)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Label(label, color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp))
+        Text(value, style = LedgerText.number, color = MaterialTheme.colorScheme.surface)
+    }
+}
+
+@Composable
 fun RuleDivider(modifier: Modifier = Modifier) {
     HorizontalDivider(modifier = modifier, thickness = RULE, color = MaterialTheme.colorScheme.onSurface)
 }

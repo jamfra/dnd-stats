@@ -1,6 +1,5 @@
 package com.dndstats.android.ui.weaponform
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,11 +28,11 @@ import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerToggle
 import com.dndstats.android.ui.components.OptionDropdown
+import com.dndstats.android.ui.components.PreviewBar
 import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.signed
-import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponInput
 
@@ -114,25 +113,10 @@ private fun WeaponFields(uiState: WeaponFormUiState, actions: WeaponFormActions)
 
 @Composable
 private fun AttackPreviewBar(preview: PreviewAttack.Output.Preview, characterName: String?) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.onSurface)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Label(
-            characterName?.let { "For $it" } ?: "With current stats",
-            color = MaterialTheme.colorScheme.outlineVariant,
-            modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp),
-        )
-        Text(
-            "${signed(preview.attackBonus)} · ${damage(preview.damageDice, preview.damageBonus)}",
-            style = LedgerText.number,
-            color = MaterialTheme.colorScheme.surface,
-        )
-    }
+    PreviewBar(
+        label = characterName?.let { "For $it" } ?: "With current stats",
+        value = "${signed(preview.attackBonus)} · ${damage(preview.damageDice, preview.damageBonus)}",
+    )
 }
 
 @Composable

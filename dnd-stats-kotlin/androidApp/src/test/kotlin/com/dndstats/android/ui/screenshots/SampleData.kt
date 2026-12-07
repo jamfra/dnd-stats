@@ -4,13 +4,18 @@ import com.dndstats.android.ui.characterform.Ability
 import com.dndstats.android.ui.characterform.CharacterFormActions
 import com.dndstats.android.ui.characterform.CharacterFormUiState
 import com.dndstats.android.ui.characterlist.CharacterListActions
+import com.dndstats.android.ui.charactersheet.HitPointActions
+import com.dndstats.android.ui.charactersheet.SheetActions
 import com.dndstats.android.ui.charactersheet.WeaponActions
+import com.dndstats.android.ui.hitpoints.HitPointFormActions
+import com.dndstats.android.ui.hitpoints.HitPointFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
 import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
 import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
+import com.dndstats.usecases.HitPointChange
 import com.dndstats.usecases.ListCharacters.CharacterSummary
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
@@ -22,9 +27,9 @@ object SampleData {
     private val longswordId = id(11)
 
     val characters = listOf(
-        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", "Fighter", 5, 18, 44),
-        CharacterSummary(id(2), "Ilse Vantor", "Human", "Wizard", 3, 12, 14),
-        CharacterSummary(id(3), "Pip Underbough", "Halfling", "Rogue", 4, 14, 27),
+        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", "Fighter", 5, 18, 44, 31),
+        CharacterSummary(id(2), "Ilse Vantor", "Human", "Wizard", 3, 12, 14, 14),
+        CharacterSummary(id(3), "Pip Underbough", "Halfling", "Rogue", 4, 14, 27, 9),
     )
 
     private val weapons = listOf(
@@ -48,8 +53,8 @@ object SampleData {
             "charisma" to AbilityStat(8, -1, -1, false),
         ),
         hitpoints = 44,
-        currentHitpoints = 44,
-        temporaryHitpoints = 0,
+        currentHitpoints = 31,
+        temporaryHitpoints = 5,
         armourClass = 18,
         armourClassOverride = 18,
         equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
@@ -115,7 +120,15 @@ object SampleData {
     )
 
     val listActions = CharacterListActions({}, {}, {}, {}, {})
-    val weaponActions = WeaponActions({}, {}, {}, {})
+    val sheetActions = SheetActions(WeaponActions({}, {}, {}, {}), HitPointActions({}, {}))
+
+    val damageForm = HitPointFormUiState(change = HitPointChange.DAMAGE, amount = "8", preview = "31 → 28 · temp 5 → 0")
+
+    val hitPointFormActions = object : HitPointFormActions {
+        override fun onAmountChange(value: String) = Unit
+        override fun onChangeTypeChange(change: HitPointChange) = Unit
+        override fun apply() = Unit
+    }
 
     val characterFormActions = object : CharacterFormActions {
         override fun onNameChange(value: String) = Unit

@@ -26,28 +26,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dndstats.android.ui.components.BackTopBar
+import com.dndstats.android.ui.hitpoints.HitPointFormSheet
+import com.dndstats.android.ui.hitpoints.HitPointFormViewModel
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.HitPointChange
 import kotlin.uuid.Uuid
 
 private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
 
+private data class HitPointFormTarget(val change: HitPointChange, val key: String)
+
 typealias WeaponFormViewModelProvider = @Composable (key: String, weaponId: Uuid?) -> WeaponFormViewModel
+
+typealias HitPointFormViewModelProvider = @Composable (key: String, change: HitPointChange) -> HitPointFormViewModel
 
 @Composable
 fun CharacterSheetScreen(
     viewModel: CharacterSheetViewModel,
     weaponFormViewModel: WeaponFormViewModelProvider,
+    hitPointFormViewModel: HitPointFormViewModelProvider,
     onNavigateBack: () -> Unit,
     onNavigateToEdit: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsState()
     var weaponForm by remember { mutableStateOf<WeaponFormTarget?>(null) }
+    var hitPointForm by remember { mutableStateOf<HitPointFormTarget?>(null) }
     var formsOpened by remember { mutableIntStateOf(0) }
     val openWeaponForm = { weaponId: Uuid? ->
         formsOpened += 1
         weaponForm = WeaponFormTarget(weaponId, "weapon-form-$formsOpened")
+    }
+    val openHitPointForm = { change: HitPointChange ->
+        formsOpened += 1
+        hitPointForm = HitPointFormTarget(change, "hit-point-form-$formsOpened")
     }
 
     LifecycleResumeEffect(viewModel) {
@@ -61,11 +74,25 @@ fun CharacterSheetScreen(
         onEquip = viewModel::equip,
         onUnequip = viewModel::unequip,
     )
-    CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
+    val hitPointActions = HitPointActions(
+        onDamage = { openHitPointForm(HitPointChange.DAMAGE) },
+        onHeal = { openHitPointForm(HitPointChange.HEALING) },
+    )
+    CharacterSheetContent(uiState, SheetActions(actions, hitPointActions), onNavigateBack, onNavigateToEdit)
 
     val success = uiState as? CharacterSheetUiState.Success ?: return
     weaponForm?.let { target ->
         WeaponFormHost(target, weaponFormViewModel, viewModel) { weaponForm = null }
+    }
+    hitPointForm?.let { target ->
+        HitPointFormSheet(
+            viewModel = hitPointFormViewModel(target.key, target.change),
+            onDismiss = { hitPointForm = null },
+            onApplied = {
+                hitPointForm = null
+                viewModel.loadSheet()
+            },
+        )
     }
     success.pendingDeleteWeapon?.let { weapon ->
         DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
@@ -75,7 +102,7 @@ fun CharacterSheetScreen(
 @Composable
 fun CharacterSheetContent(
     uiState: CharacterSheetUiState,
-    actions: WeaponActions,
+    actions: SheetActions,
     onNavigateBack: () -> Unit,
     onNavigateToEdit: () -> Unit,
     initialTab: SheetTab = SheetTab.STATS,
@@ -102,10 +129,10 @@ fun CharacterSheetContent(
 }
 
 @Composable
-private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions, initialTab: SheetTab) {
+private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, initialTab: SheetTab) {
     var selected by rememberSaveable { mutableStateOf(initialTab) }
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        SheetHeader(sheet, Modifier.padding(bottom = 12.dp))
+        SheetHeader(sheet, actions.hitPoints, Modifier.padding(bottom = 12.dp))
         ScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = 0.dp) {
             SheetTab.entries.forEach { tab ->
                 Tab(selected = tab == selected, onClick = { selected = tab }, text = { Text(tab.title) })
@@ -114,7 +141,7 @@ private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: Weapo
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (selected) {
                 SheetTab.STATS -> StatsTab(sheet)
-                SheetTab.WEAPONS -> WeaponsTab(sheet, actions)
+                SheetTab.WEAPONS -> WeaponsTab(sheet, actions.weapons)
             }
         }
     }

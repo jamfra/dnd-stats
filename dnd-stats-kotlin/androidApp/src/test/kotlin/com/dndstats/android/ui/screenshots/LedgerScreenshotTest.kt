@@ -14,6 +14,7 @@ import com.dndstats.android.ui.characterlist.CharacterListUiState
 import com.dndstats.android.ui.charactersheet.CharacterSheetContent
 import com.dndstats.android.ui.charactersheet.CharacterSheetUiState
 import com.dndstats.android.ui.charactersheet.SheetTab
+import com.dndstats.android.ui.hitpoints.HitPointFormContent
 import com.dndstats.android.ui.theme.DndStatsTheme
 import com.dndstats.android.ui.weaponform.WeaponFormContent
 import com.dndstats.usecases.GetCharacterSheet
@@ -84,6 +85,25 @@ class LedgerScreenshotTest {
         captureScreenRoboImage("src/test/screenshots/weapon_form.png")
     }
 
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
+    @Test
+    fun `damage form bottom sheet with the preview bar`() {
+        compose.setContent {
+            DndStatsTheme {
+                sheet(SampleData.brakka, SheetTab.STATS)
+                ModalBottomSheet(
+                    onDismissRequest = {},
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    shape = RectangleShape,
+                ) {
+                    HitPointFormContent(SampleData.damageForm, SampleData.hitPointFormActions)
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/damage_form.png")
+    }
+
     @Test
     fun `character form with the armour class override on`() = capture("character_form_override_on") {
         characterForm(SampleData.characterFormOverrideOn)
@@ -96,7 +116,7 @@ class LedgerScreenshotTest {
 
     @Composable
     private fun sheet(sheet: GetCharacterSheet.CharacterSheet, tab: SheetTab) =
-        CharacterSheetContent(CharacterSheetUiState.Success(sheet), SampleData.weaponActions, {}, {}, initialTab = tab)
+        CharacterSheetContent(CharacterSheetUiState.Success(sheet), SampleData.sheetActions, {}, {}, initialTab = tab)
 
     @Composable
     private fun characterForm(state: CharacterFormUiState) =

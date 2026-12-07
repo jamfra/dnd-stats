@@ -1,5 +1,6 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.currentHitPoints
 import kotlin.uuid.Uuid
 
 class ListCharacters(private val store: CharacterStore) {
@@ -14,6 +15,7 @@ class ListCharacters(private val store: CharacterStore) {
         val level: Int,
         val armourClass: Int,
         val hitpoints: Int,
+        val currentHitpoints: Int,
     )
 
     fun execute(): Output {
@@ -28,6 +30,7 @@ class ListCharacters(private val store: CharacterStore) {
                 level = info.level,
                 armourClass = character.armourClass(),
                 hitpoints = character.hitpoints(),
+                currentHitpoints = character.currentHitPoints(),
             )
         }
         return Output(characters = summaries)
