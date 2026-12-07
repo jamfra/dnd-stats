@@ -1,6 +1,7 @@
 package com.dndstats.android.ui
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.LogEntry
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
 import kotlinx.coroutines.CoroutineDispatcher
@@ -34,6 +35,11 @@ class IoDispatcherGuard(delegate: CoroutineDispatcher) {
         override fun getAll(): List<StoredCharacter> = check("getAll") { store.getAll() }
         override fun delete(id: Uuid): Boolean = check("delete") { store.delete(id) }
         override fun update(id: Uuid, character: Character): Boolean = check("update") { store.update(id, character) }
+        override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean =
+            check("record") { store.record(id, character, entry) }
+        override fun log(id: Uuid): List<LogEntry> = check("log") { store.log(id) }
+        override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean =
+            check("undo") { store.undo(id, character, entryId) }
     }
 
     private fun <T> check(operation: String, block: () -> T): T {

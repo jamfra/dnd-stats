@@ -1,11 +1,12 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Concentration
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Validated
 import com.dndstats.domain.startConcentrating
 import kotlin.uuid.Uuid
 
-class StartConcentrating(private val store: CharacterStore) {
+class StartConcentrating(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid, val label: String? = null)
 
     sealed interface Output {
@@ -21,6 +22,10 @@ class StartConcentrating(private val store: CharacterStore) {
         is Validated.Valid -> apply(input.id, validated.value)
     }
 
-    private fun apply(id: Uuid, value: Concentration): Output =
-        if (store.change(id) { it.startConcentrating(value) }) Output.Applied else Output.NotFound
+    private fun apply(id: Uuid, value: Concentration): Output {
+        val played = store.play(id, clock) { character ->
+            Played(character.startConcentrating(value), PlayEvent.ConcentrationStarted(value.label))
+        }
+        return if (played) Output.Applied else Output.NotFound
+    }
 }

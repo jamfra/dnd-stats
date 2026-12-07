@@ -1,7 +1,9 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Condition
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addCondition
+import com.dndstats.domain.snapshot
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -11,7 +13,7 @@ import kotlin.uuid.Uuid
 class RemoveConditionTest {
 
     private val store = mockk<CharacterStore>()
-    private val removeCondition = RemoveCondition(store)
+    private val removeCondition = RemoveCondition(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -43,5 +45,16 @@ class RemoveConditionTest {
         every { store.get(id) } returns null
 
         assertEquals(RemoveCondition.Output.NotFound, removeCondition.execute(RemoveCondition.Input(id, "Poisoned")))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        removeCondition.execute(RemoveCondition.Input(id, "Prone"))
+
+        assertEquals(PlayEvent.ConditionRemoved("Prone"), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

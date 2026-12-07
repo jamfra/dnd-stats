@@ -4,6 +4,7 @@ import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.ext.list.withPackage
 import com.lemonappdev.konsist.api.verify.assertFalse
 import com.lemonappdev.konsist.api.verify.assertTrue
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
 class SharedConventionsTest {
@@ -96,5 +97,20 @@ class SharedConventionsTest {
                     "IllegalArgumentException"
                 )
             }
+    }
+
+    @Test
+    fun `play state use cases record a log entry instead of saving directly`() {
+        val playUseCases = setOf(
+            "TakeDamage", "Heal", "GainTemporaryHitPoints", "AddCondition", "RemoveCondition", "SetExhaustionLevel",
+            "StartConcentrating", "StopConcentrating", "UseFeature", "RestoreFeatureUse", "SpendSpellSlot", "RestoreSpellSlot",
+            "UseItem", "AdjustItemCount", "ShortRest", "LongRest", "StartCombat", "StartTurn", "EndCombat",
+        )
+        val found = useCases.filter { it.name in playUseCases }
+        assertEquals(playUseCases, found.map { it.name }.toSet())
+        found.assertTrue { useCase ->
+            val text = useCase.text
+            ("store.play(" in text || "store.recordPlay(" in text) && "store.update(" !in text && "store.change(" !in text
+        }
     }
 }

@@ -1,11 +1,12 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.ExhaustionLevel
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Validated
 import com.dndstats.domain.withExhaustion
 import kotlin.uuid.Uuid
 
-class SetExhaustionLevel(private val store: CharacterStore) {
+class SetExhaustionLevel(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid, val level: Int)
 
     sealed interface Output {
@@ -21,6 +22,10 @@ class SetExhaustionLevel(private val store: CharacterStore) {
         is Validated.Valid -> apply(input.id, validated.value)
     }
 
-    private fun apply(id: Uuid, value: ExhaustionLevel): Output =
-        if (store.change(id) { it.withExhaustion(value) }) Output.Applied else Output.NotFound
+    private fun apply(id: Uuid, value: ExhaustionLevel): Output {
+        val played = store.play(id, clock) { character ->
+            Played(character.withExhaustion(value), PlayEvent.ExhaustionChanged(character.playState.exhaustionLevel, value.value))
+        }
+        return if (played) Output.Applied else Output.NotFound
+    }
 }

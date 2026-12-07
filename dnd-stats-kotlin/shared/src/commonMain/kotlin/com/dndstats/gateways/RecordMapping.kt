@@ -59,6 +59,8 @@ internal fun Character.toRow(): Character_record {
         reaction_used = flag(playState.combat?.reactionUsed == true),
         feet_moved = (playState.combat?.feetMoved ?: 0).toLong(),
         spent_hit_dice = playState.spentHitDice.toLong(),
+        build_version = buildVersion.toLong(),
+        session = playState.session.toLong(),
     )
 }
 
@@ -70,6 +72,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
         weapons = children.weapons.map { it.toDomain() },
         features = domainFeatures,
         items = children.items.map { it.toDomain() },
+        buildVersion = build_version.toInt(),
         playState = PlayState(
             damageTaken = damage_taken.toInt(),
             temporaryHitPoints = temporary_hit_points.toInt(),
@@ -78,6 +81,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
             concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
             combat = combat(),
             spentHitDice = spent_hit_dice.toInt(),
+            session = session.toInt(),
             spentSlots = children.spentSlots.associate { it.slot_level.toInt() to it.spent.toInt() },
             spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },
         ),

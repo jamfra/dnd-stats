@@ -1,10 +1,11 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.adjustItemCount
 import com.dndstats.domain.item
 import kotlin.uuid.Uuid
 
-class AdjustItemCount(private val store: CharacterStore) {
+class AdjustItemCount(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val characterId: Uuid, val itemId: Uuid, val delta: Int)
 
     sealed interface Output {
@@ -16,7 +17,9 @@ class AdjustItemCount(private val store: CharacterStore) {
     fun execute(input: Input): Output {
         val character = store.get(input.characterId)
         val item = character?.item(input.itemId) ?: return Output.NotFound
-        val updated = store.update(input.characterId, character.adjustItemCount(item, input.delta))
-        return if (updated) Output.Adjusted else Output.NotFound
+        val adjusted = character.adjustItemCount(item, input.delta)
+        val count = adjusted.item(item.id)?.count ?: item.count
+        val played = Played(adjusted, PlayEvent.ItemCountChanged(item.name, item.count, count))
+        return if (store.recordPlay(input.characterId, character, played, clock)) Output.Adjusted else Output.NotFound
     }
 }

@@ -25,7 +25,9 @@ CREATE TABLE character_record (
     bonus_used INTEGER NOT NULL DEFAULT 0,
     reaction_used INTEGER NOT NULL DEFAULT 0,
     feet_moved INTEGER NOT NULL DEFAULT 0,
-    spent_hit_dice INTEGER NOT NULL DEFAULT 0
+    spent_hit_dice INTEGER NOT NULL DEFAULT 0,
+    build_version INTEGER NOT NULL DEFAULT 0,
+    session INTEGER NOT NULL DEFAULT 1
 );
 
 insert:
@@ -34,8 +36,9 @@ INSERT INTO character_record (
     strength, dexterity, constitution, intelligence, wisdom, charisma,
     armour_class_override, equipped_weapon_id, damage_taken, temporary_hit_points,
     exhaustion_level, concentrating, concentration_label, speed,
-    in_combat, combat_round, action_used, bonus_used, reaction_used, feet_moved, spent_hit_dice
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    in_combat, combat_round, action_used, bonus_used, reaction_used, feet_moved, spent_hit_dice,
+    build_version, session
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 selectById:
 SELECT * FROM character_record WHERE id = ?;
@@ -51,7 +54,7 @@ UPDATE character_record SET
     damage_taken = ?, temporary_hit_points = ?,
     exhaustion_level = ?, concentrating = ?, concentration_label = ?, speed = ?,
     in_combat = ?, combat_round = ?, action_used = ?, bonus_used = ?, reaction_used = ?, feet_moved = ?,
-    spent_hit_dice = ?
+    spent_hit_dice = ?, build_version = ?, session = ?
 WHERE id = ?;
 
 deleteById:

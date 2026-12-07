@@ -1,10 +1,11 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Validated
 import kotlin.uuid.Uuid
 
-class Heal(private val store: CharacterStore) {
+class Heal(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid, val amount: Int)
 
     sealed interface Output {
@@ -21,8 +22,7 @@ class Heal(private val store: CharacterStore) {
     }
 
     private fun apply(id: Uuid, amount: HitPointAmount): Output {
-        val character = store.get(id) ?: return Output.NotFound
-        val updated = store.update(id, character.apply(HitPointChange.HEALING, amount))
-        return if (updated) Output.Applied else Output.NotFound
+        val played = store.play(id, clock) { Played(it.apply(HitPointChange.HEALING, amount), PlayEvent.Healed(amount.value)) }
+        return if (played) Output.Applied else Output.NotFound
     }
 }

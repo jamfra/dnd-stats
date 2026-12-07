@@ -1,6 +1,7 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.LogEntry
 import kotlin.uuid.Uuid
 
 data class StoredCharacter(
@@ -14,4 +15,7 @@ interface CharacterStore {
     fun getAll(): List<StoredCharacter>
     fun delete(id: Uuid): Boolean
     fun update(id: Uuid, character: Character): Boolean
+    fun record(id: Uuid, character: Character, entry: LogEntry): Boolean
+    fun log(id: Uuid): List<LogEntry>
+    fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean
 }

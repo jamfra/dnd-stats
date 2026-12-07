@@ -70,6 +70,7 @@ class EditCharacterTest {
                     18
                 ),
                 weapons = listOf(longsword),
+                buildVersion = existing.buildVersion + 1,
             ),
             captured.captured,
         )

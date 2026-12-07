@@ -1,10 +1,11 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.feature
 import com.dndstats.domain.restoreUse
 import kotlin.uuid.Uuid
 
-class RestoreFeatureUse(private val store: CharacterStore) {
+class RestoreFeatureUse(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val characterId: Uuid, val featureId: Uuid)
 
     sealed interface Output {
@@ -16,6 +17,7 @@ class RestoreFeatureUse(private val store: CharacterStore) {
     fun execute(input: Input): Output {
         val character = store.get(input.characterId)
         val feature = character?.feature(input.featureId) ?: return Output.NotFound
-        return if (store.update(input.characterId, character.restoreUse(feature))) Output.Restored else Output.NotFound
+        val played = Played(character.restoreUse(feature), PlayEvent.FeatureRestored(feature.name))
+        return if (store.recordPlay(input.characterId, character, played, clock)) Output.Restored else Output.NotFound
     }
 }

@@ -18,6 +18,7 @@ konsist = "0.17.3"
 junit4 = "4.13.2"
 robolectric = "4.14.1"
 roborazzi = "1.32.2"
+kotlinx-serialization = "1.7.3"
 android-compileSdk = "35"
 android-targetSdk = "34"
 android-minSdk = "24"
@@ -54,6 +55,7 @@ junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "jun
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 jsoup = { module = "org.jsoup:jsoup", version.ref = "jsoup" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
 junit4 = { module = "junit:junit", version.ref = "junit4" }
 junit-vintage-engine = { module = "org.junit.vintage:junit-vintage-engine", version.ref = "junit" }

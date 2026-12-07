@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addItem
+import com.dndstats.domain.snapshot
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,7 +12,7 @@ import kotlin.uuid.Uuid
 class AdjustItemCountTest {
 
     private val store = mockk<CharacterStore>()
-    private val adjustItemCount = AdjustItemCount(store)
+    private val adjustItemCount = AdjustItemCount(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -31,5 +33,16 @@ class AdjustItemCountTest {
 
         every { store.get(id) } returns null
         assertEquals(AdjustItemCount.Output.NotFound, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion))
+
+        adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1))
+
+        assertEquals(PlayEvent.ItemCountChanged("Potion of healing", 2, 3), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

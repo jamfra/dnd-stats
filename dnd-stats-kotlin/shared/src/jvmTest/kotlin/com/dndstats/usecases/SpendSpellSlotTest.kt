@@ -3,6 +3,8 @@ package com.dndstats.usecases
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import io.mockk.every
 import io.mockk.mockk
@@ -14,7 +16,7 @@ import kotlin.uuid.Uuid
 class SpendSpellSlotTest {
 
     private val store = mockk<CharacterStore>()
-    private val spendSpellSlot = SpendSpellSlot(store)
+    private val spendSpellSlot = SpendSpellSlot(store, fixedClock)
     private val id = Uuid.random()
     private val wizard = Character(CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 1))
 
@@ -31,7 +33,7 @@ class SpendSpellSlotTest {
         every { store.get(id) } returns checkNotNull(checkNotNull(wizard.spendSlot(1)).spendSlot(1))
 
         assertEquals(SpendSpellSlot.Output.NoSlotsLeft, spendSpellSlot.execute(SpendSpellSlot.Input(id, 1)))
-        verify(exactly = 0) { store.update(any(), any()) }
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -46,5 +48,16 @@ class SpendSpellSlotTest {
         every { store.get(id) } returns null
 
         assertEquals(SpendSpellSlot.Output.NotFound, spendSpellSlot.execute(SpendSpellSlot.Input(id, 1)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, wizard)
+
+        spendSpellSlot.execute(SpendSpellSlot.Input(id, 1))
+
+        assertEquals(PlayEvent.SlotSpent(1), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

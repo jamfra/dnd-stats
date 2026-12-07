@@ -3,6 +3,7 @@ package com.dndstats.gateways
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import com.dndstats.domain.Character
+import com.dndstats.domain.LogEntry
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.gateways.db.Feature_record
 import com.dndstats.gateways.db.Item_record
@@ -23,6 +24,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     private val features by lazy { database.featureRecordQueries }
     private val spellSlots by lazy { database.spellSlotSpentQueries }
     private val items by lazy { database.itemRecordQueries }
+    private val logEntries by lazy { database.logEntryQueries }
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
@@ -54,6 +56,8 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             reaction_used = row.reaction_used,
             feet_moved = row.feet_moved,
             spent_hit_dice = row.spent_hit_dice,
+            build_version = row.build_version,
+            session = row.session,
         )
         insertChildren(id, character)
         id
@@ -124,6 +128,8 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             reaction_used = row.reaction_used,
             feet_moved = row.feet_moved,
             spent_hit_dice = row.spent_hit_dice,
+            build_version = row.build_version,
+            session = row.session,
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0
@@ -135,6 +141,36 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             items.deleteByCharacter(id.toString())
             insertChildren(id, character)
         }
+        updated
+    }
+
+    override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean = database.transactionWithResult {
+        val updated = update(id, character)
+        if (updated) {
+            logEntries.seal(id.toString(), entry.session.toLong(), entry.buildVersion.toLong())
+            logEntries.insert(
+                id = entry.id.toString(),
+                character_id = id.toString(),
+                at = entry.at,
+                round = entry.round?.toLong(),
+                session = entry.session.toLong(),
+                build_version = entry.buildVersion.toLong(),
+                event_kind = entry.event.kind(),
+                event_json = entry.event.toJson(),
+                snapshot_json = entry.snapshot?.toJson(),
+            )
+        }
+        updated
+    }
+
+    override fun log(id: Uuid): List<LogEntry> = database.transactionWithResult {
+        logEntries.selectByCharacter(id.toString()).executeAsList().map { it.toDomain() }
+    }
+
+    override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean = database.transactionWithResult {
+        val exists = logEntries.exists(entryId.toString(), id.toString()).executeAsOne() > 0
+        val updated = exists && update(id, character)
+        if (updated) logEntries.deleteById(entryId.toString(), id.toString())
         updated
     }
 

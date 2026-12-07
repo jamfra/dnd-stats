@@ -2,9 +2,11 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addItem
 import com.dndstats.domain.currentHitPoints
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.takeDamage
 import com.dndstats.domain.withSlot
@@ -18,7 +20,7 @@ import kotlin.uuid.Uuid
 class UseItemTest {
 
     private val store = mockk<CharacterStore>()
-    private val useItem = UseItem(store)
+    private val useItem = UseItem(store, fixedClock)
     private val id = Uuid.random()
     private val hurt = ariaForPlay.addItem(potion).takeDamage(HitPointAmount(8))
 
@@ -51,7 +53,7 @@ class UseItemTest {
         every { store.get(id) } returns checkNotNull(ariaForPlay.addItem(potion).startCombat().withSlot(TurnSlot.ACTION, true))
         assertEquals(UseItem.Output.SlotSpent, useItem.execute(UseItem.Input(id, potion.id)))
 
-        verify(exactly = 0) { store.update(any(), any()) }
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -69,5 +71,16 @@ class UseItemTest {
 
         every { store.get(id) } returns null
         assertEquals(UseItem.Output.NotFound, useItem.execute(UseItem.Input(id, potion.id)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, hurt)
+
+        useItem.execute(UseItem.Input(id, potion.id, healAmount = 6))
+
+        assertEquals(PlayEvent.ItemUsed("Potion of healing", 6), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

@@ -1,8 +1,10 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.Character
+import com.dndstats.domain.PlayEvent
 import kotlin.uuid.Uuid
 
-class ShortRest(private val store: CharacterStore) {
+class ShortRest(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid, val hitDieRolls: List<Int> = emptyList())
 
     sealed interface Output {
@@ -20,10 +22,14 @@ class ShortRest(private val store: CharacterStore) {
         return when (val attempt = character.rest(RestKind.SHORT, input.hitDieRolls)) {
             is RestAttempt.Invalid -> Output.Invalid(attempt.errors)
             RestAttempt.NoHitDiceLeft -> Output.NoHitDiceLeft
-            is RestAttempt.Done -> save(input.id, attempt)
+            is RestAttempt.Done -> save(input.id, character, attempt)
         }
     }
 
-    private fun save(id: Uuid, attempt: RestAttempt.Done): Output =
-        if (store.update(id, attempt.rest.character)) Output.Rested(attempt.rest.summary.toOutcome()) else Output.NotFound
+    private fun save(id: Uuid, before: Character, attempt: RestAttempt.Done): Output {
+        val summary = attempt.rest.summary
+        val event = PlayEvent.ShortRested(summary.hitDiceSpent, summary.hitPointsAfter - summary.hitPointsBefore)
+        val recorded = store.recordPlay(id, before, Played(attempt.rest.character, event), clock)
+        return if (recorded) Output.Rested(summary.toOutcome()) else Output.NotFound
+    }
 }

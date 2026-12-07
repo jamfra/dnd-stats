@@ -1,10 +1,11 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.maxSlots
 import com.dndstats.domain.spendSlot
 import kotlin.uuid.Uuid
 
-class SpendSpellSlot(private val store: CharacterStore) {
+class SpendSpellSlot(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid, val level: Int)
 
     sealed interface Output {
@@ -21,6 +22,7 @@ class SpendSpellSlot(private val store: CharacterStore) {
         val character = store.get(input.id) ?: return Output.NotFound
         if (input.level !in character.maxSlots()) return Output.NoSuchSlotLevel
         val spent = character.spendSlot(input.level) ?: return Output.NoSlotsLeft
-        return if (store.update(input.id, spent)) Output.Spent else Output.NotFound
+        val played = Played(spent, PlayEvent.SlotSpent(input.level))
+        return if (store.recordPlay(input.id, character, played, clock)) Output.Spent else Output.NotFound
     }
 }

@@ -8,8 +8,12 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
+import com.dndstats.domain.LogEntry
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.snapshot
+import io.mockk.CapturingSlot
 import io.mockk.every
 import io.mockk.slot
 import kotlin.uuid.Uuid
@@ -17,12 +21,24 @@ import kotlin.uuid.Uuid
 val ariaForPlay =
     Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
 
-fun CharacterStore.capturingUpdates(id: Uuid, character: Character): () -> Character {
+class Saved(private val character: CapturingSlot<Character>, private val entry: CapturingSlot<LogEntry>) {
+    operator fun invoke(): Character = character.captured
+
+    val event: PlayEvent get() = entry.captured.event
+
+    val logEntry: LogEntry get() = entry.captured
+}
+
+fun CharacterStore.capturingUpdates(id: Uuid, character: Character): Saved {
     val saved = slot<Character>()
+    val entry = slot<LogEntry>()
     every { get(id) } returns character
     every { update(id, capture(saved)) } returns true
-    return { saved.captured }
+    every { record(id, capture(saved), capture(entry)) } returns true
+    return Saved(saved, entry)
 }
+
+val fixedClock = Clock { 1_700_000_000_000 }
 
 val actionSurgeInput = FeatureInput("Action Surge", "Free", "Fixed", 2, "", "Short rest")
 
@@ -42,4 +58,14 @@ val potion = Item(
     2,
     ActionCost.ACTION,
     Healing(2, 4, 2),
+)
+
+fun logEntry(event: PlayEvent, before: Character, after: Character = before, at: Long = 0) = LogEntry(
+    id = Uuid.random(),
+    at = at,
+    round = after.playState.combat?.round,
+    event = event,
+    snapshot = before.snapshot(),
+    session = after.playState.session,
+    buildVersion = after.buildVersion,
 )

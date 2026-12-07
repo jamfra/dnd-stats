@@ -60,6 +60,7 @@ fun Character.longRest(): Rest {
             spentSlots = emptyMap(),
             exhaustionLevel = (playState.exhaustionLevel - 1).coerceAtLeast(0),
             combat = null,
+            session = playState.session + 1,
         ),
     )
     return Rest(rested, summarise(rested, Recovery(emptyList(), 0, recovered, features, playState.spentSlots.keys)))

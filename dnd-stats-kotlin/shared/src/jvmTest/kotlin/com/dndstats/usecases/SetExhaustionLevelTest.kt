@@ -1,5 +1,7 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.snapshot
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -9,7 +11,7 @@ import kotlin.uuid.Uuid
 class SetExhaustionLevelTest {
 
     private val store = mockk<CharacterStore>()
-    private val setExhaustionLevel = SetExhaustionLevel(store)
+    private val setExhaustionLevel = SetExhaustionLevel(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -33,5 +35,16 @@ class SetExhaustionLevelTest {
         every { store.get(id) } returns null
 
         assertEquals(SetExhaustionLevel.Output.NotFound, setExhaustionLevel.execute(SetExhaustionLevel.Input(id, 1)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        setExhaustionLevel.execute(SetExhaustionLevel.Input(id, 2))
+
+        assertEquals(PlayEvent.ExhaustionChanged(0, 2), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

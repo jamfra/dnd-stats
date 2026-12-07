@@ -1,9 +1,10 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.longRest
 import kotlin.uuid.Uuid
 
-class LongRest(private val store: CharacterStore) {
+class LongRest(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid)
 
     sealed interface Output {
@@ -15,6 +16,7 @@ class LongRest(private val store: CharacterStore) {
     fun execute(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val rest = character.longRest()
-        return if (store.update(input.id, rest.character)) Output.Rested(rest.summary.toOutcome()) else Output.NotFound
+        val played = Played(rest.character, PlayEvent.LongRested)
+        return if (store.recordPlay(input.id, character, played, clock)) Output.Rested(rest.summary.toOutcome()) else Output.NotFound
     }
 }

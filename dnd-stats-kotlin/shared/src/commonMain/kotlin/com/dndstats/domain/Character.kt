@@ -9,6 +9,7 @@ data class Character(
     val playState: PlayState = PlayState(),
     val features: List<Feature> = emptyList(),
     val items: List<Item> = emptyList(),
+    val buildVersion: Int = 0,
 ) {
     init {
         require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
@@ -40,15 +41,17 @@ data class Character(
 
     fun hasWeapon(id: Uuid): Boolean = weapons.any { it.id == id }
 
-    fun addWeapon(weapon: Weapon): Character = copy(weapons = weapons + weapon)
+    fun addWeapon(weapon: Weapon): Character = copy(weapons = weapons + weapon, buildVersion = buildVersion + 1)
 
     fun replaceWeapon(weapon: Weapon): Character = copy(
-        weapons = weapons.map { if (it.id == weapon.id) weapon else it }
+        weapons = weapons.map { if (it.id == weapon.id) weapon else it },
+        buildVersion = buildVersion + 1,
     )
 
     fun removeWeapon(id: Uuid): Character = copy(
         weapons = weapons.filterNot { it.id == id },
         equippedWeaponId = equippedWeaponId.takeUnless { it == id },
+        buildVersion = buildVersion + 1,
     )
 
     fun equippedWeapon(): Weapon? = weapons.firstOrNull { it.id == equippedWeaponId }
@@ -70,7 +73,7 @@ data class Character(
             spentSlots = clampSpentSlots(playState.spentSlots, details),
             spentHitDice = playState.spentHitDice.coerceAtMost(details.level),
         )
-        return copy(details = details, playState = clamped)
+        return copy(details = details, playState = clamped, buildVersion = buildVersion + 1)
     }
 
     fun proficiencyBonus(): Int = CharacterRules.proficiencyBonus(details.level)

@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Concentration
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.snapshot
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -10,7 +12,7 @@ import kotlin.uuid.Uuid
 class StartConcentratingTest {
 
     private val store = mockk<CharacterStore>()
-    private val startConcentrating = StartConcentrating(store)
+    private val startConcentrating = StartConcentrating(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -42,5 +44,16 @@ class StartConcentratingTest {
         every { store.get(id) } returns null
 
         assertEquals(StartConcentrating.Output.NotFound, startConcentrating.execute(StartConcentrating.Input(id, "Bless")))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        startConcentrating.execute(StartConcentrating.Input(id, "Bless"))
+
+        assertEquals(PlayEvent.ConcentrationStarted("Bless"), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

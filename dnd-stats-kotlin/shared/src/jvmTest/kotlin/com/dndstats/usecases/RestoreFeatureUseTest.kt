@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendUse
 import io.mockk.every
 import io.mockk.mockk
@@ -12,7 +14,7 @@ import kotlin.uuid.Uuid
 class RestoreFeatureUseTest {
 
     private val store = mockk<CharacterStore>()
-    private val restoreFeatureUse = RestoreFeatureUse(store)
+    private val restoreFeatureUse = RestoreFeatureUse(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -38,5 +40,16 @@ class RestoreFeatureUseTest {
 
         every { store.get(id) } returns null
         assertEquals(RestoreFeatureUse.Output.NotFound, restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge))
+
+        restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id))
+
+        assertEquals(PlayEvent.FeatureRestored("Action Surge"), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

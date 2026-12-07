@@ -1,8 +1,10 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.ActionCost
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendUse
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
@@ -16,7 +18,7 @@ import kotlin.uuid.Uuid
 class UseFeatureTest {
 
     private val store = mockk<CharacterStore>()
-    private val useFeature = UseFeature(store)
+    private val useFeature = UseFeature(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -34,7 +36,7 @@ class UseFeatureTest {
         every { store.get(id) } returns spent
 
         assertEquals(UseFeature.Output.NoUsesLeft, useFeature.execute(UseFeature.Input(id, actionSurge.id)))
-        verify(exactly = 0) { store.update(any(), any()) }
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -64,6 +66,17 @@ class UseFeatureTest {
         } returns checkNotNull(ariaForPlay.addFeature(secondWind).startCombat().withSlot(TurnSlot.BONUS_ACTION, true))
 
         assertEquals(UseFeature.Output.SlotSpent, useFeature.execute(UseFeature.Input(id, secondWind.id)))
-        verify(exactly = 0) { store.update(any(), any()) }
+        verify(exactly = 0) { store.record(any(), any(), any()) }
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge))
+
+        useFeature.execute(UseFeature.Input(id, actionSurge.id))
+
+        assertEquals(PlayEvent.FeatureUsed("Action Surge"), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

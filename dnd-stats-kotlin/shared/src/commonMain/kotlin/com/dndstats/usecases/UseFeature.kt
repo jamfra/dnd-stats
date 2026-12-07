@@ -2,13 +2,14 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Tick
 import com.dndstats.domain.feature
 import com.dndstats.domain.spendUse
 import com.dndstats.domain.tick
 import kotlin.uuid.Uuid
 
-class UseFeature(private val store: CharacterStore) {
+class UseFeature(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val characterId: Uuid, val featureId: Uuid)
 
     sealed interface Output {
@@ -33,6 +34,7 @@ class UseFeature(private val store: CharacterStore) {
             Tick.SlotSpent -> return Output.SlotSpent
             is Tick.Ticked -> tick.character
         }
-        return if (store.update(characterId, ticked)) Output.Used else Output.NotFound
+        val played = Played(ticked, PlayEvent.FeatureUsed(feature.name))
+        return if (store.recordPlay(characterId, character, played, clock)) Output.Used else Output.NotFound
     }
 }

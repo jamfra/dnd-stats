@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.takeDamage
 import io.mockk.every
 import io.mockk.mockk
@@ -13,7 +15,7 @@ import kotlin.uuid.Uuid
 class ShortRestTest {
 
     private val store = mockk<CharacterStore>()
-    private val shortRest = ShortRest(store)
+    private val shortRest = ShortRest(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -26,7 +28,7 @@ class ShortRestTest {
         assertEquals(3, output.summary.hitPointsBefore)
         assertEquals(10, output.summary.hitPointsAfter)
         assertEquals(1, saved().playState.spentHitDice)
-        verify(exactly = 1) { store.update(id, any()) }
+        verify(exactly = 1) { store.record(id, any(), any()) }
     }
 
     @Test
@@ -44,7 +46,7 @@ class ShortRestTest {
         every { store.get(id) } returns ariaForPlay
 
         assertEquals(ShortRest.Output.NoHitDiceLeft, shortRest.execute(ShortRest.Input(id, listOf(1, 1))))
-        verify(exactly = 0) { store.update(any(), any()) }
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -52,5 +54,16 @@ class ShortRestTest {
         every { store.get(id) } returns null
 
         assertEquals(ShortRest.Output.NotFound, shortRest.execute(ShortRest.Input(id)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.takeDamage(HitPointAmount(8)))
+
+        shortRest.execute(ShortRest.Input(id, listOf(6)))
+
+        assertEquals(PlayEvent.ShortRested(1, 7), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

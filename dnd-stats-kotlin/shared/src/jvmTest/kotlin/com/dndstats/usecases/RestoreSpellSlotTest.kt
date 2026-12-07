@@ -3,6 +3,8 @@ package com.dndstats.usecases
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import io.mockk.every
 import io.mockk.mockk
@@ -14,7 +16,7 @@ import kotlin.uuid.Uuid
 class RestoreSpellSlotTest {
 
     private val store = mockk<CharacterStore>()
-    private val restoreSpellSlot = RestoreSpellSlot(store)
+    private val restoreSpellSlot = RestoreSpellSlot(store, fixedClock)
     private val id = Uuid.random()
     private val wizard = Character(CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 1))
 
@@ -46,5 +48,16 @@ class RestoreSpellSlotTest {
         every { store.get(id) } returns null
 
         assertEquals(RestoreSpellSlot.Output.NotFound, restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, wizard)
+
+        restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1))
+
+        assertEquals(PlayEvent.SlotRestored(1), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

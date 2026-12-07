@@ -1,7 +1,9 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Combat
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
 import io.mockk.every
@@ -14,7 +16,7 @@ import kotlin.uuid.Uuid
 class StartTurnTest {
 
     private val store = mockk<CharacterStore>()
-    private val startTurn = StartTurn(store)
+    private val startTurn = StartTurn(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -30,7 +32,7 @@ class StartTurnTest {
         every { store.get(id) } returns ariaForPlay
 
         assertEquals(StartTurn.Output.NotInCombat, startTurn.execute(StartTurn.Input(id)))
-        verify(exactly = 0) { store.update(any(), any()) }
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -38,5 +40,16 @@ class StartTurnTest {
         every { store.get(id) } returns null
 
         assertEquals(StartTurn.Output.NotFound, startTurn.execute(StartTurn.Input(id)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.startCombat())
+
+        startTurn.execute(StartTurn.Input(id))
+
+        assertEquals(PlayEvent.TurnStarted(2), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

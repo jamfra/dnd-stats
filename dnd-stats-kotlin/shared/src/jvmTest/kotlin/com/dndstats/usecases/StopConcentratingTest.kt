@@ -1,6 +1,8 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Concentration
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.startConcentrating
 import io.mockk.every
 import io.mockk.mockk
@@ -12,7 +14,7 @@ import kotlin.uuid.Uuid
 class StopConcentratingTest {
 
     private val store = mockk<CharacterStore>()
-    private val stopConcentrating = StopConcentrating(store)
+    private val stopConcentrating = StopConcentrating(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -28,5 +30,16 @@ class StopConcentratingTest {
         every { store.get(id) } returns null
 
         assertEquals(StopConcentrating.Output.NotFound, stopConcentrating.execute(StopConcentrating.Input(id)))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        stopConcentrating.execute(StopConcentrating.Input(id))
+
+        assertEquals(PlayEvent.ConcentrationStopped, saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

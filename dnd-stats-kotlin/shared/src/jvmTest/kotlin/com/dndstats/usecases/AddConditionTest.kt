@@ -1,7 +1,9 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.Condition
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addCondition
+import com.dndstats.domain.snapshot
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -12,7 +14,7 @@ import kotlin.uuid.Uuid
 class AddConditionTest {
 
     private val store = mockk<CharacterStore>()
-    private val addCondition = AddCondition(store)
+    private val addCondition = AddCondition(store, fixedClock)
     private val id = Uuid.random()
 
     @Test
@@ -45,5 +47,16 @@ class AddConditionTest {
         every { store.get(id) } returns null
 
         assertEquals(AddCondition.Output.NotFound, addCondition.execute(AddCondition.Input(id, "Poisoned")))
+    }
+
+    @Test
+    fun `logs the change with the play state from before it`() {
+        val saved = store.capturingUpdates(id, ariaForPlay)
+
+        addCondition.execute(AddCondition.Input(id, "Poisoned"))
+
+        assertEquals(PlayEvent.ConditionAdded("Poisoned"), saved.event)
+        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
 }

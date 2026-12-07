@@ -4,12 +4,14 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
 import com.dndstats.domain.ItemUse
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Validated
+import com.dndstats.domain.currentHitPoints
 import com.dndstats.domain.item
 import com.dndstats.domain.useItem
 import kotlin.uuid.Uuid
 
-class UseItem(private val store: CharacterStore) {
+class UseItem(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val characterId: Uuid, val itemId: Uuid, val healAmount: Int? = null)
 
     sealed interface Output {
@@ -45,6 +47,10 @@ class UseItem(private val store: CharacterStore) {
             ItemUse.NoneLeft -> Output.NoneLeft
             ItemUse.NotUsable -> Output.NotUsable
             ItemUse.SlotSpent -> Output.SlotSpent
-            is ItemUse.Used -> if (store.update(characterId, used.character)) Output.Used else Output.NotFound
+            is ItemUse.Used -> {
+                val healed = if (item.healing != null) used.character.currentHitPoints() - character.currentHitPoints() else null
+                val played = Played(used.character, PlayEvent.ItemUsed(item.name, healed))
+                if (store.recordPlay(characterId, character, played, clock)) Output.Used else Output.NotFound
+            }
         }
 }

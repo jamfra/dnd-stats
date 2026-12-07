@@ -12,22 +12,31 @@ import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
+import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
+import com.dndstats.domain.LogEntry
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.addCondition
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.addItem
+import com.dndstats.domain.longRest
 import com.dndstats.domain.removeFeature
 import com.dndstats.domain.removeItem
 import com.dndstats.domain.replaceItem
 import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
+import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.startCombat
+import com.dndstats.domain.startConcentrating
+import com.dndstats.domain.takeDamage
 import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
@@ -343,6 +352,84 @@ abstract class CharacterStoreContractTest {
         val id = store.save(createCharacter("Aria").withPlayState(PlayState(spentHitDice = 1)))
 
         assertEquals(1, assertNotNull(store.get(id)).playState.spentHitDice)
+    }
+
+    private fun entry(event: PlayEvent, before: Character, after: Character) = LogEntry(
+        id = Uuid.random(),
+        at = 1_700_000_000_000,
+        round = after.playState.combat?.round,
+        event = event,
+        snapshot = before.snapshot(),
+        session = after.playState.session,
+        buildVersion = after.buildVersion,
+    )
+
+    @Test
+    fun `recording saves the character and appends the entry together`() {
+        val store = createStore()
+        val aria = createCharacter("Aria").addItem(Item(Uuid.random(), "Rope", 2)).startCombat()
+        val id = store.save(aria)
+        val hurt = aria.takeDamage(HitPointAmount(3)).addCondition(Condition.PRONE).startConcentrating(Concentration("Bless"))
+        val damage = entry(PlayEvent.Damage(3), aria, hurt)
+        val healed = entry(PlayEvent.ItemUsed("Rope", null), hurt, hurt)
+
+        assertTrue(store.record(id, hurt, damage))
+        assertTrue(store.record(id, hurt, healed))
+
+        assertEquals(hurt, store.get(id))
+        assertEquals(listOf(damage, healed), store.log(id))
+    }
+
+    @Test
+    fun `recording for an unknown character changes nothing`() {
+        val store = createStore()
+        val missing = Uuid.random()
+        val aria = createCharacter("Aria")
+
+        assertFalse(store.record(missing, aria, entry(PlayEvent.LongRested, aria, aria)))
+        assertTrue(store.log(missing).isEmpty())
+    }
+
+    @Test
+    fun `undo restores the character and removes the entry together`() {
+        val store = createStore()
+        val aria = createCharacter("Aria")
+        val id = store.save(aria)
+        val hurt = aria.takeDamage(HitPointAmount(3))
+        val damage = entry(PlayEvent.Damage(3), aria, hurt)
+        store.record(id, hurt, damage)
+
+        assertFalse(store.undo(id, aria, Uuid.random()))
+        assertTrue(store.undo(id, aria, damage.id))
+
+        assertEquals(aria.playState, assertNotNull(store.get(id)).playState)
+        assertTrue(store.log(id).isEmpty())
+    }
+
+    @Test
+    fun `entries from earlier sessions or build versions lose their snapshots`() {
+        val store = createStore()
+        val aria = createCharacter("Aria")
+        val id = store.save(aria)
+        val hurt = aria.takeDamage(HitPointAmount(3))
+        store.record(id, hurt, entry(PlayEvent.Damage(3), aria, hurt))
+        val rested = hurt.longRest().character
+
+        store.record(id, rested, entry(PlayEvent.LongRested, hurt, rested))
+
+        assertEquals(listOf(null, hurt.snapshot()), store.log(id).map { it.snapshot })
+    }
+
+    @Test
+    fun `deleting a character deletes its log`() {
+        val store = createStore()
+        val aria = createCharacter("Aria")
+        val id = store.save(aria)
+        store.record(id, aria, entry(PlayEvent.CombatStarted, aria, aria))
+
+        store.delete(id)
+
+        assertTrue(store.log(id).isEmpty())
     }
 
     @Test
