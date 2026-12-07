@@ -116,7 +116,7 @@ class CharacterSheetViewModel(
 
     fun useFeature(featureId: Uuid) = runThenReload {
         when (useCases.features.useFeature.execute(UseFeature.Input(characterId, featureId))) {
-            UseFeature.Output.Used, UseFeature.Output.NoUsesLeft -> null
+            UseFeature.Output.Used, UseFeature.Output.NoUsesLeft, UseFeature.Output.SlotSpent -> null
             UseFeature.Output.NotFound -> FEATURE_NOT_FOUND
         }
     }
