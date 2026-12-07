@@ -1,7 +1,11 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.ActionCost
+import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.startCombat
+import com.dndstats.domain.withSlot
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -40,5 +44,26 @@ class UseFeatureTest {
 
         every { store.get(id) } returns null
         assertEquals(UseFeature.Output.NotFound, useFeature.execute(UseFeature.Input(id, actionSurge.id)))
+    }
+
+    @Test
+    fun `in combat, using a feature ticks its slot`() {
+        val secondWind = actionSurge.copy(actionCost = ActionCost.BONUS_ACTION)
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(secondWind).startCombat())
+
+        assertEquals(UseFeature.Output.Used, useFeature.execute(UseFeature.Input(id, secondWind.id)))
+        assertEquals(true, saved().playState.combat?.bonusUsed)
+        assertEquals(1, saved().playState.spent(secondWind.id))
+    }
+
+    @Test
+    fun `in combat, a spent slot stops the feature from being used`() {
+        val secondWind = actionSurge.copy(actionCost = ActionCost.BONUS_ACTION)
+        every {
+            store.get(id)
+        } returns checkNotNull(ariaForPlay.addFeature(secondWind).startCombat().withSlot(TurnSlot.BONUS_ACTION, true))
+
+        assertEquals(UseFeature.Output.SlotSpent, useFeature.execute(UseFeature.Input(id, secondWind.id)))
+        verify(exactly = 0) { store.update(any(), any()) }
     }
 }

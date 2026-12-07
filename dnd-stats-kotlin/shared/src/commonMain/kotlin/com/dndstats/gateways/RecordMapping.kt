@@ -5,6 +5,7 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
@@ -48,6 +49,12 @@ internal fun Character.toRow(): Character_record {
         concentrating = if (playState.concentration != null) 1L else 0L,
         concentration_label = playState.concentration?.label,
         speed = info.speed.toLong(),
+        in_combat = flag(playState.combat != null),
+        combat_round = (playState.combat?.round ?: 1).toLong(),
+        action_used = flag(playState.combat?.actionUsed == true),
+        bonus_used = flag(playState.combat?.bonusUsed == true),
+        reaction_used = flag(playState.combat?.reactionUsed == true),
+        feet_moved = (playState.combat?.feetMoved ?: 0).toLong(),
     )
 }
 
@@ -64,10 +71,20 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
             conditions = children.conditions.map { Condition.valueOf(it) }.toSet(),
             exhaustionLevel = exhaustion_level.toInt(),
             concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
+            combat = combat(),
             spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },
         ),
     )
 }
+
+private fun flag(value: Boolean): Long = if (value) 1L else 0L
+
+private fun Character_record.combat(): Combat? =
+    if (in_combat == 0L) {
+        null
+    } else {
+        Combat(combat_round.toInt(), action_used != 0L, bonus_used != 0L, reaction_used != 0L, feet_moved.toInt())
+    }
 
 private fun Character_record.details() = CharacterDetails(
     name = name,

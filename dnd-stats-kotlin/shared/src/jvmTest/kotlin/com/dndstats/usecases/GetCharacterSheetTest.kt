@@ -5,6 +5,7 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.Feature
@@ -102,6 +103,15 @@ class GetCharacterSheetTest {
             listOf(GetCharacterSheet.FeatureSummary(surge.id, "Action Surge", "Free", "Fixed", 2, "Charisma", "Short rest", 2, 1)),
             features,
         )
+    }
+
+    @Test
+    fun `exposes combat state`() {
+        every { store.get(any()) } returns mockCharacter.withPlayState(PlayState(combat = Combat(round = 2, bonusUsed = true)))
+
+        val sheet = assertIs<GetCharacterSheet.Output.Found>(getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))).sheet
+
+        assertEquals(CombatState(2, actionUsed = false, bonusUsed = true, reactionUsed = false, feetMoved = 0), sheet.combat)
     }
 
     @Test

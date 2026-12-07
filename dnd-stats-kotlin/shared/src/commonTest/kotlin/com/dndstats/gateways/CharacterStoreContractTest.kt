@@ -5,6 +5,7 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
@@ -286,6 +287,18 @@ abstract class CharacterStoreContractTest {
         val edited = character.removeFeature(inspiration.id).restoreUse(surge)
         store.update(id, edited)
         assertEquals(edited, store.get(id))
+    }
+
+    @Test
+    fun `combat state round trips and survives updates`() {
+        val store = createStore()
+        val fighting = PlayState(combat = Combat(round = 3, actionUsed = true, reactionUsed = true, feetMoved = 15))
+        val id = store.save(createCharacter("Aria").withPlayState(fighting))
+
+        assertEquals(fighting, assertNotNull(store.get(id)).playState)
+
+        store.update(id, createCharacter("Aria"))
+        assertEquals(null, assertNotNull(store.get(id)).playState.combat)
     }
 
     @Test

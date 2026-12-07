@@ -2,8 +2,10 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Tick
 import com.dndstats.domain.feature
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.tick
 import kotlin.uuid.Uuid
 
 class UseFeature(private val store: CharacterStore) {
@@ -13,6 +15,8 @@ class UseFeature(private val store: CharacterStore) {
         data object Used : Output
 
         data object NoUsesLeft : Output
+
+        data object SlotSpent : Output
 
         data object NotFound : Output
     }
@@ -25,6 +29,10 @@ class UseFeature(private val store: CharacterStore) {
 
     private fun spend(characterId: Uuid, character: Character, feature: Feature): Output {
         val spent = character.spendUse(feature) ?: return Output.NoUsesLeft
-        return if (store.update(characterId, spent)) Output.Used else Output.NotFound
+        val ticked = when (val tick = spent.tick(feature.actionCost)) {
+            Tick.SlotSpent -> return Output.SlotSpent
+            is Tick.Ticked -> tick.character
+        }
+        return if (store.update(characterId, ticked)) Output.Used else Output.NotFound
     }
 }

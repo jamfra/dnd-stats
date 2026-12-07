@@ -1,0 +1,6 @@
+ALTER TABLE character_record ADD COLUMN in_combat INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_record ADD COLUMN combat_round INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE character_record ADD COLUMN action_used INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_record ADD COLUMN bonus_used INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_record ADD COLUMN reaction_used INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE character_record ADD COLUMN feet_moved INTEGER NOT NULL DEFAULT 0;

@@ -14,6 +14,7 @@ data class Character(
         require(playState.damageTaken <= hitpoints()) {
             "Damage taken ${playState.damageTaken} exceeds max hit points ${hitpoints()}"
         }
+        require((playState.combat?.feetMoved ?: 0) <= details.speed) { "Feet moved exceeds speed ${details.speed}" }
         require(playState.spentUses.all { (id, spent) -> features.any { it.id == id && spent <= it.maxUses(details) } }) {
             "Spent uses ${playState.spentUses} do not match the features"
         }
@@ -54,7 +55,12 @@ data class Character(
 
     fun withDetails(details: CharacterDetails): Character {
         val damageTaken = playState.damageTaken.coerceAtMost(maxHitPoints(details))
-        val clamped = playState.copy(damageTaken = damageTaken, spentUses = clampSpentUses(playState.spentUses, features, details))
+        val combat = playState.combat?.let { it.copy(feetMoved = it.feetMoved.coerceAtMost(details.speed)) }
+        val clamped = playState.copy(
+            damageTaken = damageTaken,
+            spentUses = clampSpentUses(playState.spentUses, features, details),
+            combat = combat,
+        )
         return copy(details = details, playState = clamped)
     }
 

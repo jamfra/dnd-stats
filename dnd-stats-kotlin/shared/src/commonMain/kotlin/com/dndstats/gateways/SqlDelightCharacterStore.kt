@@ -43,6 +43,12 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             concentrating = row.concentrating,
             concentration_label = row.concentration_label,
             speed = row.speed,
+            in_combat = row.in_combat,
+            combat_round = row.combat_round,
+            action_used = row.action_used,
+            bonus_used = row.bonus_used,
+            reaction_used = row.reaction_used,
+            feet_moved = row.feet_moved,
         )
         insertChildren(id, character)
         id
@@ -100,6 +106,12 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             concentrating = row.concentrating,
             concentration_label = row.concentration_label,
             speed = row.speed,
+            in_combat = row.in_combat,
+            combat_round = row.combat_round,
+            action_used = row.action_used,
+            bonus_used = row.bonus_used,
+            reaction_used = row.reaction_used,
+            feet_moved = row.feet_moved,
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0

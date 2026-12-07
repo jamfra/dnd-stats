@@ -39,6 +39,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val weapons: List<WeaponSummary> = emptyList(),
         val conditions: ActiveConditions = ActiveConditions(),
         val features: List<FeatureSummary> = emptyList(),
+        val combat: CombatState? = null,
     )
 
     data class FeatureSummary(
@@ -115,6 +116,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             weapons = weapons().map { attackWith(it).toWeaponSummary() },
             conditions = playState.activeConditions(),
             features = features.map { it.toSummary(this) },
+            combat = playState.combat?.toState(),
         )
     }
 

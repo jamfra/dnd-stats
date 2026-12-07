@@ -9,6 +9,7 @@ data class PlayState(
     val exhaustionLevel: Int = 0,
     val concentration: Concentration? = null,
     val spentUses: Map<Uuid, Int> = emptyMap(),
+    val combat: Combat? = null,
 ) {
     init {
         require(exhaustionLevel in ExhaustionLevel.RANGE) {
