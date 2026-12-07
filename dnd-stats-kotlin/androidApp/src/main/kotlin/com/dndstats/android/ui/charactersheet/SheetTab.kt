@@ -4,5 +4,5 @@ enum class SheetTab(val title: String) {
     ACTIONS("Actions"),
     STATS("Stats"),
     SPELLS("Spells"),
-    WEAPONS("Weapons"),
+    GEAR("Gear"),
 }

@@ -17,6 +17,7 @@ import com.dndstats.android.ui.components.Label
 import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerRow
+import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.ruleAbove
 import com.dndstats.android.ui.components.signed
@@ -24,13 +25,23 @@ import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.GetCharacterSheet
 
 @Composable
-fun WeaponsTab(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions, modifier: Modifier = Modifier) {
+fun GearTab(sheet: GetCharacterSheet.CharacterSheet, weapons: WeaponActions, items: ItemActions, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
             .padding(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        SectionHeader("Weapons")
+        WeaponsSection(sheet, weapons)
+        SectionHeader("Items")
+        ItemsSection(sheet.items, items)
+    }
+}
+
+@Composable
+private fun WeaponsSection(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (sheet.weapons.isEmpty()) {
             Text("No weapons yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
         } else {

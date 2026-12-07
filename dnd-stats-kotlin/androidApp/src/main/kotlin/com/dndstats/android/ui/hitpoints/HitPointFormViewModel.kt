@@ -3,14 +3,18 @@ package com.dndstats.android.ui.hitpoints
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dndstats.android.ui.ITEM_NOT_FOUND
+import com.dndstats.android.ui.SLOT_ALREADY_USED
 import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
+import com.dndstats.android.ui.noneLeft
 import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.Heal
 import com.dndstats.usecases.HitPointChange
 import com.dndstats.usecases.PreviewHitPoints
 import com.dndstats.usecases.TakeDamage
+import com.dndstats.usecases.UseItem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,8 +26,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
+data class HealingItem(val id: Uuid, val name: String, val average: Int)
+
 data class HitPointFormUiState(
     val change: HitPointChange,
+    val itemName: String? = null,
     val amount: String = "",
     val preview: String? = null,
     val validationErrors: List<String> = emptyList(),
@@ -38,18 +45,24 @@ class HitPointUseCases(
     val heal: Heal,
     val gainTemporaryHitPoints: GainTemporaryHitPoints,
     val previewHitPoints: PreviewHitPoints,
+    val useItem: UseItem,
 )
 
 class HitPointFormViewModel(
     private val useCases: HitPointUseCases,
     private val characterId: Uuid,
     change: HitPointChange,
+    private val item: HealingItem? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel(), HitPointFormActions {
 
-    private val _uiState = MutableStateFlow(HitPointFormUiState(change))
+    private val _uiState = MutableStateFlow(HitPointFormUiState(change, itemName = item?.name))
     val uiState: StateFlow<HitPointFormUiState> = _uiState.asStateFlow()
     private var previewJob: Job? = null
+
+    init {
+        if (item != null) onAmountChange(item.average.toString())
+    }
 
     override fun onAmountChange(value: String) = edit { it.copy(amount = value, validationErrors = emptyList()) }
 
@@ -78,7 +91,19 @@ class HitPointFormViewModel(
         }
     }
 
-    private fun save(change: HitPointChange, amount: Int): List<String> = when (change) {
+    private fun save(change: HitPointChange, amount: Int): List<String> =
+        if (item != null) useItem(item, amount) else changeHitPoints(change, amount)
+
+    private fun useItem(item: HealingItem, amount: Int): List<String> =
+        when (val output = useCases.useItem.execute(UseItem.Input(characterId, item.id, amount))) {
+            UseItem.Output.Used -> emptyList()
+            is UseItem.Output.Invalid -> output.errors.map { it.message() }
+            UseItem.Output.NoneLeft -> listOf(noneLeft(item.name))
+            UseItem.Output.SlotSpent -> listOf(SLOT_ALREADY_USED)
+            UseItem.Output.NotUsable, UseItem.Output.NotFound -> listOf(ITEM_NOT_FOUND)
+        }
+
+    private fun changeHitPoints(change: HitPointChange, amount: Int): List<String> = when (change) {
         HitPointChange.DAMAGE -> when (val output = useCases.takeDamage.execute(TakeDamage.Input(characterId, amount))) {
             TakeDamage.Output.Applied -> emptyList()
             is TakeDamage.Output.Invalid -> output.errors.map { it.message() }
@@ -103,9 +128,10 @@ class HitPointFormViewModel(
         private val useCases: HitPointUseCases,
         private val characterId: Uuid,
         private val change: HitPointChange,
+        private val item: HealingItem?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T = HitPointFormViewModel(useCases, characterId, change) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = HitPointFormViewModel(useCases, characterId, change, item) as T
     }
 }
 

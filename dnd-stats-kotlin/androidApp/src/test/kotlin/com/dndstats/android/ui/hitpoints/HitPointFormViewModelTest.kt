@@ -3,14 +3,17 @@ package com.dndstats.android.ui.hitpoints
 import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.Heal
 import com.dndstats.usecases.HitPointChange
+import com.dndstats.usecases.ItemInput
 import com.dndstats.usecases.PreviewHitPoints
 import com.dndstats.usecases.TakeDamage
+import com.dndstats.usecases.UseItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -52,15 +55,17 @@ class HitPointFormViewModelTest {
         assertEquals(emptyList(), io.violations)
     }
 
-    private fun viewModel(change: HitPointChange) = HitPointFormViewModel(
+    private fun viewModel(change: HitPointChange, item: HealingItem? = null) = HitPointFormViewModel(
         HitPointUseCases(
             TakeDamage(io.guard(store)),
             Heal(io.guard(store)),
             GainTemporaryHitPoints(io.guard(store)),
             PreviewHitPoints(io.guard(store)),
+            UseItem(io.guard(store)),
         ),
         characterId,
         change,
+        item,
         io.dispatcher,
     )
 
@@ -160,5 +165,27 @@ class HitPointFormViewModelTest {
         advanceUntilIdle()
 
         assertNull(vm.uiState.value.preview)
+    }
+
+    @Test
+    fun `using a healing item starts at its average and heals by what was rolled`() = runTest {
+        val potionId = (
+            AddItem(store).execute(AddItem.Input(characterId, ItemInput("Potion of healing", 2, "Action", 2, 4, 2)))
+                as AddItem.Output.Added
+            ).itemId
+        applyAmount(viewModel(HitPointChange.DAMAGE), "9")
+        val vm = viewModel(HitPointChange.HEALING, HealingItem(potionId, "Potion of healing", 7))
+        advanceUntilIdle()
+        assertEquals("7", vm.uiState.value.amount)
+        assertEquals("Potion of healing", vm.uiState.value.itemName)
+        assertEquals("2 → 9", vm.uiState.value.preview)
+
+        applyAmount(vm, "5")
+
+        assertTrue(vm.uiState.value.applied)
+        assertEquals(Triple(7, 11, 0), hitPoints())
+        val potion = assertIs<GetCharacterSheet.Output.Found>(GetCharacterSheet(store).execute(GetCharacterSheet.Input(characterId)))
+            .sheet.items.single()
+        assertEquals(1, potion.count)
     }
 }

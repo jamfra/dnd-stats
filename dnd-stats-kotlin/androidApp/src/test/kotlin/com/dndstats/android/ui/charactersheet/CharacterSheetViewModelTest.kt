@@ -7,7 +7,9 @@ import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.AddFeature
+import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.CreateCharacter
@@ -16,6 +18,7 @@ import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.ItemInput
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.RestoreSpellSlot
@@ -30,6 +33,7 @@ import com.dndstats.usecases.StartTurn
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
+import com.dndstats.usecases.UseItem
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,7 +78,13 @@ class CharacterSheetViewModelTest {
     private fun sheetViewModel(id: Uuid) = CharacterSheetViewModel(
         SheetUseCases(
             GetCharacterSheet(io.guard(store)),
-            WeaponUseCases(DeleteWeapon(io.guard(store)), EquipWeapon(io.guard(store)), UnequipWeapon(io.guard(store))),
+            GearUseCases(
+                DeleteWeapon(io.guard(store)),
+                EquipWeapon(io.guard(store)),
+                UnequipWeapon(io.guard(store)),
+                UseItem(io.guard(store)),
+                AdjustItemCount(io.guard(store)),
+            ),
             ConditionUseCases(
                 AddCondition(io.guard(store)),
                 RemoveCondition(io.guard(store)),
@@ -443,15 +453,15 @@ class CharacterSheetViewModelTest {
         advanceUntilIdle()
         assertEquals(SheetTab.ACTIONS, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
         assertEquals(
-            listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.WEAPONS),
+            listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.GEAR),
             assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).tabs
         )
 
-        viewModel.selectTab(SheetTab.WEAPONS)
+        viewModel.selectTab(SheetTab.GEAR)
         viewModel.loadSheet()
         advanceUntilIdle()
 
-        assertEquals(SheetTab.WEAPONS, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
+        assertEquals(SheetTab.GEAR, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).selectedTab)
     }
 
     @Test
@@ -581,7 +591,7 @@ class CharacterSheetViewModelTest {
 
         assertFalse(SheetTab.SPELLS in assertIs<CharacterSheetUiState.Success>(fighter.uiState.value).tabs)
         val wizardState = assertIs<CharacterSheetUiState.Success>(wizard.uiState.value)
-        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.SPELLS, SheetTab.WEAPONS), wizardState.tabs)
+        assertEquals(listOf(SheetTab.ACTIONS, SheetTab.STATS, SheetTab.SPELLS, SheetTab.GEAR), wizardState.tabs)
         assertEquals(13, wizardState.sheet.spellcasting?.saveDc)
         assertEquals(5, wizardState.sheet.spellcasting?.attackBonus)
 
@@ -606,5 +616,60 @@ class CharacterSheetViewModelTest {
         advanceUntilIdle()
         val restored = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
         assertEquals(GetCharacterSheet.SlotSummary(2, 2, 1), restored?.last())
+    }
+
+    private fun addItem(id: Uuid, input: ItemInput): Uuid {
+        val output = AddItem(store).execute(AddItem.Input(id, input))
+        return assertIs<AddItem.Output.Added>(output).itemId
+    }
+
+    private fun TestScope.itemsOf(viewModel: CharacterSheetViewModel): List<GetCharacterSheet.ItemSummary> {
+        advanceUntilIdle()
+        return assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.items
+    }
+
+    @Test
+    fun `plus and minus change an item's count within range`() = runTest {
+        val id = newCharacterId()
+        val rope = addItem(id, ItemInput("Rope", 1))
+        val viewModel = sheetViewModel(id)
+
+        viewModel.items.adjust(rope, 1)
+        assertEquals(2, itemsOf(viewModel).single().count)
+
+        viewModel.items.adjust(rope, -1)
+        viewModel.items.adjust(rope, -1)
+        viewModel.items.adjust(rope, -1)
+        assertEquals(0, itemsOf(viewModel).single().count)
+    }
+
+    @Test
+    fun `using an item without healing counts it down and ticks its slot in combat`() = runTest {
+        val id = newCharacterId()
+        val torch = addItem(id, ItemInput("Torch", 2, "Bonus action"))
+        val viewModel = sheetViewModel(id)
+        viewModel.combat.startCombat()
+        advanceUntilIdle()
+
+        viewModel.items.use(torch)
+
+        assertEquals(1, itemsOf(viewModel).single().count)
+        assertEquals(true, combatOf(viewModel)?.bonusUsed)
+    }
+
+    @Test
+    fun `items with an action cost and some left appear in the actions tab`() = runTest {
+        val id = newCharacterId()
+        addItem(id, ItemInput("Potion of healing", 2, "Action", 2, 4, 2))
+        addItem(id, ItemInput("Empty flask", 0, "Action"))
+        addItem(id, ItemInput("Rope", 1))
+
+        val sections = sectionsOf(sheetViewModel(id))
+
+        assertEquals(listOf(ActionEconomy.ACTION), sections.map { it.economy })
+        val row = assertIs<ActionRow.Item>(sections.single().rows.single())
+        assertEquals("Potion of healing", row.item.name)
+        assertEquals("2d4 + 2", row.item.healing)
+        assertEquals(7, row.item.healingAverage)
     }
 }

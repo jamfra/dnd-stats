@@ -3,21 +3,26 @@ package com.dndstats.android
 import com.dndstats.android.ui.charactersheet.CombatUseCases
 import com.dndstats.android.ui.charactersheet.ConditionUseCases
 import com.dndstats.android.ui.charactersheet.FeatureUseCases
+import com.dndstats.android.ui.charactersheet.GearUseCases
 import com.dndstats.android.ui.charactersheet.SheetUseCases
 import com.dndstats.android.ui.charactersheet.SpellUseCases
-import com.dndstats.android.ui.charactersheet.WeaponUseCases
 import com.dndstats.android.ui.featureform.FeatureFormUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
+import com.dndstats.android.ui.itemform.ItemFormUseCases
 import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.AddFeature
+import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.DeleteFeature
+import com.dndstats.usecases.DeleteItem
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.EditFeature
+import com.dndstats.usecases.EditItem
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
@@ -29,6 +34,7 @@ import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewFeature
 import com.dndstats.usecases.PreviewHitPoints
+import com.dndstats.usecases.PreviewItem
 import com.dndstats.usecases.RemoveCondition
 import com.dndstats.usecases.RestoreFeatureUse
 import com.dndstats.usecases.RestoreSpellSlot
@@ -43,6 +49,7 @@ import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.TakeDamage
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
+import com.dndstats.usecases.UseItem
 
 /**
  * Manual dependency container following hexagonal architecture:
@@ -64,7 +71,7 @@ class AppContainer(store: CharacterStore) {
     val previewCharacter = PreviewCharacter()
     val sheet = SheetUseCases(
         getCharacterSheet,
-        WeaponUseCases(deleteWeapon, equipWeapon, unequipWeapon),
+        GearUseCases(deleteWeapon, equipWeapon, unequipWeapon, UseItem(store), AdjustItemCount(store)),
         ConditionUseCases(
             AddCondition(store),
             RemoveCondition(store),
@@ -83,6 +90,13 @@ class AppContainer(store: CharacterStore) {
         PreviewFeature(store),
         getCharacterSheet,
     )
-    val hitPoints =
-        HitPointUseCases(TakeDamage(store), Heal(store), GainTemporaryHitPoints(store), PreviewHitPoints(store))
+    val hitPoints = HitPointUseCases(
+        TakeDamage(store),
+        Heal(store),
+        GainTemporaryHitPoints(store),
+        PreviewHitPoints(store),
+        UseItem(store),
+    )
+    val itemForm =
+        ItemFormUseCases(AddItem(store), EditItem(store), DeleteItem(store), PreviewItem(), getCharacterSheet)
 }

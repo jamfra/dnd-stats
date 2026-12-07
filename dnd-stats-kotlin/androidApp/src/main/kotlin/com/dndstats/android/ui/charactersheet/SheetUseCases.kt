@@ -1,6 +1,7 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.usecases.AddCondition
+import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
@@ -13,6 +14,7 @@ import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
+import com.dndstats.usecases.UseItem
 
 class ConditionUseCases(
     val addCondition: AddCondition,
@@ -22,11 +24,17 @@ class ConditionUseCases(
     val stopConcentrating: StopConcentrating,
 )
 
-class WeaponUseCases(val deleteWeapon: DeleteWeapon, val equipWeapon: EquipWeapon, val unequipWeapon: UnequipWeapon)
+class GearUseCases(
+    val deleteWeapon: DeleteWeapon,
+    val equipWeapon: EquipWeapon,
+    val unequipWeapon: UnequipWeapon,
+    val useItem: UseItem,
+    val adjustItemCount: AdjustItemCount,
+)
 
 class SheetUseCases(
     val getCharacterSheet: GetCharacterSheet,
-    val weapons: WeaponUseCases,
+    val gear: GearUseCases,
     val conditions: ConditionUseCases,
     val features: FeatureUseCases,
     val combat: CombatUseCases,

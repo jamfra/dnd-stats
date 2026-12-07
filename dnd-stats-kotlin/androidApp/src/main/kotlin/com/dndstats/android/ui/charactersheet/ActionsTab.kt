@@ -69,7 +69,7 @@ private fun CombatButtons(actions: CombatActions) {
 @Composable
 private fun EmptyActions(actions: SheetActions) {
     Text("Nothing to do yet. Equip a weapon or add a feature.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-    TextButton(onClick = { actions.onSelectTab(SheetTab.WEAPONS) }) { Text("Equip a weapon") }
+    TextButton(onClick = { actions.onSelectTab(SheetTab.GEAR) }) { Text("Equip a weapon") }
     TextButton(onClick = actions.features.onAdd) { Text("Add feature") }
 }
 
@@ -107,6 +107,15 @@ private fun ActionRowItem(row: ActionRow, section: ActionSection, combat: Combat
             Text(signed(row.attackBonus), style = LedgerText.number)
         }
         is ActionRow.Feature -> FeatureRow(row.feature, actions.features, showDivider, usable = !section.spent)
+        is ActionRow.Item -> LedgerRow(
+            title = row.item.name,
+            detail = itemDetail(row.item),
+            onClick = { actions.items.onEdit(row.item.id) },
+            showDivider = showDivider,
+        ) {
+            Text("×${row.item.count}", style = LedgerText.number)
+            ItemUseButton(row.item, actions.items, enabled = !section.spent)
+        }
     }
 }
 

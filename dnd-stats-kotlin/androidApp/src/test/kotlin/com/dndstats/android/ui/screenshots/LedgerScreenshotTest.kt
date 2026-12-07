@@ -17,6 +17,7 @@ import com.dndstats.android.ui.charactersheet.CharacterSheetUiState
 import com.dndstats.android.ui.charactersheet.SheetTab
 import com.dndstats.android.ui.featureform.FeatureFormContent
 import com.dndstats.android.ui.hitpoints.HitPointFormContent
+import com.dndstats.android.ui.itemform.ItemFormContent
 import com.dndstats.android.ui.theme.DndStatsTheme
 import com.dndstats.android.ui.weaponform.WeaponFormContent
 import com.dndstats.usecases.GetCharacterSheet
@@ -59,13 +60,13 @@ class LedgerScreenshotTest {
     }
 
     @Test
-    fun `sheet weapons tab with an equipped weapon`() = capture("sheet_weapons_equipped") {
-        sheet(SampleData.brakka, SheetTab.WEAPONS)
+    fun `sheet gear tab with an equipped weapon and items`() = capture("sheet_gear_equipped") {
+        sheet(SampleData.brakka, SheetTab.GEAR)
     }
 
     @Test
-    fun `sheet weapons tab with nothing equipped`() = capture("sheet_weapons_unequipped") {
-        sheet(SampleData.brakkaUnequipped, SheetTab.WEAPONS)
+    fun `sheet gear tab with nothing equipped`() = capture("sheet_gear_unequipped") {
+        sheet(SampleData.brakkaUnequipped, SheetTab.GEAR)
     }
 
     @Test
@@ -104,10 +105,29 @@ class LedgerScreenshotTest {
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
     @Test
+    fun `item form bottom sheet with the healing preview`() {
+        compose.setContent {
+            DndStatsTheme {
+                sheet(SampleData.brakka, SheetTab.GEAR)
+                ModalBottomSheet(
+                    onDismissRequest = {},
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    shape = RectangleShape,
+                ) {
+                    ItemFormContent(SampleData.itemForm, SampleData.itemFormActions)
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/item_form.png")
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
+    @Test
     fun `weapon form bottom sheet with the preview bar`() {
         compose.setContent {
             DndStatsTheme {
-                sheet(SampleData.brakka, SheetTab.WEAPONS)
+                sheet(SampleData.brakka, SheetTab.GEAR)
                 ModalBottomSheet(
                     onDismissRequest = {},
                     sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

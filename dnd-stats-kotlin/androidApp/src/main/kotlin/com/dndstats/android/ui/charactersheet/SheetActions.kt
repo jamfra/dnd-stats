@@ -1,5 +1,6 @@
 package com.dndstats.android.ui.charactersheet
 
+import com.dndstats.usecases.GetCharacterSheet
 import kotlin.uuid.Uuid
 
 class WeaponActions(
@@ -16,6 +17,13 @@ class FeatureActions(
     val onRestore: (Uuid) -> Unit,
 )
 
+class ItemActions(
+    val onAdd: () -> Unit,
+    val onEdit: (Uuid) -> Unit,
+    val onUse: (GetCharacterSheet.ItemSummary) -> Unit,
+    val onAdjust: (Uuid, Int) -> Unit,
+)
+
 class SpellActions(val onSpend: (Int) -> Unit, val onRestore: (Int) -> Unit)
 
 class HitPointActions(val onDamage: () -> Unit, val onHeal: () -> Unit)
@@ -27,5 +35,6 @@ class SheetActions(
     val weapons: WeaponActions,
     val features: FeatureActions,
     val spells: SpellActions,
+    val items: ItemActions,
     val onSelectTab: (SheetTab) -> Unit,
 )

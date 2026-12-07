@@ -61,12 +61,22 @@ fun HitPointFormContent(uiState: HitPointFormUiState, actions: HitPointFormActio
             .navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(if (uiState.isDamage) "Take damage" else "Heal", style = MaterialTheme.typography.titleLarge)
-        if (!uiState.isDamage) {
+        val title = when {
+            uiState.itemName != null -> "Use ${uiState.itemName}"
+            uiState.isDamage -> "Take damage"
+            else -> "Heal"
+        }
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        if (!uiState.isDamage && uiState.itemName == null) {
             SegmentedControl(HEAL_OPTIONS, uiState.change, actions::onChangeTypeChange, Modifier.fillMaxWidth())
         }
         Column {
-            FormTextField(uiState.amount, actions::onAmountChange, "Amount", numeric = true)
+            FormTextField(
+                uiState.amount,
+                actions::onAmountChange,
+                if (uiState.itemName != null) "Amount healed" else "Amount",
+                numeric = true
+            )
             ValidationErrors(uiState.validationErrors)
         }
         uiState.preview?.let { PreviewBar(label = "Hit points", value = it) }

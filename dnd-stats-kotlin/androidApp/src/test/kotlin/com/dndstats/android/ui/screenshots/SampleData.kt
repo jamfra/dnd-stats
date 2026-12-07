@@ -9,6 +9,7 @@ import com.dndstats.android.ui.charactersheet.ConditionActions
 import com.dndstats.android.ui.charactersheet.ConditionChip
 import com.dndstats.android.ui.charactersheet.FeatureActions
 import com.dndstats.android.ui.charactersheet.HitPointActions
+import com.dndstats.android.ui.charactersheet.ItemActions
 import com.dndstats.android.ui.charactersheet.PlayActions
 import com.dndstats.android.ui.charactersheet.SheetActions
 import com.dndstats.android.ui.charactersheet.SpellActions
@@ -17,6 +18,8 @@ import com.dndstats.android.ui.featureform.FeatureFormActions
 import com.dndstats.android.ui.featureform.FeatureFormUiState
 import com.dndstats.android.ui.hitpoints.HitPointFormActions
 import com.dndstats.android.ui.hitpoints.HitPointFormUiState
+import com.dndstats.android.ui.itemform.ItemFormActions
+import com.dndstats.android.ui.itemform.ItemFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
 import com.dndstats.usecases.ActiveConditions
@@ -25,6 +28,7 @@ import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
 import com.dndstats.usecases.GetCharacterSheet.FeatureSummary
+import com.dndstats.usecases.GetCharacterSheet.ItemSummary
 import com.dndstats.usecases.GetCharacterSheet.SlotSummary
 import com.dndstats.usecases.GetCharacterSheet.SpellcastingSummary
 import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
@@ -33,6 +37,7 @@ import com.dndstats.usecases.ListCharacters.CharacterSummary
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewFeature
+import com.dndstats.usecases.PreviewItem
 import com.dndstats.usecases.Slot
 import kotlin.uuid.Uuid
 
@@ -81,6 +86,11 @@ object SampleData {
             FeatureSummary(id(22), "Second Wind", "Bonus action", "Fixed", 1, "Charisma", "Short rest", 1, 1),
             FeatureSummary(id(23), "Indomitable", "Free", "Fixed", 1, "Charisma", "Long rest", 1, 1),
             FeatureSummary(id(24), "Superiority Dice", "Free", "Fixed", 4, "Charisma", "Short rest", 4, 2),
+        ),
+        items = listOf(
+            ItemSummary(id(31), "Potion of healing", 2, "Action", "2d4 + 2", 7, 2, 4, 2),
+            ItemSummary(id(32), "Crossbow bolts", 18, null, null, null, null, null, null),
+            ItemSummary(id(33), "Rope (50 ft)", 1, null, null, null, null, null, null),
         ),
     )
 
@@ -171,6 +181,7 @@ object SampleData {
         weapons = WeaponActions({}, {}, {}, {}),
         features = FeatureActions({}, {}, {}, {}),
         spells = SpellActions({}, {}),
+        items = ItemActions({}, {}, {}, { _, _ -> }),
         onSelectTab = {},
     )
 
@@ -205,6 +216,30 @@ object SampleData {
         characterName = "Brakka Stonehelm",
         preview = PreviewFeature.Output.Preview(1, "Short rest"),
     )
+
+    val itemForm = ItemFormUiState(
+        name = "Potion of healing",
+        count = "2",
+        actionCost = "Action",
+        heals = true,
+        healingDiceCount = "2",
+        healingDieSize = 4,
+        healingBonus = "2",
+        isEdit = true,
+        preview = PreviewItem.Output.Preview("2d4 + 2", 7),
+    )
+
+    val itemFormActions = object : ItemFormActions {
+        override fun onNameChange(value: String) = Unit
+        override fun onCountChange(value: String) = Unit
+        override fun onActionCostChange(value: String?) = Unit
+        override fun onHealsChange(value: Boolean) = Unit
+        override fun onHealingDiceCountChange(value: String) = Unit
+        override fun onHealingDieSizeChange(value: Int) = Unit
+        override fun onHealingBonusChange(value: String) = Unit
+        override fun submit() = Unit
+        override fun delete() = Unit
+    }
 
     val featureFormActions = object : FeatureFormActions {
         override fun onNameChange(value: String) = Unit

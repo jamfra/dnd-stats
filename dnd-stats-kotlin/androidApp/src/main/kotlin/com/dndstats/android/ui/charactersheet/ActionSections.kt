@@ -18,6 +18,8 @@ sealed interface ActionRow {
     data class OpportunityAttack(val weapon: String, val attackBonus: Int) : ActionRow
 
     data class Feature(val feature: GetCharacterSheet.FeatureSummary) : ActionRow
+
+    data class Item(val item: GetCharacterSheet.ItemSummary) : ActionRow
 }
 
 data class ActionSection(val economy: ActionEconomy, val rows: List<ActionRow>, val spent: Boolean = false)
@@ -40,7 +42,8 @@ fun GetCharacterSheet.CharacterSheet.actionSections(): List<ActionSection> {
             else -> emptyList()
         }
         val featureRows = features.filter { it.actionCost == economy.label }.map { ActionRow.Feature(it) }
+        val itemRows = items.filter { it.actionCost == economy.label && it.count > 0 }.map { ActionRow.Item(it) }
         val spent = economy.slot?.let { slot -> combat?.isUsed(slot) } ?: false
-        ActionSection(economy, weaponRows + featureRows, spent)
+        ActionSection(economy, weaponRows + featureRows + itemRows, spent)
     }.filter { it.rows.isNotEmpty() }
 }

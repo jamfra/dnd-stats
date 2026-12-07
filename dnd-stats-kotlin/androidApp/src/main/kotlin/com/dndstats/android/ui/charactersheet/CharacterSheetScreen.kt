@@ -31,8 +31,11 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.dndstats.android.ui.components.BackTopBar
 import com.dndstats.android.ui.featureform.FeatureFormSheet
 import com.dndstats.android.ui.featureform.FeatureFormViewModel
+import com.dndstats.android.ui.hitpoints.HealingItem
 import com.dndstats.android.ui.hitpoints.HitPointFormSheet
 import com.dndstats.android.ui.hitpoints.HitPointFormViewModel
+import com.dndstats.android.ui.itemform.ItemFormSheet
+import com.dndstats.android.ui.itemform.ItemFormViewModel
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import com.dndstats.usecases.GetCharacterSheet
@@ -41,13 +44,17 @@ import kotlin.uuid.Uuid
 
 private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
 
-private data class HitPointFormTarget(val change: HitPointChange, val key: String)
+private data class HitPointFormTarget(val change: HitPointChange, val item: HealingItem?, val key: String)
+
+private data class ItemFormTarget(val itemId: Uuid?, val key: String)
 
 private data class FeatureFormTarget(val featureId: Uuid?, val key: String)
 
 typealias WeaponFormViewModelProvider = @Composable (key: String, weaponId: Uuid?) -> WeaponFormViewModel
 
-typealias HitPointFormViewModelProvider = @Composable (key: String, change: HitPointChange) -> HitPointFormViewModel
+typealias HitPointFormViewModelProvider = @Composable (key: String, change: HitPointChange, item: HealingItem?) -> HitPointFormViewModel
+
+typealias ItemFormViewModelProvider = @Composable (key: String, itemId: Uuid?) -> ItemFormViewModel
 
 typealias FeatureFormViewModelProvider = @Composable (key: String, featureId: Uuid?) -> FeatureFormViewModel
 
@@ -55,6 +62,7 @@ class SheetFormProviders(
     val weaponForm: WeaponFormViewModelProvider,
     val hitPointForm: HitPointFormViewModelProvider,
     val featureForm: FeatureFormViewModelProvider,
+    val itemForm: ItemFormViewModelProvider,
 )
 
 @Composable
@@ -94,6 +102,19 @@ fun CharacterSheetScreen(
             onRestore = viewModel::restoreFeatureUse,
         ),
         spells = SpellActions(onSpend = viewModel::spendSlot, onRestore = viewModel::restoreSlot),
+        items = ItemActions(
+            onAdd = { openForms.openItem(null) },
+            onEdit = { openForms.openItem(it) },
+            onUse = { item ->
+                val average = item.healingAverage
+                if (average == null) {
+                    viewModel.items.use(item.id)
+                } else {
+                    openForms.openHitPoints(HitPointChange.HEALING, HealingItem(item.id, item.name, average))
+                }
+            },
+            onAdjust = viewModel.items::adjust,
+        ),
         onSelectTab = viewModel::selectTab,
     )
     CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
@@ -109,14 +130,19 @@ private class OpenForms {
     var weapon by mutableStateOf<WeaponFormTarget?>(null)
     var hitPoints by mutableStateOf<HitPointFormTarget?>(null)
     var feature by mutableStateOf<FeatureFormTarget?>(null)
+    var item by mutableStateOf<ItemFormTarget?>(null)
     private var opened = 0
 
     fun openWeapon(weaponId: Uuid?) {
         weapon = WeaponFormTarget(weaponId, nextKey("weapon-form"))
     }
 
-    fun openHitPoints(change: HitPointChange) {
-        hitPoints = HitPointFormTarget(change, nextKey("hit-point-form"))
+    fun openHitPoints(change: HitPointChange, item: HealingItem? = null) {
+        hitPoints = HitPointFormTarget(change, item, nextKey("hit-point-form"))
+    }
+
+    fun openItem(itemId: Uuid?) {
+        item = ItemFormTarget(itemId, nextKey("item-form"))
     }
 
     fun openFeature(featureId: Uuid?) {
@@ -136,10 +162,20 @@ private fun SheetFormHosts(openForms: OpenForms, forms: SheetFormProviders, view
     }
     openForms.hitPoints?.let { target ->
         HitPointFormSheet(
-            viewModel = forms.hitPointForm(target.key, target.change),
+            viewModel = forms.hitPointForm(target.key, target.change, target.item),
             onDismiss = { openForms.hitPoints = null },
             onApplied = {
                 openForms.hitPoints = null
+                viewModel.loadSheet()
+            },
+        )
+    }
+    openForms.item?.let { target ->
+        ItemFormSheet(
+            viewModel = forms.itemForm(target.key, target.itemId),
+            onDismiss = { openForms.item = null },
+            onSaved = {
+                openForms.item = null
                 viewModel.loadSheet()
             },
         )
@@ -216,7 +252,7 @@ private fun SheetContent(state: CharacterSheetUiState.Success, actions: SheetAct
                 SheetTab.ACTIONS -> ActionsTab(sheet, state.actionSections, actions)
                 SheetTab.STATS -> StatsTab(sheet)
                 SheetTab.SPELLS -> sheet.spellcasting?.let { SpellsTab(it, actions.spells) }
-                SheetTab.WEAPONS -> WeaponsTab(sheet, actions.weapons)
+                SheetTab.GEAR -> GearTab(sheet, actions.weapons, actions.items)
             }
         }
     }
