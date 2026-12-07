@@ -1,8 +1,9 @@
 package com.dndstats.android.ui.components
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,6 +85,8 @@ fun LedgerRow(
     detail: String?,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
     showDivider: Boolean = true,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -91,7 +94,7 @@ fun LedgerRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .let { if (onClick != null) it.clickable(onClick = onClick) else it }
+                .rowClicks(onClick, onLongClick, onLongClickLabel)
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -107,6 +110,14 @@ fun LedgerRow(
         if (showDivider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
+
+@OptIn(ExperimentalFoundationApi::class)
+private fun Modifier.rowClicks(onClick: (() -> Unit)?, onLongClick: (() -> Unit)?, onLongClickLabel: String?) =
+    if (onClick == null && onLongClick == null) {
+        this
+    } else {
+        combinedClickable(onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick ?: {})
+    }
 
 @Composable
 fun <T> SegmentedControl(

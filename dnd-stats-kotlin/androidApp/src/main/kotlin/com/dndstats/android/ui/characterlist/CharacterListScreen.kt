@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -116,11 +112,10 @@ private fun CharacterList(
                 title = character.name,
                 detail = "${character.species} ${character.characterClass} · Lv ${character.level}",
                 onClick = { onNavigateToSheet(character.id) },
+                onLongClick = { onDelete(character.id) },
+                onLongClickLabel = "Delete",
             ) {
                 Text("AC ${character.armourClass} · ${character.hitpoints}", style = LedgerText.smallNumber)
-                IconButton(onClick = { onDelete(character.id) }) {
-                    Icon(Icons.Outlined.Delete, contentDescription = "Delete ${character.name}")
-                }
             }
         }
     }
