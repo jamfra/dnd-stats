@@ -71,7 +71,7 @@ fun WeaponFormSheet(
             Text(if (uiState.isEdit) "Edit weapon" else "Add weapon", style = MaterialTheme.typography.titleLarge)
             ValidationErrors(uiState.validationErrors)
             WeaponFields(uiState, viewModel)
-            uiState.preview?.let { AttackPreviewBar(it) }
+            uiState.preview?.let { AttackPreviewBar(it, uiState.characterName) }
             SheetButtons(onSave = viewModel::submit, onDelete = onDelete, saving = uiState.isSubmitting)
         }
     }
@@ -108,7 +108,7 @@ private fun WeaponFields(uiState: WeaponFormUiState, viewModel: WeaponFormViewMo
 }
 
 @Composable
-private fun AttackPreviewBar(preview: PreviewAttack.Output.Preview) {
+private fun AttackPreviewBar(preview: PreviewAttack.Output.Preview, characterName: String?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -117,7 +117,11 @@ private fun AttackPreviewBar(preview: PreviewAttack.Output.Preview) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Label("With current stats", color = MaterialTheme.colorScheme.outlineVariant)
+        Label(
+            characterName?.let { "For $it" } ?: "With current stats",
+            color = MaterialTheme.colorScheme.outlineVariant,
+            modifier = Modifier.weight(1f, fill = false).padding(end = 12.dp),
+        )
         Text(
             "${signed(preview.attackBonus)} · ${damage(preview.damageDice, preview.damageBonus)}",
             style = LedgerText.number,

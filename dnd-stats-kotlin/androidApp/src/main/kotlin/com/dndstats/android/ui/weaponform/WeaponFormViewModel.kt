@@ -36,6 +36,7 @@ data class WeaponFormUiState(
     val isSubmitting: Boolean = false,
     val saved: Boolean = false,
     val preview: PreviewAttack.Output.Preview? = null,
+    val characterName: String? = null,
 )
 
 class WeaponFormViewModel(
@@ -53,24 +54,22 @@ class WeaponFormViewModel(
     private var previewJob: Job? = null
 
     init {
-        if (weaponId == null) {
-            refreshPreview()
-        } else {
-            viewModelScope.launch {
-                val output = runCatching {
-                    withContext(
-                        ioDispatcher
-                    ) { getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
-                }.getOrNull()
-                val weapon = when (output) {
-                    is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId }
-                    GetCharacterSheet.Output.NotFound, null -> null
-                }
-                _uiState.update { state ->
-                    weapon?.let { state.populatedFrom(it) } ?: state.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
-                }
-                if (weapon != null) refreshPreview()
+        if (weaponId == null) refreshPreview()
+        viewModelScope.launch {
+            val output = runCatching {
+                withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
+            }.getOrNull()
+            val sheet = (output as? GetCharacterSheet.Output.Found)?.sheet
+            if (weaponId == null) {
+                _uiState.update { it.copy(characterName = sheet?.name) }
+                return@launch
             }
+            val weapon = sheet?.weapons?.firstOrNull { it.id == weaponId }
+            _uiState.update { state ->
+                val loaded = state.copy(characterName = sheet?.name)
+                weapon?.let { loaded.populatedFrom(it) } ?: loaded.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
+            }
+            if (weapon != null) refreshPreview()
         }
     }
 

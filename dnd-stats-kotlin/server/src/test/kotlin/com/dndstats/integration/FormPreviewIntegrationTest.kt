@@ -89,6 +89,7 @@ class FormPreviewIntegrationTest {
 
         val form = client.page("/character/$id/weapons/$weaponId/edit")
 
+        assertEquals("For Aria", form.preview("for"))
         assertEquals("+5", form.preview("to-hit"))
         assertEquals("1d8 + 3 slashing", form.preview("damage"))
     }

@@ -65,10 +65,11 @@ private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWea
     get("/character/{id}/weapons/{weaponId}/edit") {
         val id = call.receiveUuid() ?: return@get
         val weaponId = call.receiveUuid("weaponId", label = "weapon") ?: return@get
-        val weapon = when (val output = getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
-            is GetCharacterSheet.Output.Found -> output.sheet.weapons.firstOrNull { it.id == weaponId }
+        val sheet = when (val output = getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
+            is GetCharacterSheet.Output.Found -> output.sheet
             GetCharacterSheet.Output.NotFound -> return@get call.respondCharacterNotFound(id)
-        } ?: return@get call.respondWeaponNotFound(weaponId)
+        }
+        val weapon = sheet.weapons.firstOrNull { it.id == weaponId } ?: return@get call.respondWeaponNotFound(weaponId)
         val values = WeaponFormValues.from(weapon)
         call.respondHtml(HttpStatusCode.OK) {
             weaponFormPage(
@@ -77,6 +78,7 @@ private fun Route.editWeaponRoutes(getCharacterSheet: GetCharacterSheet, editWea
                 title = "Edit Weapon",
                 values = values,
                 preview = previewAttack.of(id, values),
+                characterName = sheet.name,
             )
         }
     }

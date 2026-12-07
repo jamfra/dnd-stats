@@ -19,6 +19,7 @@ fun HTML.weaponFormPage(
     values: WeaponFormValues = WeaponFormValues(),
     errors: List<String> = emptyList(),
     preview: PreviewAttack.Output.Preview? = null,
+    characterName: String? = null,
 ) {
     page(title) {
         nav(classes = "topnav") { a(href = "/character/$characterId") { +"‹ Back to sheet" } }
@@ -33,7 +34,7 @@ fun HTML.weaponFormPage(
             segmentedField("ability", "Ability", ABILITY_OPTIONS, values.ability)
             segmentedField("magicBonus", "Magic bonus", MAGIC_BONUS_OPTIONS, values.magicBonus)
             proficientField(values.proficient)
-            if (preview != null) attackPreview(preview)
+            if (preview != null) attackPreview(preview, characterName)
             submitInput { value = "Save" }
         }
     }
@@ -63,8 +64,11 @@ private fun FlowContent.proficientField(proficient: Boolean) = div(classes = "fi
     fieldLabel("proficient", "Proficient")
 }
 
-private fun FlowContent.attackPreview(preview: PreviewAttack.Output.Preview) = div(classes = "preview") {
-    span(classes = "label") { +"With current stats" }
+private fun FlowContent.attackPreview(preview: PreviewAttack.Output.Preview, characterName: String?) = div(classes = "preview") {
+    span(classes = "label") {
+        attributes["data-preview"] = "for"
+        +(characterName?.let { "For $it" } ?: "With current stats")
+    }
     span(classes = "num") {
         span {
             attributes["data-preview"] = "to-hit"

@@ -105,6 +105,38 @@ class WeaponFormViewModelTest {
     }
 
     @Test
+    fun `add mode loads the character name for the preview`() = runTest {
+        val vm = viewModel()
+        assertNull(vm.uiState.value.characterName)
+        advanceUntilIdle()
+
+        assertEquals("Aria", vm.uiState.value.characterName)
+    }
+
+    @Test
+    fun `edit mode loads the character name with the weapon`() = runTest {
+        val weaponId = AddWeapon(store).execute(
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+        ).weaponId
+
+        val vm = viewModel(weaponId)
+        advanceUntilIdle()
+
+        assertEquals("Aria", vm.uiState.value.characterName)
+        assertEquals("Longsword", vm.uiState.value.name)
+    }
+
+    @Test
+    fun `unknown character leaves the name empty`() = runTest {
+        characterId = Uuid.random()
+
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        assertNull(vm.uiState.value.characterName)
+    }
+
+    @Test
     fun `edit mode previews the saved weapon`() = runTest {
         val weaponId = AddWeapon(store).execute(
             AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
