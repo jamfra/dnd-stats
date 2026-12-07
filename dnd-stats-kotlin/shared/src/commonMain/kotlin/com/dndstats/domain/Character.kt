@@ -8,6 +8,7 @@ data class Character(
     private val equippedWeaponId: Uuid? = null,
     val playState: PlayState = PlayState(),
     val features: List<Feature> = emptyList(),
+    val items: List<Item> = emptyList(),
 ) {
     init {
         require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }

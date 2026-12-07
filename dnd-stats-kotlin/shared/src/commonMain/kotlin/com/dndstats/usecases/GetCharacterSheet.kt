@@ -3,6 +3,7 @@ package com.dndstats.usecases
 import com.dndstats.domain.Attack
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Item
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Spellcasting
@@ -44,6 +45,19 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val features: List<FeatureSummary> = emptyList(),
         val combat: CombatState? = null,
         val spellcasting: SpellcastingSummary? = null,
+        val items: List<ItemSummary> = emptyList(),
+    )
+
+    data class ItemSummary(
+        val id: Uuid,
+        val name: String,
+        val count: Int,
+        val actionCost: String?,
+        val healing: String?,
+        val healingAverage: Int?,
+        val healingDiceCount: Int?,
+        val healingDieSize: Int?,
+        val healingBonus: Int?,
     )
 
     data class SpellcastingSummary(
@@ -133,6 +147,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             features = features.map { it.toSummary(this) },
             combat = playState.combat?.toState(),
             spellcasting = spellcasting()?.toSummary(),
+            items = items.map { it.toSummary() },
         )
     }
 
@@ -182,5 +197,17 @@ class GetCharacterSheet(private val store: CharacterStore) {
         pactMagic = pactMagic,
         recharge = if (pactMagic) Recharge.SHORT_REST.displayName else Recharge.LONG_REST.displayName,
         slots = slots.map { SlotSummary(it.level, it.max, it.remaining) },
+    )
+
+    private fun Item.toSummary() = ItemSummary(
+        id = id,
+        name = name,
+        count = count,
+        actionCost = actionCost?.displayName,
+        healing = healing?.toString(),
+        healingAverage = healing?.average(),
+        healingDiceCount = healing?.diceCount,
+        healingDieSize = healing?.dieSize,
+        healingBonus = healing?.bonus,
     )
 }

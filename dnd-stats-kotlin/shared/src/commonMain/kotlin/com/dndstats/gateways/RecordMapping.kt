@@ -11,6 +11,8 @@ import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Healing
+import com.dndstats.domain.Item
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
@@ -19,6 +21,7 @@ import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.gateways.db.Character_record
 import com.dndstats.gateways.db.Feature_record
+import com.dndstats.gateways.db.Item_record
 import com.dndstats.gateways.db.Weapon_record
 import kotlin.uuid.Uuid
 
@@ -65,6 +68,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
         details = details(),
         weapons = children.weapons.map { it.toDomain() },
         features = domainFeatures,
+        items = children.items.map { it.toDomain() },
         playState = PlayState(
             damageTaken = damage_taken.toInt(),
             temporaryHitPoints = temporary_hit_points.toInt(),
@@ -155,4 +159,26 @@ private fun Feature_record.toDomain() = Feature(
         else -> error("Unknown uses kind in database: $uses_kind")
     },
     recharge = Recharge.valueOf(recharge),
+)
+
+internal fun Item.toRecord(characterId: String) = Item_record(
+    seq = 0,
+    id = id.toString(),
+    character_id = characterId,
+    name = name,
+    count = count.toLong(),
+    action_cost = actionCost?.name,
+    healing_dice_count = healing?.diceCount?.toLong(),
+    healing_die_size = healing?.dieSize?.toLong(),
+    healing_bonus = healing?.bonus?.toLong(),
+)
+
+private fun Item_record.toDomain() = Item(
+    id = Uuid.parse(id),
+    name = name,
+    count = count.toInt(),
+    actionCost = action_cost?.let { ActionCost.valueOf(it) },
+    healing = healing_dice_count?.let {
+        Healing(it.toInt(), checkNotNull(healing_die_size).toInt(), checkNotNull(healing_bonus).toInt())
+    },
 )

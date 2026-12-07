@@ -1,0 +1,35 @@
+package com.dndstats.usecases
+
+import com.dndstats.domain.addItem
+import io.mockk.every
+import io.mockk.mockk
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import kotlin.uuid.Uuid
+
+class AdjustItemCountTest {
+
+    private val store = mockk<CharacterStore>()
+    private val adjustItemCount = AdjustItemCount(store)
+    private val id = Uuid.random()
+
+    @Test
+    fun `adds and removes one within range`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion))
+
+        assertEquals(AdjustItemCount.Output.Adjusted, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1)))
+        assertEquals(3, saved().items.single().count)
+
+        adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, -5))
+        assertEquals(0, saved().items.single().count)
+    }
+
+    @Test
+    fun `reports an unknown item or character`() {
+        every { store.get(id) } returns ariaForPlay
+        assertEquals(AdjustItemCount.Output.NotFound, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1)))
+
+        every { store.get(id) } returns null
+        assertEquals(AdjustItemCount.Output.NotFound, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1)))
+    }
+}

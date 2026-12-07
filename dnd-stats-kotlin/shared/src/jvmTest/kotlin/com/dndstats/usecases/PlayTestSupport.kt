@@ -6,6 +6,8 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Healing
+import com.dndstats.domain.Item
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
 import io.mockk.every
@@ -30,4 +32,14 @@ val actionSurge = Feature(
     ActionCost.FREE,
     UsesFormula.Fixed(2),
     Recharge.SHORT_REST,
+)
+
+val potionInput = ItemInput("Potion of healing", 2, "Action", 2, 4, 2)
+
+val potion = Item(
+    Uuid.parse("00000000-0000-0000-0000-0000000000b1"),
+    "Potion of healing",
+    2,
+    ActionCost.ACTION,
+    Healing(2, 4, 2),
 )

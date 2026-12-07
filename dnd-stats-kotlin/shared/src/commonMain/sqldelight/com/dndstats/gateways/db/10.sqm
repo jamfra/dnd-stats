@@ -1,0 +1,13 @@
+CREATE TABLE item_record (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    count INTEGER NOT NULL,
+    action_cost TEXT,
+    healing_dice_count INTEGER,
+    healing_die_size INTEGER,
+    healing_bonus INTEGER
+);
+
+CREATE INDEX item_record_character_id ON item_record(character_id);

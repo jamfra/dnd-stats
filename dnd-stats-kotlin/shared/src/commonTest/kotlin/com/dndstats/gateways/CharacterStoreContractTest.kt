@@ -11,6 +11,8 @@ import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Healing
+import com.dndstats.domain.Item
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
@@ -18,7 +20,10 @@ import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.addItem
 import com.dndstats.domain.removeFeature
+import com.dndstats.domain.removeItem
+import com.dndstats.domain.replaceItem
 import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
 import com.dndstats.domain.spendSlot
@@ -315,6 +320,21 @@ abstract class CharacterStoreContractTest {
 
         store.update(id, spent.restoreSlot(2))
         assertEquals(mapOf(1 to 1), assertNotNull(store.get(id)).playState.spentSlots)
+    }
+
+    @Test
+    fun `items round trip and survive updates`() {
+        val store = createStore()
+        val potion = Item(Uuid.random(), "Potion of healing", 2, ActionCost.ACTION, Healing(2, 4, 2))
+        val rope = Item(Uuid.random(), "Rope", 1)
+        val packed = createCharacter("Aria").addItem(potion).addItem(rope)
+        val id = store.save(packed)
+
+        assertEquals(packed, store.get(id))
+        assertEquals(packed, store.getAll().single().character)
+
+        store.update(id, packed.removeItem(rope.id).replaceItem(potion.copy(count = 1)))
+        assertEquals(listOf(potion.copy(count = 1)), assertNotNull(store.get(id)).items)
     }
 
     @Test

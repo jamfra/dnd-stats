@@ -1,0 +1,30 @@
+CREATE TABLE item_record (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    count INTEGER NOT NULL,
+    action_cost TEXT,
+    healing_dice_count INTEGER,
+    healing_die_size INTEGER,
+    healing_bonus INTEGER
+);
+
+CREATE INDEX item_record_character_id ON item_record(character_id);
+
+insert:
+INSERT INTO item_record (
+    id, character_id, name, count, action_cost, healing_dice_count, healing_die_size, healing_bonus
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
+
+selectByCharacter:
+SELECT * FROM item_record WHERE character_id = ? ORDER BY seq ASC;
+
+selectAll:
+SELECT * FROM item_record ORDER BY seq ASC;
+
+deleteByCharacter:
+DELETE FROM item_record WHERE character_id = ?;
+
+count:
+SELECT COUNT(*) FROM item_record;
