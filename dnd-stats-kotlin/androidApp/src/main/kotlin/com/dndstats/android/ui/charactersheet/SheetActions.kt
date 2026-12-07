@@ -11,4 +11,4 @@ class WeaponActions(
 
 class HitPointActions(val onDamage: () -> Unit, val onHeal: () -> Unit)
 
-class SheetActions(val weapons: WeaponActions, val hitPoints: HitPointActions)
+class SheetActions(val weapons: WeaponActions, val hitPoints: HitPointActions, val conditions: ConditionActions)

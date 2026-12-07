@@ -102,6 +102,7 @@ fun LedgerRow(
     onLongClick: (() -> Unit)? = null,
     onLongClickLabel: String? = null,
     showDivider: Boolean = true,
+    footer: (@Composable () -> Unit)? = null,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
@@ -118,6 +119,7 @@ fun LedgerRow(
                 if (detail != null) {
                     Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+                footer?.invoke()
             }
             trailing()
         }

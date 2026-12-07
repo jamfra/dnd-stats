@@ -10,10 +10,15 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.ScrollableTabRow
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -78,7 +83,7 @@ fun CharacterSheetScreen(
         onDamage = { openHitPointForm(HitPointChange.DAMAGE) },
         onHeal = { openHitPointForm(HitPointChange.HEALING) },
     )
-    CharacterSheetContent(uiState, SheetActions(actions, hitPointActions), onNavigateBack, onNavigateToEdit)
+    CharacterSheetContent(uiState, SheetActions(actions, hitPointActions, viewModel.conditions), onNavigateBack, onNavigateToEdit)
 
     val success = uiState as? CharacterSheetUiState.Success ?: return
     weaponForm?.let { target ->
@@ -107,7 +112,12 @@ fun CharacterSheetContent(
     onNavigateToEdit: () -> Unit,
     initialTab: SheetTab = SheetTab.STATS,
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    val success = uiState as? CharacterSheetUiState.Success
+    UndoRemovedCondition(success?.conditions?.removed, snackbar, actions.conditions)
+
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             BackTopBar("", onNavigateBack) {
                 if (uiState is CharacterSheetUiState.Success) TextButton(onClick = onNavigateToEdit) { Text("Edit") }
@@ -126,13 +136,25 @@ fun CharacterSheetContent(
             }
         }
     }
+    if (success != null && success.conditions.addSheetOpen) {
+        AddConditionSheet(success.sheet.conditions, success.conditions.error, actions.conditions)
+    }
+}
+
+@Composable
+private fun UndoRemovedCondition(removed: ConditionChip?, snackbar: SnackbarHostState, actions: ConditionActions) {
+    LaunchedEffect(removed) {
+        if (removed == null) return@LaunchedEffect
+        val result = snackbar.showSnackbar("${removed.label} removed", actionLabel = "Undo", duration = SnackbarDuration.Short)
+        if (result == SnackbarResult.ActionPerformed) actions.undo(removed) else actions.clearUndo()
+    }
 }
 
 @Composable
 private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, initialTab: SheetTab) {
     var selected by rememberSaveable { mutableStateOf(initialTab) }
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        SheetHeader(sheet, actions.hitPoints, Modifier.padding(bottom = 12.dp))
+        SheetHeader(sheet, actions, Modifier.padding(bottom = 12.dp))
         ScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = 0.dp) {
             SheetTab.entries.forEach { tab ->
                 Tab(selected = tab == selected, onClick = { selected = tab }, text = { Text(tab.title) })

@@ -1,0 +1,27 @@
+package com.dndstats.android.ui.charactersheet
+
+import com.dndstats.usecases.AddCondition
+import com.dndstats.usecases.DeleteWeapon
+import com.dndstats.usecases.EquipWeapon
+import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.RemoveCondition
+import com.dndstats.usecases.SetExhaustionLevel
+import com.dndstats.usecases.StartConcentrating
+import com.dndstats.usecases.StopConcentrating
+import com.dndstats.usecases.UnequipWeapon
+
+class ConditionUseCases(
+    val addCondition: AddCondition,
+    val removeCondition: RemoveCondition,
+    val setExhaustionLevel: SetExhaustionLevel,
+    val startConcentrating: StartConcentrating,
+    val stopConcentrating: StopConcentrating,
+)
+
+class SheetUseCases(
+    val getCharacterSheet: GetCharacterSheet,
+    val deleteWeapon: DeleteWeapon,
+    val equipWeapon: EquipWeapon,
+    val unequipWeapon: UnequipWeapon,
+    val conditions: ConditionUseCases,
+)

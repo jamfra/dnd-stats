@@ -28,7 +28,7 @@ import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.GetCharacterSheet
 
 @Composable
-fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, hitPointActions: HitPointActions, modifier: Modifier = Modifier) {
+fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column {
             Text(sheet.name, style = MaterialTheme.typography.headlineSmall)
@@ -44,9 +44,10 @@ fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, hitPointActions: HitPoi
             Vital("Prof", signed(sheet.proficiencyBonus), Modifier.weight(1f))
         }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LedgerOutlinedButton(onClick = hitPointActions.onDamage, modifier = Modifier.weight(1f)) { Text("− Damage") }
-            LedgerOutlinedButton(onClick = hitPointActions.onHeal, modifier = Modifier.weight(1f)) { Text("+ Heal") }
+            LedgerOutlinedButton(onClick = actions.hitPoints.onDamage, modifier = Modifier.weight(1f)) { Text("− Damage") }
+            LedgerOutlinedButton(onClick = actions.hitPoints.onHeal, modifier = Modifier.weight(1f)) { Text("+ Heal") }
         }
+        ConditionsRow(sheet.conditions, actions.conditions)
     }
 }
 

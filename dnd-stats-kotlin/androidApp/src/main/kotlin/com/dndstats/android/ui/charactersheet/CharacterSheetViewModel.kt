@@ -25,21 +25,28 @@ sealed interface CharacterSheetUiState {
     data class Success(
         val sheet: GetCharacterSheet.CharacterSheet,
         val pendingDeleteWeapon: GetCharacterSheet.WeaponSummary? = null,
+        val conditions: ConditionsUiState = ConditionsUiState(),
     ) : CharacterSheetUiState
     data class Error(val message: String) : CharacterSheetUiState
 }
 
 class CharacterSheetViewModel(
-    private val getCharacterSheet: GetCharacterSheet,
-    private val deleteWeapon: DeleteWeapon,
-    private val equipWeapon: EquipWeapon,
-    private val unequipWeapon: UnequipWeapon,
+    private val useCases: SheetUseCases,
     private val characterId: Uuid,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<CharacterSheetUiState>(CharacterSheetUiState.Loading)
     val uiState: StateFlow<CharacterSheetUiState> = _uiState.asStateFlow()
+
+    val conditions: ConditionActions = ConditionsController(
+        useCases = useCases.conditions,
+        characterId = characterId,
+        scope = viewModelScope,
+        ioDispatcher = ioDispatcher,
+        updateState = { transform -> updateSuccess { it.copy(conditions = transform(it.conditions)) } },
+        reload = ::loadSheet,
+    )
 
     init {
         loadSheet()
@@ -53,11 +60,12 @@ class CharacterSheetViewModel(
             val output = runCatching {
                 withContext(
                     ioDispatcher
-                ) { getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
+                ) { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
             }.getOrNull()
-            _uiState.update {
+            _uiState.update { state ->
                 when (output) {
-                    is GetCharacterSheet.Output.Found -> CharacterSheetUiState.Success(output.sheet)
+                    is GetCharacterSheet.Output.Found ->
+                        (state as? CharacterSheetUiState.Success)?.copy(sheet = output.sheet) ?: CharacterSheetUiState.Success(output.sheet)
                     GetCharacterSheet.Output.NotFound -> CharacterSheetUiState.Error(characterNotFound(characterId))
                     null -> CharacterSheetUiState.Error(UNEXPECTED_ERROR)
                 }
@@ -73,8 +81,9 @@ class CharacterSheetViewModel(
 
     fun confirmDeleteWeapon() {
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
+        updateSuccess { it.copy(pendingDeleteWeapon = null) }
         runThenReload {
-            when (deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id))) {
+            when (useCases.deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id))) {
                 DeleteWeapon.Output.Deleted -> null
                 DeleteWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
                 DeleteWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
@@ -83,7 +92,7 @@ class CharacterSheetViewModel(
     }
 
     fun equip(weaponId: Uuid) = runThenReload {
-        when (equipWeapon.execute(EquipWeapon.Input(characterId, weaponId))) {
+        when (useCases.equipWeapon.execute(EquipWeapon.Input(characterId, weaponId))) {
             EquipWeapon.Output.Equipped -> null
             EquipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
             EquipWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
@@ -91,7 +100,7 @@ class CharacterSheetViewModel(
     }
 
     fun unequip() = runThenReload {
-        when (unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
+        when (useCases.unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
             UnequipWeapon.Output.Unequipped -> null
             UnequipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
         }
@@ -107,15 +116,8 @@ class CharacterSheetViewModel(
     private fun updateSuccess(transform: (CharacterSheetUiState.Success) -> CharacterSheetUiState.Success) =
         _uiState.update { state -> if (state is CharacterSheetUiState.Success) transform(state) else state }
 
-    class Factory(
-        private val getCharacterSheet: GetCharacterSheet,
-        private val deleteWeapon: DeleteWeapon,
-        private val equipWeapon: EquipWeapon,
-        private val unequipWeapon: UnequipWeapon,
-        private val characterId: Uuid,
-    ) : ViewModelProvider.Factory {
+    class Factory(private val useCases: SheetUseCases, private val characterId: Uuid) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            CharacterSheetViewModel(getCharacterSheet, deleteWeapon, equipWeapon, unequipWeapon, characterId) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = CharacterSheetViewModel(useCases, characterId) as T
     }
 }

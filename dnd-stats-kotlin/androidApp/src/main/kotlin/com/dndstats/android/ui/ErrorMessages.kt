@@ -2,6 +2,7 @@ package com.dndstats.android.ui
 
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
+import com.dndstats.usecases.ConditionInputError
 import com.dndstats.usecases.HitPointInputError
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponInputError
@@ -35,4 +36,10 @@ fun WeaponInputError.message(): String = when (this) {
 
 fun HitPointInputError.message(): String = when (this) {
     HitPointInputError.NotPositive -> "Enter a whole number of 1 or more"
+}
+
+fun ConditionInputError.message(): String = when (this) {
+    ConditionInputError.UnknownCondition -> "Unknown condition"
+    is ConditionInputError.ExhaustionOutOfRange -> "Exhaustion must be between ${range.first} and ${range.last}"
+    is ConditionInputError.ConcentrationLabelTooLong -> "Concentration label must be $max characters or fewer"
 }

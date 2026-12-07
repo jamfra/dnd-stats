@@ -1,6 +1,9 @@
 package com.dndstats.android
 
+import com.dndstats.android.ui.charactersheet.ConditionUseCases
+import com.dndstats.android.ui.charactersheet.SheetUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
+import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.CreateCharacter
@@ -16,6 +19,10 @@ import com.dndstats.usecases.ListCharacters
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewHitPoints
+import com.dndstats.usecases.RemoveCondition
+import com.dndstats.usecases.SetExhaustionLevel
+import com.dndstats.usecases.StartConcentrating
+import com.dndstats.usecases.StopConcentrating
 import com.dndstats.usecases.TakeDamage
 import com.dndstats.usecases.UnequipWeapon
 
@@ -37,6 +44,19 @@ class AppContainer(store: CharacterStore) {
     val unequipWeapon = UnequipWeapon(store)
     val previewAttack = PreviewAttack(store)
     val previewCharacter = PreviewCharacter()
+    val sheet = SheetUseCases(
+        getCharacterSheet,
+        deleteWeapon,
+        equipWeapon,
+        unequipWeapon,
+        ConditionUseCases(
+            AddCondition(store),
+            RemoveCondition(store),
+            SetExhaustionLevel(store),
+            StartConcentrating(store),
+            StopConcentrating(store),
+        ),
+    )
     val hitPoints =
         HitPointUseCases(TakeDamage(store), Heal(store), GainTemporaryHitPoints(store), PreviewHitPoints(store))
 }

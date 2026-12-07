@@ -62,13 +62,7 @@ private fun NavGraphBuilder.characterSheetDestination(container: AppContainer, n
     composable(Routes.CHARACTER_SHEET, arguments = uuidArguments(ID_ARG)) { backStack ->
         val id = backStack.uuidArgument(ID_ARG) ?: return@composable
         val viewModel: CharacterSheetViewModel = viewModel(
-            factory = CharacterSheetViewModel.Factory(
-                container.getCharacterSheet,
-                container.deleteWeapon,
-                container.equipWeapon,
-                container.unequipWeapon,
-                id,
-            )
+            factory = CharacterSheetViewModel.Factory(container.sheet, id)
         )
         CharacterSheetScreen(
             viewModel = viewModel,

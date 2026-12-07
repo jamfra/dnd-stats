@@ -3,10 +3,12 @@ package com.dndstats.android.ui.characterlist
 import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.StartConcentrating
 import com.dndstats.usecases.TakeDamage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -110,6 +112,18 @@ class CharacterListViewModelTest {
         val character = viewModel.uiState.value.characters.single()
         assertEquals(34, character.currentHitpoints)
         assertEquals(44, character.hitpoints)
+    }
+
+    @Test
+    fun `list rows carry active conditions`() = runTest {
+        val id = createTestCharacter("Gandalf").id
+        AddCondition(store).execute(AddCondition.Input(id, "Poisoned"))
+        StartConcentrating(store).execute(StartConcentrating.Input(id, "Bless"))
+
+        val viewModel = CharacterListViewModel(listCharacters, deleteCharacter, io.dispatcher)
+        advanceUntilIdle()
+
+        assertEquals(listOf("Poisoned", "Concentrating: Bless"), viewModel.uiState.value.characters.single().conditions)
     }
 
     @Test

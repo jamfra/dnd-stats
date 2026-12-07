@@ -4,6 +4,8 @@ import com.dndstats.android.ui.characterform.Ability
 import com.dndstats.android.ui.characterform.CharacterFormActions
 import com.dndstats.android.ui.characterform.CharacterFormUiState
 import com.dndstats.android.ui.characterlist.CharacterListActions
+import com.dndstats.android.ui.charactersheet.ConditionActions
+import com.dndstats.android.ui.charactersheet.ConditionChip
 import com.dndstats.android.ui.charactersheet.HitPointActions
 import com.dndstats.android.ui.charactersheet.SheetActions
 import com.dndstats.android.ui.charactersheet.WeaponActions
@@ -11,6 +13,7 @@ import com.dndstats.android.ui.hitpoints.HitPointFormActions
 import com.dndstats.android.ui.hitpoints.HitPointFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
+import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
@@ -27,7 +30,7 @@ object SampleData {
     private val longswordId = id(11)
 
     val characters = listOf(
-        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", "Fighter", 5, 18, 44, 31),
+        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", "Fighter", 5, 18, 44, 31, listOf("Poisoned")),
         CharacterSummary(id(2), "Ilse Vantor", "Human", "Wizard", 3, 12, 14, 14),
         CharacterSummary(id(3), "Pip Underbough", "Halfling", "Rogue", 4, 14, 27, 9),
     )
@@ -59,6 +62,7 @@ object SampleData {
         armourClassOverride = 18,
         equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
         weapons = weapons,
+        conditions = ActiveConditions(conditions = listOf("Poisoned")),
     )
 
     val brakkaUnequipped = brakka.copy(equipped = null)
@@ -120,7 +124,19 @@ object SampleData {
     )
 
     val listActions = CharacterListActions({}, {}, {}, {}, {})
-    val sheetActions = SheetActions(WeaponActions({}, {}, {}, {}), HitPointActions({}, {}))
+    val conditionActions = object : ConditionActions {
+        override fun openAddSheet() = Unit
+        override fun closeAddSheet() = Unit
+        override fun add(condition: String) = Unit
+        override fun startExhaustion() = Unit
+        override fun setExhaustion(level: Int) = Unit
+        override fun startConcentrating(label: String) = Unit
+        override fun remove(chip: ConditionChip) = Unit
+        override fun undo(chip: ConditionChip) = Unit
+        override fun clearUndo() = Unit
+    }
+
+    val sheetActions = SheetActions(WeaponActions({}, {}, {}, {}), HitPointActions({}, {}), conditionActions)
 
     val damageForm = HitPointFormUiState(change = HitPointChange.DAMAGE, amount = "8", preview = "31 → 28 · temp 5 → 0")
 

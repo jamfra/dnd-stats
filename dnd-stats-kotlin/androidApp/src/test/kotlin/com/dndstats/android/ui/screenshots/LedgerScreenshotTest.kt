@@ -11,6 +11,7 @@ import com.dndstats.android.ui.characterform.CharacterFormContent
 import com.dndstats.android.ui.characterform.CharacterFormUiState
 import com.dndstats.android.ui.characterlist.CharacterListContent
 import com.dndstats.android.ui.characterlist.CharacterListUiState
+import com.dndstats.android.ui.charactersheet.AddConditionContent
 import com.dndstats.android.ui.charactersheet.CharacterSheetContent
 import com.dndstats.android.ui.charactersheet.CharacterSheetUiState
 import com.dndstats.android.ui.charactersheet.SheetTab
@@ -102,6 +103,25 @@ class LedgerScreenshotTest {
         }
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/damage_form.png")
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
+    @Test
+    fun `add condition bottom sheet`() {
+        compose.setContent {
+            DndStatsTheme {
+                sheet(SampleData.brakka, SheetTab.STATS)
+                ModalBottomSheet(
+                    onDismissRequest = {},
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    shape = RectangleShape,
+                ) {
+                    AddConditionContent(SampleData.brakka.conditions, null, SampleData.conditionActions)
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/add_condition.png")
     }
 
     @Test
