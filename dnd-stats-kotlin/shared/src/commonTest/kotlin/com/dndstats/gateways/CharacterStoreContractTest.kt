@@ -1,6 +1,7 @@
 package com.dndstats.gateways
 
 import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
@@ -8,10 +9,17 @@ import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Feature
 import com.dndstats.domain.PlayState
+import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.addFeature
+import com.dndstats.domain.removeFeature
+import com.dndstats.domain.restoreUse
+import com.dndstats.domain.spendUse
 import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
@@ -254,6 +262,30 @@ abstract class CharacterStoreContractTest {
         val changed = PlayState(conditions = setOf(Condition.BLINDED), concentration = Concentration(null))
         store.update(id, createCharacter("Aria").withPlayState(changed))
         assertEquals(changed, assertNotNull(store.get(id)).playState)
+    }
+
+    @Test
+    fun `features and spent uses round trip and survive updates`() {
+        val store = createStore()
+        val surge = Feature(Uuid.random(), "Action Surge", ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
+        val inspiration = Feature(
+            Uuid.random(),
+            "Bardic Inspiration",
+            ActionCost.BONUS_ACTION,
+            UsesFormula.AbilityModifier(ScoreName.CHARISMA),
+            Recharge.LONG_REST,
+        )
+        val ki = Feature(Uuid.random(), "Ki", ActionCost.ACTION, UsesFormula.CharacterLevel, Recharge.SHORT_REST)
+        val character =
+            checkNotNull(createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).spendUse(surge))
+        val id = store.save(character)
+
+        assertEquals(character, store.get(id))
+        assertEquals(character, store.getAll().single().character)
+
+        val edited = character.removeFeature(inspiration.id).restoreUse(surge)
+        store.update(id, edited)
+        assertEquals(edited, store.get(id))
     }
 
     @Test

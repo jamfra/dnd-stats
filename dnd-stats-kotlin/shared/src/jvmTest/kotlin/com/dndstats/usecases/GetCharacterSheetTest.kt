@@ -1,13 +1,19 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
+import com.dndstats.domain.Feature
 import com.dndstats.domain.PlayState
+import com.dndstats.domain.Recharge
+import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.addFeature
+import com.dndstats.domain.spendUse
 import com.dndstats.domain.withPlayState
 import io.mockk.every
 import io.mockk.mockk
@@ -81,6 +87,21 @@ class GetCharacterSheetTest {
         assertEquals(ActiveConditions(listOf("Poisoned", "Prone"), 2, true, "Bless"), conditions)
         assertEquals(listOf("Poisoned", "Prone", "Exhaustion 2", "Concentrating: Bless"), conditions.labels)
         assertEquals(listOf("Concentrating"), ActiveConditions(concentrating = true).labels)
+    }
+
+    @Test
+    fun `lists features with max and remaining uses`() {
+        val surge = Feature(Uuid.random(), "Action Surge", ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
+        every { store.get(any()) } returns checkNotNull(mockCharacter.addFeature(surge).spendUse(surge))
+
+        val features = assertIs<GetCharacterSheet.Output.Found>(
+            getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
+        ).sheet.features
+
+        assertEquals(
+            listOf(GetCharacterSheet.FeatureSummary(surge.id, "Action Surge", "Free", "Fixed", 2, "Charisma", "Short rest", 2, 1)),
+            features,
+        )
     }
 
     @Test

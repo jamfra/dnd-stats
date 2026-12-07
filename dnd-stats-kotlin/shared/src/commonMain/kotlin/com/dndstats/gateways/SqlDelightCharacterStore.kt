@@ -2,19 +2,9 @@ package com.dndstats.gateways
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
-import com.dndstats.domain.CharacterClass
-import com.dndstats.domain.CharacterDetails
-import com.dndstats.domain.Concentration
-import com.dndstats.domain.Condition
-import com.dndstats.domain.DamageDice
-import com.dndstats.domain.DamageType
-import com.dndstats.domain.PlayState
-import com.dndstats.domain.Weapon
-import com.dndstats.domain.WeaponAbility
-import com.dndstats.gateways.db.Character_record
 import com.dndstats.gateways.db.DndStatsDatabase
+import com.dndstats.gateways.db.Feature_record
 import com.dndstats.gateways.db.Weapon_record
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
@@ -28,53 +18,58 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     private val characters by lazy { database.characterRecordQueries }
     private val weapons by lazy { database.weaponRecordQueries }
     private val conditions by lazy { database.conditionRecordQueries }
+    private val features by lazy { database.featureRecordQueries }
 
     override fun save(character: Character): Uuid = database.transactionWithResult {
         val id = Uuid.random()
-        val info = character.details()
+        val row = character.toRow()
         characters.insert(
             id = id.toString(),
-            name = info.name,
-            species = info.species,
-            character_class = info.characterClass.displayName,
-            level = info.level.toLong(),
-            strength = info.abilityScores.strength.toLong(),
-            dexterity = info.abilityScores.dexterity.toLong(),
-            constitution = info.abilityScores.constitution.toLong(),
-            intelligence = info.abilityScores.intelligence.toLong(),
-            wisdom = info.abilityScores.wisdom.toLong(),
-            charisma = info.abilityScores.charisma.toLong(),
-            armour_class_override = info.armourClassOverride?.toLong(),
-            equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
-            damage_taken = character.playState.damageTaken.toLong(),
-            temporary_hit_points = character.playState.temporaryHitPoints.toLong(),
-            exhaustion_level = character.playState.exhaustionLevel.toLong(),
-            concentrating = if (character.playState.concentration != null) 1L else 0L,
-            concentration_label = character.playState.concentration?.label,
+            name = row.name,
+            species = row.species,
+            character_class = row.character_class,
+            level = row.level,
+            strength = row.strength,
+            dexterity = row.dexterity,
+            constitution = row.constitution,
+            intelligence = row.intelligence,
+            wisdom = row.wisdom,
+            charisma = row.charisma,
+            armour_class_override = row.armour_class_override,
+            equipped_weapon_id = row.equipped_weapon_id,
+            damage_taken = row.damage_taken,
+            temporary_hit_points = row.temporary_hit_points,
+            exhaustion_level = row.exhaustion_level,
+            concentrating = row.concentrating,
+            concentration_label = row.concentration_label,
         )
-        insertWeapons(id, character.weapons())
-        insertConditions(id, character.playState.conditions)
+        insertChildren(id, character)
         id
     }
 
     override fun get(id: Uuid): Character? = database.transactionWithResult {
-        characters.selectById(id.toString()).executeAsOneOrNull()
-            ?.let { record ->
-                record.toDomain(
-                    weapons.selectByCharacter(record.id).executeAsList(),
-                    conditions.selectByCharacter(record.id).executeAsList(),
-                )
-            }
+        characters.selectById(id.toString()).executeAsOneOrNull()?.let { record ->
+            record.toDomain(
+                ChildRecords(
+                    weapons = weapons.selectByCharacter(record.id).executeAsList(),
+                    conditions = conditions.selectByCharacter(record.id).executeAsList(),
+                    features = features.selectByCharacter(record.id).executeAsList(),
+                ),
+            )
+        }
     }
 
     override fun getAll(): List<StoredCharacter> = database.transactionWithResult {
         val weaponsByCharacter = weapons.selectAll().executeAsList().groupBy { it.character_id }
         val conditionsByCharacter = conditions.selectAll().executeAsList().groupBy({ it.character_id }, { it.condition })
+        val featuresByCharacter = features.selectAll().executeAsList().groupBy { it.character_id }
         characters.selectAll().executeAsList().map {
-            StoredCharacter(
-                Uuid.parse(it.id),
-                it.toDomain(weaponsByCharacter[it.id].orEmpty(), conditionsByCharacter[it.id].orEmpty()),
+            val children = ChildRecords(
+                weapons = weaponsByCharacter[it.id].orEmpty(),
+                conditions = conditionsByCharacter[it.id].orEmpty(),
+                features = featuresByCharacter[it.id].orEmpty(),
             )
+            StoredCharacter(Uuid.parse(it.id), it.toDomain(children))
         }
     }
 
@@ -84,56 +79,67 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     }
 
     override fun update(id: Uuid, character: Character): Boolean = database.transactionWithResult {
-        val info = character.details()
+        val row = character.toRow()
         characters.update(
-            name = info.name,
-            species = info.species,
-            character_class = info.characterClass.displayName,
-            level = info.level.toLong(),
-            strength = info.abilityScores.strength.toLong(),
-            dexterity = info.abilityScores.dexterity.toLong(),
-            constitution = info.abilityScores.constitution.toLong(),
-            intelligence = info.abilityScores.intelligence.toLong(),
-            wisdom = info.abilityScores.wisdom.toLong(),
-            charisma = info.abilityScores.charisma.toLong(),
-            armour_class_override = info.armourClassOverride?.toLong(),
-            equipped_weapon_id = character.equippedWeapon()?.id?.toString(),
-            damage_taken = character.playState.damageTaken.toLong(),
-            temporary_hit_points = character.playState.temporaryHitPoints.toLong(),
-            exhaustion_level = character.playState.exhaustionLevel.toLong(),
-            concentrating = if (character.playState.concentration != null) 1L else 0L,
-            concentration_label = character.playState.concentration?.label,
+            name = row.name,
+            species = row.species,
+            character_class = row.character_class,
+            level = row.level,
+            strength = row.strength,
+            dexterity = row.dexterity,
+            constitution = row.constitution,
+            intelligence = row.intelligence,
+            wisdom = row.wisdom,
+            charisma = row.charisma,
+            armour_class_override = row.armour_class_override,
+            equipped_weapon_id = row.equipped_weapon_id,
+            damage_taken = row.damage_taken,
+            temporary_hit_points = row.temporary_hit_points,
+            exhaustion_level = row.exhaustion_level,
+            concentrating = row.concentrating,
+            concentration_label = row.concentration_label,
             id = id.toString(),
         )
         val updated = characters.changes().executeAsOne() > 0
         if (updated) {
             weapons.deleteByCharacter(id.toString())
-            insertWeapons(id, character.weapons())
             conditions.deleteByCharacter(id.toString())
-            insertConditions(id, character.playState.conditions)
+            features.deleteByCharacter(id.toString())
+            insertChildren(id, character)
         }
         updated
     }
 
-    private fun insertWeapons(characterId: Uuid, list: List<Weapon>) {
-        list.forEach { weapon ->
-            weapons.insert(
-                id = weapon.id.toString(),
-                character_id = characterId.toString(),
-                name = weapon.name,
-                dice_count = weapon.damageDice.count.toLong(),
-                die_size = weapon.damageDice.dieSize.toLong(),
-                damage_type = weapon.damageType.name,
-                ability = weapon.ability.name,
-                magic_bonus = weapon.magicBonus.toLong(),
-                proficient = if (weapon.proficient) 1L else 0L,
-            )
-        }
+    private fun insertChildren(characterId: Uuid, character: Character) {
+        val owner = characterId.toString()
+        character.weapons().forEach { insertWeapon(it.toRecord(owner)) }
+        character.playState.conditions.forEach { conditions.insert(character_id = owner, condition = it.name) }
+        character.features.forEach { insertFeature(it.toRecord(owner, character.playState.spent(it.id))) }
     }
 
-    private fun insertConditions(characterId: Uuid, set: Set<Condition>) {
-        set.forEach { conditions.insert(character_id = characterId.toString(), condition = it.name) }
-    }
+    private fun insertWeapon(record: Weapon_record) = weapons.insert(
+        id = record.id,
+        character_id = record.character_id,
+        name = record.name,
+        dice_count = record.dice_count,
+        die_size = record.die_size,
+        damage_type = record.damage_type,
+        ability = record.ability,
+        magic_bonus = record.magic_bonus,
+        proficient = record.proficient,
+    )
+
+    private fun insertFeature(record: Feature_record) = features.insert(
+        id = record.id,
+        character_id = record.character_id,
+        name = record.name,
+        action_cost = record.action_cost,
+        uses_kind = record.uses_kind,
+        fixed_uses = record.fixed_uses,
+        ability = record.ability,
+        recharge = record.recharge,
+        uses_spent = record.uses_spent,
+    )
 
     private fun foreignKeysEnabled(driver: SqlDriver): Boolean =
         driver.executeQuery(
@@ -142,41 +148,10 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             mapper = { cursor -> QueryResult.Value(cursor.next().value && cursor.getLong(0) == 1L) },
             parameters = 0,
         ).value
-
-    private fun Character_record.toDomain(weaponRecords: List<Weapon_record>, conditionNames: List<String>) = Character(
-        equippedWeaponId = equipped_weapon_id?.let(Uuid::parse),
-        details = CharacterDetails(
-            name = name,
-            species = species,
-            characterClass = CharacterClass.from(character_class) ?: error("Unknown character class in database: $character_class"),
-            level = level.toInt(),
-            abilityScores = AbilityScores(
-                strength = strength.toInt(),
-                dexterity = dexterity.toInt(),
-                constitution = constitution.toInt(),
-                intelligence = intelligence.toInt(),
-                wisdom = wisdom.toInt(),
-                charisma = charisma.toInt(),
-            ),
-            armourClassOverride = armour_class_override?.toInt(),
-        ),
-        weapons = weaponRecords.map { it.toDomain() },
-        playState = PlayState(
-            damageTaken = damage_taken.toInt(),
-            temporaryHitPoints = temporary_hit_points.toInt(),
-            conditions = conditionNames.map { Condition.valueOf(it) }.toSet(),
-            exhaustionLevel = exhaustion_level.toInt(),
-            concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
-        ),
-    )
-
-    private fun Weapon_record.toDomain() = Weapon(
-        id = Uuid.parse(id),
-        name = name,
-        damageDice = DamageDice(dice_count.toInt(), die_size.toInt()),
-        damageType = DamageType.valueOf(damage_type),
-        ability = WeaponAbility.valueOf(ability),
-        magicBonus = magic_bonus.toInt(),
-        proficient = proficient != 0L,
-    )
 }
+
+internal class ChildRecords(
+    val weapons: List<Weapon_record>,
+    val conditions: List<String>,
+    val features: List<Feature_record>,
+)

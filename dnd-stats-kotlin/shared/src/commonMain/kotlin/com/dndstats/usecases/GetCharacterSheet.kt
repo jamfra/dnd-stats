@@ -2,9 +2,14 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Attack
 import com.dndstats.domain.Character
+import com.dndstats.domain.Feature
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.UsesKind
 import com.dndstats.domain.attackWith
 import com.dndstats.domain.currentHitPoints
+import com.dndstats.domain.maxUses
+import com.dndstats.domain.remainingUses
 import com.dndstats.domain.temporaryHitPoints
 import kotlin.uuid.Uuid
 
@@ -32,6 +37,19 @@ class GetCharacterSheet(private val store: CharacterStore) {
         val equipped: EquippedWeapon? = null,
         val weapons: List<WeaponSummary> = emptyList(),
         val conditions: ActiveConditions = ActiveConditions(),
+        val features: List<FeatureSummary> = emptyList(),
+    )
+
+    data class FeatureSummary(
+        val id: Uuid,
+        val name: String,
+        val actionCost: String,
+        val uses: String,
+        val fixedUses: Int,
+        val ability: String,
+        val recharge: String,
+        val maxUses: Int,
+        val remainingUses: Int,
     )
 
     data class WeaponSummary(
@@ -94,6 +112,7 @@ class GetCharacterSheet(private val store: CharacterStore) {
             equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
             weapons = weapons().map { attackWith(it).toWeaponSummary() },
             conditions = playState.activeConditions(),
+            features = features.map { it.toSummary(this) },
         )
     }
 
@@ -118,5 +137,21 @@ class GetCharacterSheet(private val store: CharacterStore) {
         damageDice = weapon.damageDice.toString(),
         damageBonus = damageBonus,
         damageType = weapon.damageType.displayName,
+    )
+
+    private fun Feature.toSummary(character: Character) = FeatureSummary(
+        id = id,
+        name = name,
+        actionCost = actionCost.displayName,
+        uses = when (uses) {
+            is UsesFormula.Fixed -> UsesKind.FIXED.displayName
+            UsesFormula.CharacterLevel -> UsesKind.CHARACTER_LEVEL.displayName
+            is UsesFormula.AbilityModifier -> UsesKind.ABILITY_MODIFIER.displayName
+        },
+        fixedUses = (uses as? UsesFormula.Fixed)?.uses ?: 1,
+        ability = (uses as? UsesFormula.AbilityModifier)?.ability?.displayName ?: ScoreName.CHARISMA.displayName,
+        recharge = recharge.displayName,
+        maxUses = character.maxUses(this),
+        remainingUses = character.remainingUses(this),
     )
 }

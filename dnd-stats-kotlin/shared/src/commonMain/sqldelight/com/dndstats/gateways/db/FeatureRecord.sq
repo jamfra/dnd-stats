@@ -1,0 +1,31 @@
+CREATE TABLE feature_record (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT NOT NULL UNIQUE,
+    character_id TEXT NOT NULL REFERENCES character_record(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    action_cost TEXT NOT NULL,
+    uses_kind TEXT NOT NULL,
+    fixed_uses INTEGER,
+    ability TEXT,
+    recharge TEXT NOT NULL,
+    uses_spent INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX feature_record_character_id ON feature_record(character_id);
+
+insert:
+INSERT INTO feature_record (
+    id, character_id, name, action_cost, uses_kind, fixed_uses, ability, recharge, uses_spent
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+selectByCharacter:
+SELECT * FROM feature_record WHERE character_id = ? ORDER BY seq ASC;
+
+selectAll:
+SELECT * FROM feature_record ORDER BY seq ASC;
+
+deleteByCharacter:
+DELETE FROM feature_record WHERE character_id = ?;
+
+count:
+SELECT COUNT(*) FROM feature_record;

@@ -7,11 +7,15 @@ data class Character(
     private val weapons: List<Weapon> = emptyList(),
     private val equippedWeaponId: Uuid? = null,
     val playState: PlayState = PlayState(),
+    val features: List<Feature> = emptyList(),
 ) {
     init {
         require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
         require(playState.damageTaken <= hitpoints()) {
             "Damage taken ${playState.damageTaken} exceeds max hit points ${hitpoints()}"
+        }
+        require(playState.spentUses.all { (id, spent) -> features.any { it.id == id && spent <= it.maxUses(details) } }) {
+            "Spent uses ${playState.spentUses} do not match the features"
         }
     }
 
@@ -50,7 +54,8 @@ data class Character(
 
     fun withDetails(details: CharacterDetails): Character {
         val damageTaken = playState.damageTaken.coerceAtMost(maxHitPoints(details))
-        return copy(details = details, playState = playState.copy(damageTaken = damageTaken))
+        val clamped = playState.copy(damageTaken = damageTaken, spentUses = clampSpentUses(playState.spentUses, features, details))
+        return copy(details = details, playState = clamped)
     }
 
     fun proficiencyBonus(): Int = CharacterRules.proficiencyBonus(details.level)
@@ -79,3 +84,9 @@ private fun maxHitPoints(details: CharacterDetails): Int = CharacterRules.hitPoi
     level = details.level,
     constitutionModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier,
 )
+
+internal fun clampSpentUses(spentUses: Map<Uuid, Int>, features: List<Feature>, details: CharacterDetails): Map<Uuid, Int> =
+    features.mapNotNull { feature ->
+        val spent = minOf(spentUses[feature.id] ?: 0, feature.maxUses(details))
+        if (spent > 0) feature.id to spent else null
+    }.toMap()

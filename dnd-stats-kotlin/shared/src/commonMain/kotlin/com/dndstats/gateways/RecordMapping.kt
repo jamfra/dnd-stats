@@ -1,0 +1,138 @@
+package com.dndstats.gateways
+
+import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.ActionCost
+import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Concentration
+import com.dndstats.domain.Condition
+import com.dndstats.domain.DamageDice
+import com.dndstats.domain.DamageType
+import com.dndstats.domain.Feature
+import com.dndstats.domain.PlayState
+import com.dndstats.domain.Recharge
+import com.dndstats.domain.ScoreName
+import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.Weapon
+import com.dndstats.domain.WeaponAbility
+import com.dndstats.gateways.db.Character_record
+import com.dndstats.gateways.db.Feature_record
+import com.dndstats.gateways.db.Weapon_record
+import kotlin.uuid.Uuid
+
+private const val USES_FIXED = "FIXED"
+private const val USES_LEVEL = "LEVEL"
+private const val USES_ABILITY = "ABILITY"
+
+internal fun Character.toRow(): Character_record {
+    val info = details()
+    return Character_record(
+        seq = 0,
+        id = "",
+        name = info.name,
+        species = info.species,
+        character_class = info.characterClass.displayName,
+        level = info.level.toLong(),
+        strength = info.abilityScores.strength.toLong(),
+        dexterity = info.abilityScores.dexterity.toLong(),
+        constitution = info.abilityScores.constitution.toLong(),
+        intelligence = info.abilityScores.intelligence.toLong(),
+        wisdom = info.abilityScores.wisdom.toLong(),
+        charisma = info.abilityScores.charisma.toLong(),
+        armour_class_override = info.armourClassOverride?.toLong(),
+        equipped_weapon_id = equippedWeapon()?.id?.toString(),
+        damage_taken = playState.damageTaken.toLong(),
+        temporary_hit_points = playState.temporaryHitPoints.toLong(),
+        exhaustion_level = playState.exhaustionLevel.toLong(),
+        concentrating = if (playState.concentration != null) 1L else 0L,
+        concentration_label = playState.concentration?.label,
+    )
+}
+
+internal fun Character_record.toDomain(children: ChildRecords): Character {
+    val domainFeatures = children.features.map { it.toDomain() }
+    return Character(
+        equippedWeaponId = equipped_weapon_id?.let(Uuid::parse),
+        details = details(),
+        weapons = children.weapons.map { it.toDomain() },
+        features = domainFeatures,
+        playState = PlayState(
+            damageTaken = damage_taken.toInt(),
+            temporaryHitPoints = temporary_hit_points.toInt(),
+            conditions = children.conditions.map { Condition.valueOf(it) }.toSet(),
+            exhaustionLevel = exhaustion_level.toInt(),
+            concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
+            spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },
+        ),
+    )
+}
+
+private fun Character_record.details() = CharacterDetails(
+    name = name,
+    species = species,
+    characterClass = CharacterClass.from(character_class) ?: error("Unknown character class in database: $character_class"),
+    level = level.toInt(),
+    abilityScores = AbilityScores(
+        strength = strength.toInt(),
+        dexterity = dexterity.toInt(),
+        constitution = constitution.toInt(),
+        intelligence = intelligence.toInt(),
+        wisdom = wisdom.toInt(),
+        charisma = charisma.toInt(),
+    ),
+    armourClassOverride = armour_class_override?.toInt(),
+)
+
+internal fun Weapon.toRecord(characterId: String) = Weapon_record(
+    seq = 0,
+    id = id.toString(),
+    character_id = characterId,
+    name = name,
+    dice_count = damageDice.count.toLong(),
+    die_size = damageDice.dieSize.toLong(),
+    damage_type = damageType.name,
+    ability = ability.name,
+    magic_bonus = magicBonus.toLong(),
+    proficient = if (proficient) 1L else 0L,
+)
+
+private fun Weapon_record.toDomain() = Weapon(
+    id = Uuid.parse(id),
+    name = name,
+    damageDice = DamageDice(dice_count.toInt(), die_size.toInt()),
+    damageType = DamageType.valueOf(damage_type),
+    ability = WeaponAbility.valueOf(ability),
+    magicBonus = magic_bonus.toInt(),
+    proficient = proficient != 0L,
+)
+
+internal fun Feature.toRecord(characterId: String, spent: Int) = Feature_record(
+    seq = 0,
+    id = id.toString(),
+    character_id = characterId,
+    name = name,
+    action_cost = actionCost.name,
+    uses_kind = when (uses) {
+        is UsesFormula.Fixed -> USES_FIXED
+        UsesFormula.CharacterLevel -> USES_LEVEL
+        is UsesFormula.AbilityModifier -> USES_ABILITY
+    },
+    fixed_uses = (uses as? UsesFormula.Fixed)?.uses?.toLong(),
+    ability = (uses as? UsesFormula.AbilityModifier)?.ability?.name,
+    recharge = recharge.name,
+    uses_spent = spent.toLong(),
+)
+
+private fun Feature_record.toDomain() = Feature(
+    id = Uuid.parse(id),
+    name = name,
+    actionCost = ActionCost.valueOf(action_cost),
+    uses = when (uses_kind) {
+        USES_FIXED -> UsesFormula.Fixed(checkNotNull(fixed_uses) { "Fixed feature $id has no uses" }.toInt())
+        USES_LEVEL -> UsesFormula.CharacterLevel
+        USES_ABILITY -> UsesFormula.AbilityModifier(ScoreName.valueOf(checkNotNull(ability) { "Feature $id has no ability" }))
+        else -> error("Unknown uses kind in database: $uses_kind")
+    },
+    recharge = Recharge.valueOf(recharge),
+)

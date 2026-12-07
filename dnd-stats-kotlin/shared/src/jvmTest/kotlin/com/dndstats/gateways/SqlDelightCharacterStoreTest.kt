@@ -2,15 +2,20 @@ package com.dndstats.gateways
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Feature
+import com.dndstats.domain.Recharge
+import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addCondition
+import com.dndstats.domain.addFeature
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterStore
 import org.junit.jupiter.api.io.TempDir
@@ -66,6 +71,21 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         store.delete(id)
 
         assertEquals(0, conditions.count().executeAsOne())
+    }
+
+    @Test
+    fun `deleting a character removes its features`() {
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        DndStatsDatabase.Schema.create(driver)
+        val store = SqlDelightCharacterStore(driver)
+        val features = DndStatsDatabase(driver).featureRecordQueries
+        val surge = Feature(Uuid.random(), "Action Surge", ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)
+        val id = store.save(Character(CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1)).addFeature(surge))
+        assertEquals(1, features.count().executeAsOne())
+
+        store.delete(id)
+
+        assertEquals(0, features.count().executeAsOne())
     }
 
     @Test
