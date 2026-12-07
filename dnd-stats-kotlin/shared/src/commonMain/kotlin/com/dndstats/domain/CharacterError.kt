@@ -14,4 +14,6 @@ sealed interface CharacterError {
     data class AbilityScoreOutOfRange(val score: ScoreName, val range: IntRange) : CharacterError
 
     data class ArmourClassOverrideOutOfRange(val range: IntRange) : CharacterError
+
+    data class SpeedInvalid(val range: IntRange, val step: Int) : CharacterError
 }

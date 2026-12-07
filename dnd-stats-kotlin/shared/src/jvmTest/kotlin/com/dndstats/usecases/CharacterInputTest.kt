@@ -14,12 +14,13 @@ class CharacterInputTest {
         val input = validCharacterInput.copy(
             characterClass = "wizard",
             armourClassOverride = 17,
+            speed = 25,
             abilityScores = CharacterInput.AbilityScoreInput(1, 2, 3, 4, 5, 6),
         )
 
         assertEquals(
             Validated.Valid(
-                CharacterDetails("Aria", "Human", CharacterClass.WIZARD, 1, AbilityScores(1, 2, 3, 4, 5, 6), 17)
+                CharacterDetails("Aria", "Human", CharacterClass.WIZARD, 1, AbilityScores(1, 2, 3, 4, 5, 6), 17, 25)
             ),
             input.toDetails(),
         )
@@ -34,6 +35,7 @@ class CharacterInputTest {
             level = 25,
             abilityScores = CharacterInput.AbilityScoreInput(0, 10, 10, 10, 10, 35),
             armourClassOverride = 31,
+            speed = 7,
         )
 
         assertEquals(
@@ -46,6 +48,7 @@ class CharacterInputTest {
                     CharacterInputError.AbilityScoreOutOfRange("strength", 1..30),
                     CharacterInputError.AbilityScoreOutOfRange("charisma", 1..30),
                     CharacterInputError.ArmourClassOverrideOutOfRange(1..30),
+                    CharacterInputError.SpeedInvalid(0..120, 5),
                 ),
             ),
             input.toDetails(),

@@ -15,6 +15,7 @@ data class CharacterSheetResponse(
     val hitpoints: Int,
     val armourClass: Int,
     val armourClassOverride: Int?,
+    val speed: Int,
     val equipped: EquippedWeaponResponse?,
     val weapons: List<WeaponResponse>,
 )
@@ -73,6 +74,7 @@ fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
     hitpoints = hitpoints,
     armourClass = armourClass,
     armourClassOverride = armourClassOverride,
+    speed = speed,
     equipped = equipped?.let {
         EquippedWeaponResponse(
             weaponId = it.weaponId.toString(),

@@ -50,6 +50,7 @@ data class CharacterFormUiState(
     val level: String = "1",
     val abilityScores: Map<Ability, String> = DEFAULT_ABILITY_SCORES,
     val armourClassOverride: String = "",
+    val speed: String = CharacterInput.DEFAULT_SPEED.toString(),
     val overrideArmourClass: Boolean = false,
     val preview: PreviewCharacter.Output? = null,
     val validationErrors: List<String> = emptyList(),
@@ -106,6 +107,7 @@ class CharacterFormViewModel(
     override fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
     override fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
     override fun onLevelChange(value: String) = edit { it.copy(level = value) }
+    override fun onSpeedChange(value: String) = edit { it.copy(speed = value) }
     override fun incrementLevel() = edit { it.copy(level = it.steppedLevel(1)) }
     override fun decrementLevel() = edit { it.copy(level = it.steppedLevel(-1)) }
     override fun onAbilityScoreChange(ability: Ability, value: String) = edit {
@@ -176,6 +178,7 @@ private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.Characte
         abilityScores = Ability.entries.associateWith { sheet.abilityScores.getValue(it.key).score.toString() },
         armourClassOverride = sheet.armourClassOverride?.toString() ?: "",
         overrideArmourClass = sheet.armourClassOverride != null,
+        speed = sheet.speed.toString(),
         isLoading = false,
     )
 }
@@ -197,6 +200,7 @@ private fun CharacterFormUiState.toCharacterInput(): CharacterInput {
             charisma = score(Ability.CHARISMA),
         ),
         armourClassOverride = if (armourClassOverride.isBlank()) null else armourClassOverride.toIntOrNull() ?: -1,
+        speed = speed.trim().toIntOrNull() ?: -1,
     )
 }
 

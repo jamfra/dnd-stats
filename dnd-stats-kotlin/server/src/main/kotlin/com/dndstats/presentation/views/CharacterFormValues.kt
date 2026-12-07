@@ -11,6 +11,7 @@ data class CharacterFormValues(
     val level: String = "1",
     val abilityScores: Map<String, String> = ABILITY_SCORES.keys.associateWith { "10" },
     val armourClassOverride: String = "",
+    val speed: String = CharacterInput.DEFAULT_SPEED.toString(),
 ) {
     companion object {
         val ABILITY_SCORES = linkedMapOf(
@@ -29,6 +30,7 @@ data class CharacterFormValues(
             level = sheet.level.toString(),
             abilityScores = ABILITY_SCORES.keys.associateWith { sheet.abilityScores[it]?.score?.toString().orEmpty() },
             armourClassOverride = sheet.armourClassOverride?.toString().orEmpty(),
+            speed = sheet.speed.toString(),
         )
 
         fun from(parameters: Parameters) = CharacterFormValues(
@@ -38,6 +40,7 @@ data class CharacterFormValues(
             level = parameters["level"].orEmpty(),
             abilityScores = ABILITY_SCORES.keys.associateWith { parameters[it].orEmpty() },
             armourClassOverride = parameters["armourClassOverride"].orEmpty(),
+            speed = parameters["speed"].orEmpty(),
         )
     }
 
@@ -57,6 +60,7 @@ data class CharacterFormValues(
                 charisma = score("charisma"),
             ),
             armourClassOverride = if (armourClassOverride.isBlank()) null else armourClassOverride.toIntOrNull() ?: -1,
+            speed = if (speed.isBlank()) CharacterInput.DEFAULT_SPEED else speed.trim().toIntOrNull() ?: -1,
         )
     }
 }

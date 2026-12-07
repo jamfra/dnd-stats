@@ -71,6 +71,7 @@ fun CharacterFormContent(uiState: CharacterFormUiState, actions: CharacterFormAc
                 CharacterDetailsFields(uiState, actions)
                 AbilityScoreGrid(uiState, actions)
                 ArmourClassField(uiState, actions)
+                SpeedField(uiState, actions)
                 DerivedSummary(uiState.preview)
                 SaveButton(onClick = actions::submit, enabled = canSave)
             }
@@ -134,6 +135,14 @@ private fun ArmourClassField(uiState: CharacterFormUiState, actions: CharacterFo
         FormTextField(uiState.armourClassOverride, actions::onArmourClassOverrideChange, "Armour class", numeric = true)
     }
     uiState.preview?.calculatedArmourClass?.let { Hint("Calculated: $it (10 + DEX)") }
+}
+
+@Composable
+private fun SpeedField(uiState: CharacterFormUiState, actions: CharacterFormActions) {
+    Column {
+        FormTextField(uiState.speed, actions::onSpeedChange, "Speed (ft)", numeric = true)
+        Hint("Walking speed, in steps of ${CharacterInput.SPEED_STEP} ft")
+    }
 }
 
 @Composable

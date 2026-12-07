@@ -59,6 +59,9 @@ private fun HTML.characterPage(formPage: FormPage, values: CharacterFormValues, 
                     preview("class", preview?.classHint())
                 }
                 numberField("level", "Level", values.level, CharacterInput.LEVEL_RANGE)
+                numberField("speed", "Speed (ft)", values.speed, CharacterInput.SPEED_RANGE, step = CharacterInput.SPEED_STEP) {
+                    p(classes = "hint") { +"Walking speed, in steps of ${CharacterInput.SPEED_STEP} ft." }
+                }
             }
             abilityScoreFields(values, preview)
             numberField(

@@ -70,6 +70,7 @@ class ApiContractIntegrationTest {
               "hitpoints": 28,
               "armourClass": 18,
               "armourClassOverride": 18,
+              "speed": 30,
               "equipped": null,
               "weapons": [
                 {

@@ -37,6 +37,7 @@ internal fun FlowContent.numberField(
     label: String,
     current: String,
     range: IntRange,
+    step: Int? = null,
     extra: DIV.() -> Unit = {},
 ) = div(classes = "field") {
     fieldLabel(key, label)
@@ -44,6 +45,7 @@ internal fun FlowContent.numberField(
         id = key
         min = "${range.first}"
         max = "${range.last}"
+        if (step != null) this.step = "$step"
         if (current.isNotEmpty()) value = current
     }
     extra()

@@ -7,9 +7,11 @@ data class CharacterDetails(
     val level: Int,
     val abilityScores: AbilityScores = AbilityScores.default(),
     val armourClassOverride: Int? = null,
+    val speed: Int = DEFAULT_SPEED,
 ) {
     init {
-        val errors = nameErrors(name) + speciesErrors(species) + levelErrors(level) + armourClassOverrideErrors(armourClassOverride)
+        val errors = nameErrors(name) + speciesErrors(species) + levelErrors(level) +
+            armourClassOverrideErrors(armourClassOverride) + speedErrors(speed)
         require(errors.isEmpty()) { "Invalid character details: $errors" }
     }
 
@@ -18,6 +20,9 @@ data class CharacterDetails(
         const val MAX_SPECIES_LENGTH = 50
         val LEVEL_RANGE = 1..20
         val ARMOUR_CLASS_OVERRIDE_RANGE = 1..30
+        const val DEFAULT_SPEED = 30
+        const val SPEED_STEP = 5
+        val SPEED_RANGE = 0..120
 
         fun validate(
             name: String,
@@ -26,6 +31,7 @@ data class CharacterDetails(
             level: Int,
             abilityScores: Validated<AbilityScores, CharacterError>,
             armourClassOverride: Int? = null,
+            speed: Int = DEFAULT_SPEED,
         ): Validated<CharacterDetails, CharacterError> {
             val trimmedName = name.trim()
             val trimmedSpecies = species.trim()
@@ -37,6 +43,7 @@ data class CharacterDetails(
                 addAll(levelErrors(level))
                 if (abilityScores is Validated.Invalid) addAll(abilityScores.errors)
                 addAll(armourClassOverrideErrors(armourClassOverride))
+                addAll(speedErrors(speed))
             }
             if (parsedClass == null || abilityScores !is Validated.Valid || errors.isNotEmpty()) {
                 return Validated.Invalid(errors)
@@ -48,7 +55,8 @@ data class CharacterDetails(
                     parsedClass,
                     level,
                     abilityScores.value,
-                    armourClassOverride
+                    armourClassOverride,
+                    speed,
                 ),
             )
         }
@@ -76,6 +84,13 @@ data class CharacterDetails(
                 listOf(CharacterError.ArmourClassOverrideOutOfRange(ARMOUR_CLASS_OVERRIDE_RANGE))
             } else {
                 emptyList()
+            }
+
+        private fun speedErrors(speed: Int): List<CharacterError> =
+            if (speed in SPEED_RANGE && speed % SPEED_STEP == 0) {
+                emptyList()
+            } else {
+                listOf(CharacterError.SpeedInvalid(SPEED_RANGE, SPEED_STEP))
             }
     }
 }

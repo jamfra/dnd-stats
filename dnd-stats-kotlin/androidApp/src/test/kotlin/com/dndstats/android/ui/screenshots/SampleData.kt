@@ -65,6 +65,7 @@ object SampleData {
         temporaryHitpoints = 5,
         armourClass = 18,
         armourClassOverride = 18,
+        speed = 25,
         equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
         weapons = weapons,
         conditions = ActiveConditions(conditions = listOf("Poisoned")),
@@ -110,6 +111,7 @@ object SampleData {
             Ability.CHARISMA to "8",
         ),
         armourClassOverride = "18",
+        speed = "25",
         overrideArmourClass = true,
         preview = brakkaPreview,
         isEditing = true,
@@ -190,6 +192,7 @@ object SampleData {
         override fun onSpeciesChange(value: String) = Unit
         override fun onClassChange(value: String) = Unit
         override fun onLevelChange(value: String) = Unit
+        override fun onSpeedChange(value: String) = Unit
         override fun incrementLevel() = Unit
         override fun decrementLevel() = Unit
         override fun onAbilityScoreChange(ability: Ability, value: String) = Unit

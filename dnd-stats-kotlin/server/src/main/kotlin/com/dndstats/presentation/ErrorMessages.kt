@@ -14,6 +14,7 @@ fun CharacterInputError.message(): String = when (this) {
     is CharacterInputError.AbilityScoreOutOfRange ->
         "${ability.replaceFirstChar { it.uppercase() }} must be between ${range.first} and ${range.last}"
     is CharacterInputError.ArmourClassOverrideOutOfRange -> "Armour class override must be between ${range.first} and ${range.last}"
+    is CharacterInputError.SpeedInvalid -> "Speed must be a multiple of $step between ${range.first} and ${range.last}"
 }
 
 fun WeaponInputError.message(): String = when (this) {

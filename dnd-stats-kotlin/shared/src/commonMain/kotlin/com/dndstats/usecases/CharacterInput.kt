@@ -14,6 +14,7 @@ data class CharacterInput(
     val level: Int,
     val abilityScores: AbilityScoreInput,
     val armourClassOverride: Int? = null,
+    val speed: Int = CharacterDetails.DEFAULT_SPEED,
 ) {
     data class AbilityScoreInput(
         val strength: Int,
@@ -31,6 +32,9 @@ data class CharacterInput(
         val LEVEL_RANGE: IntRange = CharacterDetails.LEVEL_RANGE
         val ABILITY_SCORE_RANGE: IntRange = AbilityScores.SCORE_RANGE
         val ARMOUR_CLASS_OVERRIDE_RANGE: IntRange = CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE
+        val SPEED_RANGE: IntRange = CharacterDetails.SPEED_RANGE
+        const val SPEED_STEP: Int = CharacterDetails.SPEED_STEP
+        const val DEFAULT_SPEED: Int = CharacterDetails.DEFAULT_SPEED
     }
 
     internal fun scoresByName(): Map<ScoreName, Int> = mapOf(
@@ -44,7 +48,7 @@ data class CharacterInput(
 
     internal fun toDetails(): Validated<CharacterDetails, CharacterInputError> {
         val scores = AbilityScores.validate(scoresByName())
-        return CharacterDetails.validate(name, species, characterClass, level, scores, armourClassOverride)
+        return CharacterDetails.validate(name, species, characterClass, level, scores, armourClassOverride, speed)
             .mapErrors { it.toInputError() }
     }
 }

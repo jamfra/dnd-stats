@@ -16,7 +16,8 @@ class CharacterDetailsTest {
         level: Int = 1,
         abilityScores: Validated<AbilityScores, CharacterError> = validScores,
         armourClassOverride: Int? = null,
-    ) = CharacterDetails.validate(name, species, characterClass, level, abilityScores, armourClassOverride)
+        speed: Int = 30,
+    ) = CharacterDetails.validate(name, species, characterClass, level, abilityScores, armourClassOverride, speed)
 
     private fun errorsOf(result: Validated<CharacterDetails, CharacterError>): List<CharacterError> =
         assertIs<Validated.Invalid<CharacterError>>(result).errors
@@ -104,5 +105,18 @@ class CharacterDetailsTest {
         assertFailsWith<IllegalArgumentException> {
             CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, armourClassOverride = 31)
         }
+    }
+
+    @Test
+    fun `speed defaults to 30 feet`() = assertEquals(30, CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1).speed)
+
+    @Test
+    fun `speed is a multiple of 5 between 0 and 120`() {
+        assertEquals(0, assertIs<Validated.Valid<CharacterDetails>>(validate(speed = 0)).value.speed)
+        assertEquals(120, assertIs<Validated.Valid<CharacterDetails>>(validate(speed = 120)).value.speed)
+        assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 33)))
+        assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 125)))
+        assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = -5)))
+        assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, speed = 31) }
     }
 }

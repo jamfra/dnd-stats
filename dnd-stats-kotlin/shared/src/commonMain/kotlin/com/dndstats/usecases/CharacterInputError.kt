@@ -16,6 +16,8 @@ sealed interface CharacterInputError {
     data class AbilityScoreOutOfRange(val ability: String, val range: IntRange) : CharacterInputError
 
     data class ArmourClassOverrideOutOfRange(val range: IntRange) : CharacterInputError
+
+    data class SpeedInvalid(val range: IntRange, val step: Int) : CharacterInputError
 }
 
 internal fun CharacterError.toInputError(): CharacterInputError = when (this) {
@@ -29,4 +31,5 @@ internal fun CharacterError.toInputError(): CharacterInputError = when (this) {
         range
     )
     is CharacterError.ArmourClassOverrideOutOfRange -> CharacterInputError.ArmourClassOverrideOutOfRange(range)
+    is CharacterError.SpeedInvalid -> CharacterInputError.SpeedInvalid(range, step)
 }

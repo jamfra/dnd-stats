@@ -45,7 +45,7 @@ class JvmCharacterStoreFactoryTest {
     }
 
     @Test
-    fun `characters in a version 4 database open at full hit points after migrating`() {
+    fun `characters in a version 4 database open at full hit points and speed 30 after migrating`() {
         val dbFile = File(tempDir, "v4.db")
         File("src/commonMain/sqldelight/databases/4.db").copyTo(dbFile)
         DriverManager.getConnection("jdbc:sqlite:${dbFile.absolutePath}").use { connection ->
@@ -63,6 +63,7 @@ class JvmCharacterStoreFactoryTest {
 
         assertEquals(PlayState(), migrated.playState)
         assertEquals(migrated.hitpoints(), migrated.currentHitPoints())
+        assertEquals(30, migrated.details().speed)
     }
 
     private companion object {

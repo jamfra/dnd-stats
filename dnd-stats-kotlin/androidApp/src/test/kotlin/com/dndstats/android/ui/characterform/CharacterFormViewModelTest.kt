@@ -384,6 +384,45 @@ class CharacterFormViewModelTest {
     }
 
     @Test
+    fun `speed defaults to 30 and is saved`() = runTest {
+        val viewModel = buildViewModel()
+        assertEquals("30", viewModel.uiState.value.speed)
+        viewModel.fillValidForm()
+        viewModel.onSpeedChange("25")
+        viewModel.submit()
+        advanceUntilIdle()
+
+        val id = assertNotNull(viewModel.uiState.value.submittedId)
+        assertEquals(25, assertNotNull(store.get(id)).details().speed)
+    }
+
+    @Test
+    fun `edit mode pre-fills the speed`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(
+                CharacterInput("Pip", "Halfling", "Rogue", 4, CharacterInput.AbilityScoreInput(8, 16, 12, 13, 10, 14), speed = 25)
+            )
+        ).id
+
+        val viewModel = buildViewModel(editId = id)
+        advanceUntilIdle()
+
+        assertEquals("25", viewModel.uiState.value.speed)
+    }
+
+    @Test
+    fun `an invalid speed is reported`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm()
+        viewModel.onSpeedChange("33")
+        viewModel.submit()
+        advanceUntilIdle()
+
+        assertNull(viewModel.uiState.value.submittedId)
+        assertEquals(listOf("Speed must be a multiple of 5 between 0 and 120"), viewModel.uiState.value.validationErrors)
+    }
+
+    @Test
     fun `create mode does not load anything`() {
         val state = buildViewModel().uiState.value
         assertFalse(state.isLoading)

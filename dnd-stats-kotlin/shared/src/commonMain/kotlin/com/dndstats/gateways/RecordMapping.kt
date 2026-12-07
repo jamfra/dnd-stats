@@ -47,6 +47,7 @@ internal fun Character.toRow(): Character_record {
         exhaustion_level = playState.exhaustionLevel.toLong(),
         concentrating = if (playState.concentration != null) 1L else 0L,
         concentration_label = playState.concentration?.label,
+        speed = info.speed.toLong(),
     )
 }
 
@@ -82,6 +83,7 @@ private fun Character_record.details() = CharacterDetails(
         charisma = charisma.toInt(),
     ),
     armourClassOverride = armour_class_override?.toInt(),
+    speed = speed.toInt(),
 )
 
 internal fun Weapon.toRecord(characterId: String) = Weapon_record(

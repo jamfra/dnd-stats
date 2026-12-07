@@ -289,6 +289,18 @@ abstract class CharacterStoreContractTest {
     }
 
     @Test
+    fun `speed round trips and survives updates`() {
+        val store = createStore()
+        val slow = createCharacter("Aria").let { it.withDetails(it.details().copy(speed = 25)) }
+        val id = store.save(slow)
+
+        assertEquals(25, assertNotNull(store.get(id)).details().speed)
+
+        store.update(id, slow.withDetails(slow.details().copy(speed = 40)))
+        assertEquals(40, assertNotNull(store.get(id)).details().speed)
+    }
+
+    @Test
     fun `characters saved without play state are at full hit points`() {
         val store = createStore()
         val id = store.save(createCharacter("Aria"))

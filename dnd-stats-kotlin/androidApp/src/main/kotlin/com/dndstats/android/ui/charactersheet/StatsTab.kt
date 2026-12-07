@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.Label
+import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
@@ -42,6 +43,9 @@ fun StatsTab(sheet: GetCharacterSheet.CharacterSheet, modifier: Modifier = Modif
             .verticalScroll(rememberScrollState())
             .padding(vertical = 12.dp),
     ) {
+        LedgerRow(title = "Speed", detail = null, showDivider = false) {
+            Text("${sheet.speed} ft", style = LedgerText.number)
+        }
         AbilityHeaderRow()
         ABILITIES.forEach { key ->
             sheet.abilityScores[key]?.let { stat -> AbilityRow(key.replaceFirstChar(Char::uppercase), stat) }
