@@ -68,12 +68,12 @@ class CharacterFormViewModelTest {
         onSpeciesChange(species)
         onClassChange(characterClass)
         onLevelChange(level)
-        onStrengthChange("10")
-        onDexterityChange("16")
-        onConstitutionChange("12")
-        onIntelligenceChange("14")
-        onWisdomChange("13")
-        onCharismaChange("11")
+        onAbilityScoreChange(Ability.STRENGTH, "10")
+        onAbilityScoreChange(Ability.DEXTERITY, "16")
+        onAbilityScoreChange(Ability.CONSTITUTION, "12")
+        onAbilityScoreChange(Ability.INTELLIGENCE, "14")
+        onAbilityScoreChange(Ability.WISDOM, "13")
+        onAbilityScoreChange(Ability.CHARISMA, "11")
     }
 
     @Test
@@ -90,7 +90,7 @@ class CharacterFormViewModelTest {
         assertEquals(27, preview.hitpoints)
         assertEquals(2, preview.proficiencyBonus)
 
-        viewModel.onDexterityChange("18")
+        viewModel.onAbilityScoreChange(Ability.DEXTERITY, "18")
         advanceUntilIdle()
 
         assertEquals(4, viewModel.uiState.value.preview?.modifiers?.get("dexterity"))
@@ -236,7 +236,7 @@ class CharacterFormViewModelTest {
         viewModel.onSpeciesChange("Dwarf")
         viewModel.onClassChange("Fighter")
         viewModel.onLevelChange("7")
-        viewModel.onStrengthChange("18")
+        viewModel.onAbilityScoreChange(Ability.STRENGTH, "18")
         viewModel.onArmourClassOverrideChange("15")
 
         val state = viewModel.uiState.value
@@ -244,7 +244,7 @@ class CharacterFormViewModelTest {
         assertEquals("Dwarf", state.species)
         assertEquals("Fighter", state.characterClass)
         assertEquals("7", state.level)
-        assertEquals("18", state.strength)
+        assertEquals("18", state.abilityScores[Ability.STRENGTH])
         assertEquals("15", state.armourClassOverride)
     }
 
@@ -285,12 +285,12 @@ class CharacterFormViewModelTest {
         assertEquals("Elf", state.species)
         assertEquals("Ranger", state.characterClass)
         assertEquals("6", state.level)
-        assertEquals("11", state.strength)
-        assertEquals("18", state.dexterity)
-        assertEquals("12", state.constitution)
-        assertEquals("13", state.intelligence)
-        assertEquals("15", state.wisdom)
-        assertEquals("9", state.charisma)
+        assertEquals("11", state.abilityScores[Ability.STRENGTH])
+        assertEquals("18", state.abilityScores[Ability.DEXTERITY])
+        assertEquals("12", state.abilityScores[Ability.CONSTITUTION])
+        assertEquals("13", state.abilityScores[Ability.INTELLIGENCE])
+        assertEquals("15", state.abilityScores[Ability.WISDOM])
+        assertEquals("9", state.abilityScores[Ability.CHARISMA])
         assertEquals("17", state.armourClassOverride)
         assertTrue(state.overrideArmourClass)
         assertEquals(46, state.preview?.hitpoints)

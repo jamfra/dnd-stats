@@ -88,32 +88,22 @@ private fun CharacterDetailsFields(uiState: CharacterFormUiState, viewModel: Cha
 
 @Composable
 private fun AbilityScoreGrid(uiState: CharacterFormUiState, viewModel: CharacterFormViewModel) {
-    val fields = listOf(
-        AbilityField("strength", uiState.strength, viewModel::onStrengthChange),
-        AbilityField("dexterity", uiState.dexterity, viewModel::onDexterityChange),
-        AbilityField("constitution", uiState.constitution, viewModel::onConstitutionChange),
-        AbilityField("intelligence", uiState.intelligence, viewModel::onIntelligenceChange),
-        AbilityField("wisdom", uiState.wisdom, viewModel::onWisdomChange),
-        AbilityField("charisma", uiState.charisma, viewModel::onCharismaChange),
-    )
     SectionHeader("Ability scores")
-    fields.chunked(ABILITIES_PER_ROW).forEach { row ->
+    Ability.entries.chunked(ABILITIES_PER_ROW).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            row.forEach { field ->
+            row.forEach { ability ->
                 FormTextField(
-                    value = field.value,
-                    onValueChange = field.onChange,
-                    label = field.key.take(ABILITY_ABBREVIATION).uppercase(),
+                    value = uiState.abilityScores[ability].orEmpty(),
+                    onValueChange = { viewModel.onAbilityScoreChange(ability, it) },
+                    label = ability.key.take(ABILITY_ABBREVIATION).uppercase(),
                     modifier = Modifier.weight(1f),
                     numeric = true,
-                    trailing = uiState.preview?.modifiers?.get(field.key)?.let(::signed),
+                    trailing = uiState.preview?.modifiers?.get(ability.key)?.let(::signed),
                 )
             }
         }
     }
 }
-
-private class AbilityField(val key: String, val value: String, val onChange: (String) -> Unit)
 
 @Composable
 private fun ArmourClassField(uiState: CharacterFormUiState, viewModel: CharacterFormViewModel) {

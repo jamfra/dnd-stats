@@ -22,17 +22,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
+enum class Ability(val key: String) {
+    STRENGTH("strength"),
+    DEXTERITY("dexterity"),
+    CONSTITUTION("constitution"),
+    INTELLIGENCE("intelligence"),
+    WISDOM("wisdom"),
+    CHARISMA("charisma"),
+}
+
+private val DEFAULT_ABILITY_SCORES = mapOf(
+    Ability.STRENGTH to "15",
+    Ability.DEXTERITY to "13",
+    Ability.CONSTITUTION to "14",
+    Ability.INTELLIGENCE to "10",
+    Ability.WISDOM to "12",
+    Ability.CHARISMA to "8",
+)
+
 data class CharacterFormUiState(
     val name: String = "",
     val species: String = "",
     val characterClass: String = "",
     val level: String = "1",
-    val strength: String = "15",
-    val dexterity: String = "13",
-    val constitution: String = "14",
-    val intelligence: String = "10",
-    val wisdom: String = "12",
-    val charisma: String = "8",
+    val abilityScores: Map<Ability, String> = DEFAULT_ABILITY_SCORES,
     val armourClassOverride: String = "",
     val overrideArmourClass: Boolean = false,
     val preview: PreviewCharacter.Output? = null,
@@ -84,12 +97,9 @@ class CharacterFormViewModel(
     fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
     fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
     fun onLevelChange(value: String) = edit { it.copy(level = value) }
-    fun onStrengthChange(value: String) = edit { it.copy(strength = value) }
-    fun onDexterityChange(value: String) = edit { it.copy(dexterity = value) }
-    fun onConstitutionChange(value: String) = edit { it.copy(constitution = value) }
-    fun onIntelligenceChange(value: String) = edit { it.copy(intelligence = value) }
-    fun onWisdomChange(value: String) = edit { it.copy(wisdom = value) }
-    fun onCharismaChange(value: String) = edit { it.copy(charisma = value) }
+    fun onAbilityScoreChange(ability: Ability, value: String) = edit {
+        it.copy(abilityScores = it.abilityScores + (ability to value))
+    }
     fun onArmourClassOverrideChange(value: String) = edit {
         it.copy(armourClassOverride = value, overrideArmourClass = true)
     }
@@ -142,18 +152,12 @@ class CharacterFormViewModel(
 }
 
 private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.CharacterSheet): CharacterFormUiState {
-    fun score(name: String) = sheet.abilityScores.getValue(name).score.toString()
     return copy(
         name = sheet.name,
         species = sheet.species,
         characterClass = sheet.characterClass,
         level = sheet.level.toString(),
-        strength = score("strength"),
-        dexterity = score("dexterity"),
-        constitution = score("constitution"),
-        intelligence = score("intelligence"),
-        wisdom = score("wisdom"),
-        charisma = score("charisma"),
+        abilityScores = Ability.entries.associateWith { sheet.abilityScores.getValue(it.key).score.toString() },
         armourClassOverride = sheet.armourClassOverride?.toString() ?: "",
         overrideArmourClass = sheet.armourClassOverride != null,
         isLoading = false,
@@ -162,18 +166,19 @@ private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.Characte
 
 private fun CharacterFormUiState.toCharacterInput(): CharacterInput {
     fun int(value: String) = value.toIntOrNull() ?: 0
+    fun score(ability: Ability) = int(abilityScores[ability].orEmpty())
     return CharacterInput(
         name = name,
         species = species,
         characterClass = characterClass,
         level = int(level),
         abilityScores = CharacterInput.AbilityScoreInput(
-            strength = int(strength),
-            dexterity = int(dexterity),
-            constitution = int(constitution),
-            intelligence = int(intelligence),
-            wisdom = int(wisdom),
-            charisma = int(charisma),
+            strength = score(Ability.STRENGTH),
+            dexterity = score(Ability.DEXTERITY),
+            constitution = score(Ability.CONSTITUTION),
+            intelligence = score(Ability.INTELLIGENCE),
+            wisdom = score(Ability.WISDOM),
+            charisma = score(Ability.CHARISMA),
         ),
         armourClassOverride = if (armourClassOverride.isBlank()) null else armourClassOverride.toIntOrNull() ?: -1,
     )
