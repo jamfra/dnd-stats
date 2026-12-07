@@ -331,6 +331,59 @@ class CharacterFormViewModelTest {
     }
 
     @Test
+    fun `stepping the level moves it by one`() = runTest {
+        val viewModel = buildViewModel()
+        viewModel.fillValidForm(level = "4")
+
+        viewModel.incrementLevel()
+        assertEquals("5", viewModel.uiState.value.level)
+        viewModel.decrementLevel()
+        viewModel.decrementLevel()
+        assertEquals("3", viewModel.uiState.value.level)
+        advanceUntilIdle()
+        assertEquals(21, viewModel.uiState.value.preview?.hitpoints)
+    }
+
+    @Test
+    fun `stepping the level stays between 1 and 20`() {
+        val viewModel = buildViewModel()
+        viewModel.onLevelChange("1")
+        assertFalse(viewModel.uiState.value.canDecrementLevel)
+        viewModel.decrementLevel()
+        assertEquals("1", viewModel.uiState.value.level)
+
+        viewModel.onLevelChange("20")
+        assertFalse(viewModel.uiState.value.canIncrementLevel)
+        viewModel.incrementLevel()
+        assertEquals("20", viewModel.uiState.value.level)
+        assertTrue(viewModel.uiState.value.canDecrementLevel)
+    }
+
+    @Test
+    fun `stepping an out-of-range level brings it back into range`() {
+        val viewModel = buildViewModel()
+        viewModel.onLevelChange("25")
+        viewModel.decrementLevel()
+        assertEquals("20", viewModel.uiState.value.level)
+
+        viewModel.onLevelChange("-3")
+        viewModel.incrementLevel()
+        assertEquals("1", viewModel.uiState.value.level)
+    }
+
+    @Test
+    fun `stepping a blank or non-numeric level resets it to 1`() {
+        val viewModel = buildViewModel()
+        viewModel.onLevelChange("")
+        viewModel.incrementLevel()
+        assertEquals("1", viewModel.uiState.value.level)
+
+        viewModel.onLevelChange("abc")
+        viewModel.decrementLevel()
+        assertEquals("1", viewModel.uiState.value.level)
+    }
+
+    @Test
     fun `create mode does not load anything`() {
         assertFalse(buildViewModel().uiState.value.isLoading)
     }

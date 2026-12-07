@@ -27,6 +27,7 @@ import com.dndstats.android.ui.components.FormTextField
 import com.dndstats.android.ui.components.OptionDropdown
 import com.dndstats.android.ui.components.SaveButton
 import com.dndstats.android.ui.components.SectionHeader
+import com.dndstats.android.ui.components.Stepper
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.components.signed
 import com.dndstats.usecases.CharacterInput
@@ -76,9 +77,18 @@ fun CharacterFormScreen(
 @Composable
 private fun CharacterDetailsFields(uiState: CharacterFormUiState, viewModel: CharacterFormViewModel) {
     FormTextField(value = uiState.name, onValueChange = viewModel::onNameChange, label = "Name")
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
         FormTextField(uiState.species, viewModel::onSpeciesChange, "Species", Modifier.weight(2f))
-        FormTextField(uiState.level, viewModel::onLevelChange, "Level", Modifier.weight(1f), numeric = true)
+        Stepper(
+            label = "Level",
+            value = uiState.level,
+            onValueChange = viewModel::onLevelChange,
+            onDecrement = viewModel::decrementLevel,
+            onIncrement = viewModel::incrementLevel,
+            modifier = Modifier.weight(1f),
+            canDecrement = uiState.canDecrementLevel,
+            canIncrement = uiState.canIncrementLevel,
+        )
     }
     Column {
         OptionDropdown("Class", uiState.characterClass, CharacterInput.AVAILABLE_CLASSES, viewModel::onClassChange)

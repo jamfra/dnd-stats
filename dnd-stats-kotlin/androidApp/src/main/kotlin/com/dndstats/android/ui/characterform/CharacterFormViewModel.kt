@@ -31,6 +31,9 @@ enum class Ability(val key: String) {
     CHARISMA("charisma"),
 }
 
+private const val MIN_LEVEL = 1
+private const val MAX_LEVEL = 20
+
 private val DEFAULT_ABILITY_SCORES = mapOf(
     Ability.STRENGTH to "15",
     Ability.DEXTERITY to "13",
@@ -53,7 +56,10 @@ data class CharacterFormUiState(
     val isLoading: Boolean = false,
     val isSubmitting: Boolean = false,
     val submittedId: Uuid? = null,
-)
+) {
+    val canDecrementLevel: Boolean get() = level.toIntOrNull()?.let { it > MIN_LEVEL } ?: true
+    val canIncrementLevel: Boolean get() = level.toIntOrNull()?.let { it < MAX_LEVEL } ?: true
+}
 
 class CharacterFormViewModel(
     private val createCharacter: CreateCharacter,
@@ -97,6 +103,8 @@ class CharacterFormViewModel(
     fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
     fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
     fun onLevelChange(value: String) = edit { it.copy(level = value) }
+    fun incrementLevel() = edit { it.copy(level = it.steppedLevel(1)) }
+    fun decrementLevel() = edit { it.copy(level = it.steppedLevel(-1)) }
     fun onAbilityScoreChange(ability: Ability, value: String) = edit {
         it.copy(abilityScores = it.abilityScores + (ability to value))
     }
@@ -149,6 +157,11 @@ class CharacterFormViewModel(
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
             CharacterFormViewModel(createCharacter, editCharacter, getCharacterSheet, previewCharacter, editId) as T
     }
+}
+
+private fun CharacterFormUiState.steppedLevel(delta: Int): String {
+    val current = level.toIntOrNull() ?: return MIN_LEVEL.toString()
+    return (current + delta).coerceIn(MIN_LEVEL, MAX_LEVEL).toString()
 }
 
 private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.CharacterSheet): CharacterFormUiState {
