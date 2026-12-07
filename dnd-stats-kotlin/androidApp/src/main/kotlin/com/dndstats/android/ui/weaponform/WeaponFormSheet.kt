@@ -59,31 +59,36 @@ fun WeaponFormSheet(
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         shape = RectangleShape,
     ) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 16.dp)
-                .imePadding()
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(if (uiState.isEdit) "Edit weapon" else "Add weapon", style = MaterialTheme.typography.titleLarge)
-            ValidationErrors(uiState.validationErrors)
-            WeaponFields(uiState, viewModel)
-            uiState.preview?.let { AttackPreviewBar(it, uiState.characterName) }
-            SheetButtons(onSave = viewModel::submit, onDelete = onDelete, saving = uiState.isSubmitting)
-        }
+        WeaponFormContent(uiState, viewModel, onDelete)
     }
 }
 
 @Composable
-private fun WeaponFields(uiState: WeaponFormUiState, viewModel: WeaponFormViewModel) {
-    FormTextField(value = uiState.name, onValueChange = viewModel::onNameChange, label = "Name")
+fun WeaponFormContent(uiState: WeaponFormUiState, actions: WeaponFormActions, onDelete: (() -> Unit)?) {
+    Column(
+        modifier = Modifier
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 16.dp)
+            .imePadding()
+            .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(if (uiState.isEdit) "Edit weapon" else "Add weapon", style = MaterialTheme.typography.titleLarge)
+        ValidationErrors(uiState.validationErrors)
+        WeaponFields(uiState, actions)
+        uiState.preview?.let { AttackPreviewBar(it, uiState.characterName) }
+        SheetButtons(onSave = actions::submit, onDelete = onDelete, saving = uiState.isSubmitting)
+    }
+}
+
+@Composable
+private fun WeaponFields(uiState: WeaponFormUiState, actions: WeaponFormActions) {
+    FormTextField(value = uiState.name, onValueChange = actions::onNameChange, label = "Name")
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         FormTextField(
             value = uiState.diceCount,
-            onValueChange = viewModel::onDiceCountChange,
+            onValueChange = actions::onDiceCountChange,
             label = "Dice",
             modifier = Modifier.weight(1f),
             numeric = true,
@@ -92,18 +97,18 @@ private fun WeaponFields(uiState: WeaponFormUiState, viewModel: WeaponFormViewMo
             label = "Die",
             selected = "d${uiState.dieSize}",
             options = WeaponInput.AVAILABLE_DIE_SIZES.map { "d$it" },
-            onSelected = { viewModel.onDieSizeChange(it.removePrefix("d").toInt()) },
+            onSelected = { actions.onDieSizeChange(it.removePrefix("d").toInt()) },
             modifier = Modifier.weight(1f),
         )
     }
-    OptionDropdown("Damage type", uiState.damageType, WeaponInput.AVAILABLE_DAMAGE_TYPES, viewModel::onDamageTypeChange)
+    OptionDropdown("Damage type", uiState.damageType, WeaponInput.AVAILABLE_DAMAGE_TYPES, actions::onDamageTypeChange)
     Label("Ability")
-    SegmentedControl(ABILITY_OPTIONS, uiState.ability, viewModel::onAbilityChange, Modifier.fillMaxWidth())
+    SegmentedControl(ABILITY_OPTIONS, uiState.ability, actions::onAbilityChange, Modifier.fillMaxWidth())
     Label("Magic bonus")
-    SegmentedControl(MAGIC_BONUS_OPTIONS, uiState.magicBonus, viewModel::onMagicBonusChange, Modifier.fillMaxWidth())
+    SegmentedControl(MAGIC_BONUS_OPTIONS, uiState.magicBonus, actions::onMagicBonusChange, Modifier.fillMaxWidth())
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Proficient", modifier = Modifier.weight(1f))
-        Switch(checked = uiState.proficient, onCheckedChange = viewModel::onProficientChange)
+        Switch(checked = uiState.proficient, onCheckedChange = actions::onProficientChange)
     }
 }
 

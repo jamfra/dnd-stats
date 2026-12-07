@@ -31,11 +31,6 @@ import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import com.dndstats.usecases.GetCharacterSheet
 import kotlin.uuid.Uuid
 
-private enum class SheetTab(val title: String) {
-    STATS("Stats"),
-    WEAPONS("Weapons"),
-}
-
 private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
 
 typealias WeaponFormViewModelProvider = @Composable (key: String, weaponId: Uuid?) -> WeaponFormViewModel
@@ -60,6 +55,31 @@ fun CharacterSheetScreen(
         onPauseOrDispose { }
     }
 
+    val actions = WeaponActions(
+        onAdd = { openWeaponForm(null) },
+        onEdit = { openWeaponForm(it) },
+        onEquip = viewModel::equip,
+        onUnequip = viewModel::unequip,
+    )
+    CharacterSheetContent(uiState, actions, onNavigateBack, onNavigateToEdit)
+
+    val success = uiState as? CharacterSheetUiState.Success ?: return
+    weaponForm?.let { target ->
+        WeaponFormHost(target, weaponFormViewModel, viewModel) { weaponForm = null }
+    }
+    success.pendingDeleteWeapon?.let { weapon ->
+        DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
+    }
+}
+
+@Composable
+fun CharacterSheetContent(
+    uiState: CharacterSheetUiState,
+    actions: WeaponActions,
+    onNavigateBack: () -> Unit,
+    onNavigateToEdit: () -> Unit,
+    initialTab: SheetTab = SheetTab.STATS,
+) {
     Scaffold(
         topBar = {
             BackTopBar("", onNavigateBack) {
@@ -68,36 +88,22 @@ fun CharacterSheetScreen(
         },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            when (val state = uiState) {
+            when (uiState) {
                 is CharacterSheetUiState.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 is CharacterSheetUiState.Error -> Text(
-                    text = state.message,
+                    text = uiState.message,
                     modifier = Modifier.align(Alignment.Center),
                     color = MaterialTheme.colorScheme.error,
                 )
-                is CharacterSheetUiState.Success -> {
-                    val actions = WeaponActions(
-                        onAdd = { openWeaponForm(null) },
-                        onEdit = { openWeaponForm(it) },
-                        onEquip = viewModel::equip,
-                        onUnequip = viewModel::unequip,
-                    )
-                    SheetContent(state.sheet, actions)
-                    weaponForm?.let { target ->
-                        WeaponFormHost(target, weaponFormViewModel, viewModel) { weaponForm = null }
-                    }
-                    state.pendingDeleteWeapon?.let { weapon ->
-                        DeleteWeaponDialog(weapon, onConfirm = viewModel::confirmDeleteWeapon, onDismiss = viewModel::cancelDeleteWeapon)
-                    }
-                }
+                is CharacterSheetUiState.Success -> SheetContent(uiState.sheet, actions, initialTab)
             }
         }
     }
 }
 
 @Composable
-private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions) {
-    var selected by rememberSaveable { mutableStateOf(SheetTab.STATS) }
+private fun SheetContent(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions, initialTab: SheetTab) {
+    var selected by rememberSaveable { mutableStateOf(initialTab) }
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         SheetHeader(sheet, Modifier.padding(bottom = 12.dp))
         ScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = 0.dp) {

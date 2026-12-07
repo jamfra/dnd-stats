@@ -48,11 +48,15 @@ fun CharacterFormScreen(
     LaunchedEffect(uiState.submittedId) {
         uiState.submittedId?.let { onSuccess(it) }
     }
+    CharacterFormContent(uiState, viewModel, onNavigateBack)
+}
 
+@Composable
+fun CharacterFormContent(uiState: CharacterFormUiState, actions: CharacterFormActions, onNavigateBack: () -> Unit) {
     val canSave = !uiState.isSubmitting && !uiState.isLoading
     val title = if (uiState.isEditing) "Edit character" else "New character"
     Scaffold(
-        topBar = { FormTopBar(title, onCancel = onNavigateBack, onSave = viewModel::submit, saveEnabled = canSave) },
+        topBar = { FormTopBar(title, onCancel = onNavigateBack, onSave = actions::submit, saveEnabled = canSave) },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             Column(
@@ -64,11 +68,11 @@ fun CharacterFormScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 ValidationErrors(uiState.validationErrors)
-                CharacterDetailsFields(uiState, viewModel)
-                AbilityScoreGrid(uiState, viewModel)
-                ArmourClassField(uiState, viewModel)
+                CharacterDetailsFields(uiState, actions)
+                AbilityScoreGrid(uiState, actions)
+                ArmourClassField(uiState, actions)
                 DerivedSummary(uiState.preview)
-                SaveButton(onClick = viewModel::submit, enabled = canSave)
+                SaveButton(onClick = actions::submit, enabled = canSave)
             }
 
             if (uiState.isSubmitting || uiState.isLoading) {
@@ -79,36 +83,36 @@ fun CharacterFormScreen(
 }
 
 @Composable
-private fun CharacterDetailsFields(uiState: CharacterFormUiState, viewModel: CharacterFormViewModel) {
-    FormTextField(value = uiState.name, onValueChange = viewModel::onNameChange, label = "Name")
+private fun CharacterDetailsFields(uiState: CharacterFormUiState, actions: CharacterFormActions) {
+    FormTextField(value = uiState.name, onValueChange = actions::onNameChange, label = "Name")
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Bottom) {
-        FormTextField(uiState.species, viewModel::onSpeciesChange, "Species", Modifier.weight(2f))
+        FormTextField(uiState.species, actions::onSpeciesChange, "Species", Modifier.weight(2f))
         Stepper(
             label = "Level",
             value = uiState.level,
-            onValueChange = viewModel::onLevelChange,
-            onDecrement = viewModel::decrementLevel,
-            onIncrement = viewModel::incrementLevel,
+            onValueChange = actions::onLevelChange,
+            onDecrement = actions::decrementLevel,
+            onIncrement = actions::incrementLevel,
             modifier = Modifier.weight(1f),
             canDecrement = uiState.canDecrementLevel,
             canIncrement = uiState.canIncrementLevel,
         )
     }
     Column {
-        OptionDropdown("Class", uiState.characterClass, CharacterInput.AVAILABLE_CLASSES, viewModel::onClassChange)
+        OptionDropdown("Class", uiState.characterClass, CharacterInput.AVAILABLE_CLASSES, actions::onClassChange)
         uiState.preview?.classHint()?.let { Hint(it) }
     }
 }
 
 @Composable
-private fun AbilityScoreGrid(uiState: CharacterFormUiState, viewModel: CharacterFormViewModel) {
+private fun AbilityScoreGrid(uiState: CharacterFormUiState, actions: CharacterFormActions) {
     SectionHeader("Ability scores")
     Ability.entries.chunked(ABILITIES_PER_ROW).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             row.forEach { ability ->
                 FormTextField(
                     value = uiState.abilityScores[ability].orEmpty(),
-                    onValueChange = { viewModel.onAbilityScoreChange(ability, it) },
+                    onValueChange = { actions.onAbilityScoreChange(ability, it) },
                     label = ability.key.take(ABILITY_ABBREVIATION).uppercase(),
                     modifier = Modifier.weight(1f),
                     numeric = true,
@@ -120,14 +124,14 @@ private fun AbilityScoreGrid(uiState: CharacterFormUiState, viewModel: Character
 }
 
 @Composable
-private fun ArmourClassField(uiState: CharacterFormUiState, viewModel: CharacterFormViewModel) {
+private fun ArmourClassField(uiState: CharacterFormUiState, actions: CharacterFormActions) {
     SectionHeader("Armour class")
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("Override", modifier = Modifier.weight(1f))
-        Switch(checked = uiState.overrideArmourClass, onCheckedChange = viewModel::onOverrideArmourClassChange)
+        Switch(checked = uiState.overrideArmourClass, onCheckedChange = actions::onOverrideArmourClassChange)
     }
     if (uiState.overrideArmourClass) {
-        FormTextField(uiState.armourClassOverride, viewModel::onArmourClassOverrideChange, "Armour class", numeric = true)
+        FormTextField(uiState.armourClassOverride, actions::onArmourClassOverrideChange, "Armour class", numeric = true)
     }
     uiState.preview?.calculatedArmourClass?.let { Hint("Calculated: $it (10 + DEX)") }
 }

@@ -44,24 +44,43 @@ fun CharacterListScreen(
     }
 
     val uiState by viewModel.uiState.collectAsState()
+    val actions = CharacterListActions(
+        onOpen = onNavigateToSheet,
+        onCreate = onNavigateToCreate,
+        onDelete = viewModel::requestDelete,
+        onConfirmDelete = viewModel::confirmDelete,
+        onCancelDelete = viewModel::cancelDelete,
+    )
+    CharacterListContent(uiState, actions)
+}
 
+class CharacterListActions(
+    val onOpen: (Uuid) -> Unit,
+    val onCreate: () -> Unit,
+    val onDelete: (Uuid) -> Unit,
+    val onConfirmDelete: () -> Unit,
+    val onCancelDelete: () -> Unit,
+)
+
+@Composable
+fun CharacterListContent(uiState: CharacterListUiState, actions: CharacterListActions) {
     Scaffold(
         topBar = { ListTitle(uiState.characters.size) },
-        bottomBar = { NewCharacterBar(onNavigateToCreate) },
+        bottomBar = { NewCharacterBar(actions.onCreate) },
     ) { innerPadding ->
         Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
             when {
                 uiState.isLoading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 uiState.characters.isEmpty() -> EmptyCharacterList(Modifier.align(Alignment.Center))
-                else -> CharacterList(uiState.characters, onNavigateToSheet, onDelete = viewModel::requestDelete)
+                else -> CharacterList(uiState.characters, actions.onOpen, onDelete = actions.onDelete)
             }
         }
 
         uiState.pendingDeleteId?.let { id ->
             DeleteCharacterDialog(
                 name = uiState.characters.find { it.id == id }?.name,
-                onConfirm = viewModel::confirmDelete,
-                onDismiss = viewModel::cancelDelete,
+                onConfirm = actions.onConfirmDelete,
+                onDismiss = actions.onCancelDelete,
             )
         }
     }

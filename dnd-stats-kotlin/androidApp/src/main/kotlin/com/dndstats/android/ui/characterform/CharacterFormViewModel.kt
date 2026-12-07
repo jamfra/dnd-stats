@@ -69,7 +69,7 @@ class CharacterFormViewModel(
     private val previewCharacter: PreviewCharacter,
     private val editId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : ViewModel() {
+) : ViewModel(), CharacterFormActions {
 
     private val _uiState = MutableStateFlow(
         CharacterFormUiState(isEditing = editId != null, isLoading = editId != null)
@@ -102,19 +102,19 @@ class CharacterFormViewModel(
 
     // ── Field updates ────────────────────────────────────────────────────────
 
-    fun onNameChange(value: String) = edit { it.copy(name = value) }
-    fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
-    fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
-    fun onLevelChange(value: String) = edit { it.copy(level = value) }
-    fun incrementLevel() = edit { it.copy(level = it.steppedLevel(1)) }
-    fun decrementLevel() = edit { it.copy(level = it.steppedLevel(-1)) }
-    fun onAbilityScoreChange(ability: Ability, value: String) = edit {
+    override fun onNameChange(value: String) = edit { it.copy(name = value) }
+    override fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
+    override fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
+    override fun onLevelChange(value: String) = edit { it.copy(level = value) }
+    override fun incrementLevel() = edit { it.copy(level = it.steppedLevel(1)) }
+    override fun decrementLevel() = edit { it.copy(level = it.steppedLevel(-1)) }
+    override fun onAbilityScoreChange(ability: Ability, value: String) = edit {
         it.copy(abilityScores = it.abilityScores + (ability to value))
     }
-    fun onArmourClassOverrideChange(value: String) = edit {
+    override fun onArmourClassOverrideChange(value: String) = edit {
         it.copy(armourClassOverride = value, overrideArmourClass = true)
     }
-    fun onOverrideArmourClassChange(enabled: Boolean) = edit {
+    override fun onOverrideArmourClassChange(enabled: Boolean) = edit {
         it.copy(overrideArmourClass = enabled, armourClassOverride = if (enabled) it.armourClassOverride else "")
     }
 
@@ -130,7 +130,7 @@ class CharacterFormViewModel(
 
     // ── Submit ───────────────────────────────────────────────────────────────
 
-    fun submit() {
+    override fun submit() {
         if (_uiState.value.isLoading) return
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }

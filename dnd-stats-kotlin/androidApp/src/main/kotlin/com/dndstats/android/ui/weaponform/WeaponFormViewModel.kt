@@ -47,7 +47,7 @@ class WeaponFormViewModel(
     private val characterId: Uuid,
     private val weaponId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) : ViewModel() {
+) : ViewModel(), WeaponFormActions {
 
     private val _uiState = MutableStateFlow(WeaponFormUiState(isEdit = weaponId != null))
     val uiState: StateFlow<WeaponFormUiState> = _uiState.asStateFlow()
@@ -73,13 +73,13 @@ class WeaponFormViewModel(
         }
     }
 
-    fun onNameChange(value: String) = edit { it.copy(name = value) }
-    fun onDiceCountChange(value: String) = edit { it.copy(diceCount = value) }
-    fun onDieSizeChange(value: Int) = edit { it.copy(dieSize = value) }
-    fun onDamageTypeChange(value: String) = edit { it.copy(damageType = value) }
-    fun onAbilityChange(value: String) = edit { it.copy(ability = value) }
-    fun onMagicBonusChange(value: String) = edit { it.copy(magicBonus = value) }
-    fun onProficientChange(value: Boolean) = edit { it.copy(proficient = value) }
+    override fun onNameChange(value: String) = edit { it.copy(name = value) }
+    override fun onDiceCountChange(value: String) = edit { it.copy(diceCount = value) }
+    override fun onDieSizeChange(value: Int) = edit { it.copy(dieSize = value) }
+    override fun onDamageTypeChange(value: String) = edit { it.copy(damageType = value) }
+    override fun onAbilityChange(value: String) = edit { it.copy(ability = value) }
+    override fun onMagicBonusChange(value: String) = edit { it.copy(magicBonus = value) }
+    override fun onProficientChange(value: Boolean) = edit { it.copy(proficient = value) }
 
     private fun edit(transform: (WeaponFormUiState) -> WeaponFormUiState) {
         _uiState.update(transform)
@@ -95,7 +95,7 @@ class WeaponFormViewModel(
         }
     }
 
-    fun submit() {
+    override fun submit() {
         viewModelScope.launch {
             _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
             val input = _uiState.value.toWeaponInput()
