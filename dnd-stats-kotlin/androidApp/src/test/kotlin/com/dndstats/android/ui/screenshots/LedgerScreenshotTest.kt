@@ -18,6 +18,7 @@ import com.dndstats.android.ui.charactersheet.SheetTab
 import com.dndstats.android.ui.featureform.FeatureFormContent
 import com.dndstats.android.ui.hitpoints.HitPointFormContent
 import com.dndstats.android.ui.itemform.ItemFormContent
+import com.dndstats.android.ui.rest.RestContent
 import com.dndstats.android.ui.theme.DndStatsTheme
 import com.dndstats.android.ui.weaponform.WeaponFormContent
 import com.dndstats.usecases.GetCharacterSheet
@@ -101,6 +102,25 @@ class LedgerScreenshotTest {
         }
         compose.waitForIdle()
         captureScreenRoboImage("src/test/screenshots/feature_form.png")
+    }
+
+    @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)
+    @Test
+    fun `short rest bottom sheet with hit dice and preview`() {
+        compose.setContent {
+            DndStatsTheme {
+                sheet(SampleData.brakka, SheetTab.STATS)
+                ModalBottomSheet(
+                    onDismissRequest = {},
+                    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+                    shape = RectangleShape,
+                ) {
+                    RestContent(SampleData.restForm, SampleData.restFormActions)
+                }
+            }
+        }
+        compose.waitForIdle()
+        captureScreenRoboImage("src/test/screenshots/rest_form.png")
     }
 
     @OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class)

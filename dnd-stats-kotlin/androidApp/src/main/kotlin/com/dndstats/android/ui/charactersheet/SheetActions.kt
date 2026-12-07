@@ -28,7 +28,12 @@ class SpellActions(val onSpend: (Int) -> Unit, val onRestore: (Int) -> Unit)
 
 class HitPointActions(val onDamage: () -> Unit, val onHeal: () -> Unit)
 
-class PlayActions(val hitPoints: HitPointActions, val conditions: ConditionActions, val combat: CombatActions)
+class PlayActions(
+    val hitPoints: HitPointActions,
+    val conditions: ConditionActions,
+    val combat: CombatActions,
+    val onRest: () -> Unit,
+)
 
 class SheetActions(
     val play: PlayActions,

@@ -24,17 +24,17 @@ const val MAX_PIPS = 6
 private val PIP_SIZE = 12.dp
 private val PIP_TARGET = 24.dp
 private val PIP_BORDER = 1.5.dp
+private const val RESTORE_LABEL = "Restore a use"
 
 @Composable
-fun ResourcePips(remaining: Int, max: Int, onRestore: () -> Unit, modifier: Modifier = Modifier) {
+fun ResourcePips(remaining: Int, max: Int, onRestore: (() -> Unit)?, modifier: Modifier = Modifier) {
     val description = "$remaining of $max uses left"
-    val restoreLabel = "Restore a use"
     if (max > MAX_PIPS) {
         Text(
             text = "$remaining/$max",
             style = LedgerText.smallNumber,
             modifier = modifier
-                .clickable(enabled = remaining < max, onClickLabel = restoreLabel, role = Role.Button, onClick = onRestore)
+                .restoreOnClick(onRestore, enabled = remaining < max)
                 .padding(4.dp)
                 .semantics { contentDescription = description },
         )
@@ -51,7 +51,7 @@ fun ResourcePips(remaining: Int, max: Int, onRestore: () -> Unit, modifier: Modi
             Box(
                 modifier = Modifier
                     .size(PIP_TARGET)
-                    .let { if (filled) it else it.clickable(onClickLabel = restoreLabel, role = Role.Button, onClick = onRestore) },
+                    .restoreOnClick(onRestore, enabled = !filled),
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
@@ -64,3 +64,6 @@ fun ResourcePips(remaining: Int, max: Int, onRestore: () -> Unit, modifier: Modi
         }
     }
 }
+
+private fun Modifier.restoreOnClick(onRestore: (() -> Unit)?, enabled: Boolean): Modifier =
+    if (onRestore == null || !enabled) this else clickable(onClickLabel = RESTORE_LABEL, role = Role.Button, onClick = onRestore)

@@ -20,6 +20,8 @@ import com.dndstats.android.ui.hitpoints.HitPointFormActions
 import com.dndstats.android.ui.hitpoints.HitPointFormUiState
 import com.dndstats.android.ui.itemform.ItemFormActions
 import com.dndstats.android.ui.itemform.ItemFormUiState
+import com.dndstats.android.ui.rest.RestFormActions
+import com.dndstats.android.ui.rest.RestFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
 import com.dndstats.usecases.ActiveConditions
@@ -28,6 +30,7 @@ import com.dndstats.usecases.GetCharacterSheet.AbilityStat
 import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
 import com.dndstats.usecases.GetCharacterSheet.FeatureSummary
+import com.dndstats.usecases.GetCharacterSheet.HitDiceSummary
 import com.dndstats.usecases.GetCharacterSheet.ItemSummary
 import com.dndstats.usecases.GetCharacterSheet.SlotSummary
 import com.dndstats.usecases.GetCharacterSheet.SpellcastingSummary
@@ -38,6 +41,8 @@ import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewFeature
 import com.dndstats.usecases.PreviewItem
+import com.dndstats.usecases.RestKind
+import com.dndstats.usecases.RestOutcome
 import com.dndstats.usecases.Slot
 import kotlin.uuid.Uuid
 
@@ -81,6 +86,7 @@ object SampleData {
         equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
         weapons = weapons,
         conditions = ActiveConditions(conditions = listOf("Poisoned")),
+        hitDice = HitDiceSummary(dieSize = 10, total = 5, remaining = 3),
         features = listOf(
             FeatureSummary(id(21), "Action Surge", "Free", "Fixed", 1, "Charisma", "Short rest", 1, 0),
             FeatureSummary(id(22), "Second Wind", "Bonus action", "Fixed", 1, "Charisma", "Short rest", 1, 1),
@@ -177,7 +183,7 @@ object SampleData {
     val brakkaInCombat = brakka.copy(combat = CombatState(3, actionUsed = true, bonusUsed = false, reactionUsed = false, feetMoved = 15))
 
     val sheetActions = SheetActions(
-        play = PlayActions(HitPointActions({}, {}), conditionActions, combatActions),
+        play = PlayActions(HitPointActions({}, {}), conditionActions, combatActions, onRest = {}),
         weapons = WeaponActions({}, {}, {}, {}),
         features = FeatureActions({}, {}, {}, {}),
         spells = SpellActions({}, {}),
@@ -239,6 +245,22 @@ object SampleData {
         override fun onHealingBonusChange(value: String) = Unit
         override fun submit() = Unit
         override fun delete() = Unit
+    }
+
+    val restForm = RestFormUiState(
+        rolls = listOf("6", "3"),
+        hitDieSize = 10,
+        hitDiceRemaining = 3,
+        constitutionModifier = 2,
+        preview = RestOutcome(31, 44, listOf(8, 5), 2, 0, listOf("Action Surge"), emptyList(), 0, 0, false),
+    )
+
+    val restFormActions = object : RestFormActions {
+        override fun onKindChange(kind: RestKind) = Unit
+        override fun spendHitDie() = Unit
+        override fun onRollChange(index: Int, value: String) = Unit
+        override fun removeRoll(index: Int) = Unit
+        override fun confirm() = Unit
     }
 
     val featureFormActions = object : FeatureFormActions {

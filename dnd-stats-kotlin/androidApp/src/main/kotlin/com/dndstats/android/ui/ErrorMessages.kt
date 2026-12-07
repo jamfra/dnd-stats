@@ -9,6 +9,7 @@ import com.dndstats.usecases.HitPointInputError
 import com.dndstats.usecases.ItemInput
 import com.dndstats.usecases.ItemInputError
 import com.dndstats.usecases.MovementInputError
+import com.dndstats.usecases.RestInputError
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponInputError
 import kotlin.uuid.Uuid
@@ -19,6 +20,7 @@ const val FEATURE_NOT_FOUND = "Feature not found"
 const val SLOT_NOT_FOUND = "No spell slots at that level"
 const val ITEM_NOT_FOUND = "Item not found"
 const val SLOT_ALREADY_USED = "That action is already used this turn"
+const val NO_HIT_DICE_LEFT = "Not enough hit dice left"
 
 fun noneLeft(item: String) = "No $item left"
 
@@ -78,4 +80,8 @@ fun ItemInputError.message(): String = when (this) {
     is ItemInputError.HealingDiceOutOfRange -> "Healing dice must be between ${range.first} and ${range.last}"
     is ItemInputError.UnsupportedHealingDie -> "Healing die must be one of ${allowed.joinToString(", ") { "d$it" }}"
     is ItemInputError.HealingBonusOutOfRange -> "Healing bonus must be between ${range.first} and ${range.last}"
+}
+
+fun RestInputError.message(): String = when (this) {
+    is RestInputError.RollOutOfRange -> "Hit die ${index + 1} must be between ${range.first} and ${range.last}"
 }

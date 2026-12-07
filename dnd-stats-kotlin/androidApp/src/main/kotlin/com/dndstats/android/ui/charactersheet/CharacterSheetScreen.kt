@@ -36,6 +36,8 @@ import com.dndstats.android.ui.hitpoints.HitPointFormSheet
 import com.dndstats.android.ui.hitpoints.HitPointFormViewModel
 import com.dndstats.android.ui.itemform.ItemFormSheet
 import com.dndstats.android.ui.itemform.ItemFormViewModel
+import com.dndstats.android.ui.rest.RestFormViewModel
+import com.dndstats.android.ui.rest.RestSheet
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import com.dndstats.usecases.GetCharacterSheet
@@ -56,6 +58,8 @@ typealias HitPointFormViewModelProvider = @Composable (key: String, change: HitP
 
 typealias ItemFormViewModelProvider = @Composable (key: String, itemId: Uuid?) -> ItemFormViewModel
 
+typealias RestFormViewModelProvider = @Composable (key: String) -> RestFormViewModel
+
 typealias FeatureFormViewModelProvider = @Composable (key: String, featureId: Uuid?) -> FeatureFormViewModel
 
 class SheetFormProviders(
@@ -63,6 +67,7 @@ class SheetFormProviders(
     val hitPointForm: HitPointFormViewModelProvider,
     val featureForm: FeatureFormViewModelProvider,
     val itemForm: ItemFormViewModelProvider,
+    val restForm: RestFormViewModelProvider,
 )
 
 @Composable
@@ -88,6 +93,7 @@ fun CharacterSheetScreen(
             ),
             conditions = viewModel.conditions,
             combat = viewModel.combat,
+            onRest = openForms::openRest,
         ),
         weapons = WeaponActions(
             onAdd = { openForms.openWeapon(null) },
@@ -131,6 +137,7 @@ private class OpenForms {
     var hitPoints by mutableStateOf<HitPointFormTarget?>(null)
     var feature by mutableStateOf<FeatureFormTarget?>(null)
     var item by mutableStateOf<ItemFormTarget?>(null)
+    var rest by mutableStateOf<String?>(null)
     private var opened = 0
 
     fun openWeapon(weaponId: Uuid?) {
@@ -139,6 +146,10 @@ private class OpenForms {
 
     fun openHitPoints(change: HitPointChange, item: HealingItem? = null) {
         hitPoints = HitPointFormTarget(change, item, nextKey("hit-point-form"))
+    }
+
+    fun openRest() {
+        rest = nextKey("rest-form")
     }
 
     fun openItem(itemId: Uuid?) {
@@ -166,6 +177,16 @@ private fun SheetFormHosts(openForms: OpenForms, forms: SheetFormProviders, view
             onDismiss = { openForms.hitPoints = null },
             onApplied = {
                 openForms.hitPoints = null
+                viewModel.loadSheet()
+            },
+        )
+    }
+    openForms.rest?.let { key ->
+        RestSheet(
+            viewModel = forms.restForm(key),
+            onDismiss = { openForms.rest = null },
+            onRested = {
+                openForms.rest = null
                 viewModel.loadSheet()
             },
         )
@@ -207,7 +228,10 @@ fun CharacterSheetContent(
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             BackTopBar("", onNavigateBack) {
-                if (uiState is CharacterSheetUiState.Success) TextButton(onClick = onNavigateToEdit) { Text("Edit") }
+                if (uiState is CharacterSheetUiState.Success) {
+                    TextButton(onClick = actions.play.onRest) { Text("Rest") }
+                    TextButton(onClick = onNavigateToEdit) { Text("Edit") }
+                }
             }
         },
     ) { innerPadding ->

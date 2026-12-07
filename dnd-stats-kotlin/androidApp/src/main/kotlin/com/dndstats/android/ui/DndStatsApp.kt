@@ -21,6 +21,7 @@ import com.dndstats.android.ui.charactersheet.SheetFormProviders
 import com.dndstats.android.ui.featureform.FeatureFormViewModel
 import com.dndstats.android.ui.hitpoints.HitPointFormViewModel
 import com.dndstats.android.ui.itemform.ItemFormViewModel
+import com.dndstats.android.ui.rest.RestFormViewModel
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
 import kotlin.uuid.Uuid
 
@@ -77,6 +78,7 @@ private fun NavGraphBuilder.characterSheetDestination(container: AppContainer, n
                 itemForm = { key, itemId ->
                     viewModel(key = key, factory = ItemFormViewModel.Factory(container.itemForm, id, itemId))
                 },
+                restForm = { key -> viewModel(key = key, factory = RestFormViewModel.Factory(container.rest, id)) },
                 featureForm = { key, featureId ->
                     viewModel(key = key, factory = FeatureFormViewModel.Factory(container.featureForm, id, featureId))
                 },

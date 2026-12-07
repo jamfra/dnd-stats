@@ -26,6 +26,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.Label
 import com.dndstats.android.ui.components.LedgerRow
+import com.dndstats.android.ui.components.ResourcePips
+import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
@@ -49,6 +51,10 @@ fun StatsTab(sheet: GetCharacterSheet.CharacterSheet, modifier: Modifier = Modif
         AbilityHeaderRow()
         ABILITIES.forEach { key ->
             sheet.abilityScores[key]?.let { stat -> AbilityRow(key.replaceFirstChar(Char::uppercase), stat) }
+        }
+        SectionHeader("Recovery", Modifier.padding(top = 16.dp), aside = "short rest")
+        LedgerRow(title = "Hit dice", detail = "d${sheet.hitDice.dieSize}", showDivider = false) {
+            ResourcePips(sheet.hitDice.remaining, sheet.hitDice.total, onRestore = null)
         }
     }
 }
