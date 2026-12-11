@@ -23,4 +23,10 @@ internal fun Slot.toDomain(): TurnSlot = when (this) {
     Slot.REACTION -> TurnSlot.REACTION
 }
 
+internal fun TurnSlot.toSlot(): Slot = when (this) {
+    TurnSlot.ACTION -> Slot.ACTION
+    TurnSlot.BONUS_ACTION -> Slot.BONUS_ACTION
+    TurnSlot.REACTION -> Slot.REACTION
+}
+
 internal fun Combat.toState() = CombatState(round, actionUsed, bonusUsed, reactionUsed, feetMoved)

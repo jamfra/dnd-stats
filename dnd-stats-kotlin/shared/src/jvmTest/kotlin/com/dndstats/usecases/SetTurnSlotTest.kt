@@ -1,5 +1,7 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.startCombat
 import io.mockk.every
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -18,6 +20,16 @@ class SetTurnSlotTest {
 
         assertEquals(SetTurnSlot.Output.Applied, setTurnSlot.execute(SetTurnSlot.Input(id, Slot.BONUS_ACTION, true)))
         assertEquals(true, saved().playState.combat?.bonusUsed)
+    }
+
+    @Test
+    fun `logs the slot change so it can be undone`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.startCombat())
+
+        setTurnSlot.execute(SetTurnSlot.Input(id, Slot.REACTION, true))
+
+        assertEquals(PlayEvent.TurnSlotChanged(TurnSlot.REACTION, true), saved.event)
+        assertEquals(false, saved.logEntry.snapshot?.playState?.combat?.reactionUsed)
     }
 
     @Test

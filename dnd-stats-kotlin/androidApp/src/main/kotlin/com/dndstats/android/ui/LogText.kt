@@ -2,12 +2,19 @@ package com.dndstats.android.ui
 
 import com.dndstats.usecases.LogEvent
 import com.dndstats.usecases.LogEventKind
+import com.dndstats.usecases.Slot
 
 private val ORDINALS = listOf("1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th")
 
 private fun slot(level: Int?) = ORDINALS.getOrElse((level ?: 1) - 1) { "${level}th" }
 
 private fun hitDice(count: Int?) = if (count == 1) "1 hit die" else "$count hit dice"
+
+private fun slotName(slot: Slot?) = when (slot) {
+    Slot.ACTION, null -> "action"
+    Slot.BONUS_ACTION -> "bonus action"
+    Slot.REACTION -> "reaction"
+}
 
 private val FORMATS: Map<LogEventKind, (LogEvent) -> String> = mapOf(
     LogEventKind.DAMAGE to { e -> "Took ${e.amount} damage" },
@@ -29,6 +36,9 @@ private val FORMATS: Map<LogEventKind, (LogEvent) -> String> = mapOf(
     LogEventKind.COMBAT_STARTED to { _ -> "Combat started" },
     LogEventKind.TURN_STARTED to { e -> "Round ${e.amount}" },
     LogEventKind.COMBAT_ENDED to { _ -> "Combat ended" },
+    LogEventKind.MOVED to { e -> "Moved ${e.from} → ${e.to} ft" },
+    LogEventKind.TURN_SLOT_USED to { e -> "Used ${slotName(e.slot)}" },
+    LogEventKind.TURN_SLOT_CLEARED to { e -> "Cleared ${slotName(e.slot)}" },
 )
 
 fun LogEvent.text(): String = FORMATS.getValue(kind)(this)

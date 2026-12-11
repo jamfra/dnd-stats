@@ -22,6 +22,9 @@ enum class LogEventKind {
     COMBAT_STARTED,
     TURN_STARTED,
     COMBAT_ENDED,
+    MOVED,
+    TURN_SLOT_USED,
+    TURN_SLOT_CLEARED,
 }
 
 data class LogEvent(
@@ -30,6 +33,7 @@ data class LogEvent(
     val amount: Int? = null,
     val from: Int? = null,
     val to: Int? = null,
+    val slot: Slot? = null,
 )
 
 internal fun PlayEvent.toLogEvent(): LogEvent = healthEvent() ?: resourceEvent() ?: flowEvent()
@@ -62,5 +66,8 @@ private fun PlayEvent.flowEvent(): LogEvent = when (this) {
     PlayEvent.CombatStarted -> LogEvent(LogEventKind.COMBAT_STARTED)
     is PlayEvent.TurnStarted -> LogEvent(LogEventKind.TURN_STARTED, amount = round)
     PlayEvent.CombatEnded -> LogEvent(LogEventKind.COMBAT_ENDED)
+    is PlayEvent.Moved -> LogEvent(LogEventKind.MOVED, from = from, to = to)
+    is PlayEvent.TurnSlotChanged ->
+        LogEvent(if (used) LogEventKind.TURN_SLOT_USED else LogEventKind.TURN_SLOT_CLEARED, slot = slot.toSlot())
     else -> error("Unmapped play event $this")
 }

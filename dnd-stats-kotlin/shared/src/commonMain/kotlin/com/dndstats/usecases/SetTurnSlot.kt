@@ -1,9 +1,10 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.withSlot
 import kotlin.uuid.Uuid
 
-class SetTurnSlot(private val store: CharacterStore) {
+class SetTurnSlot(private val store: CharacterStore, private val clock: Clock = systemClock) {
     data class Input(val id: Uuid, val slot: Slot, val used: Boolean)
 
     sealed interface Output {
@@ -18,7 +19,9 @@ class SetTurnSlot(private val store: CharacterStore) {
 
     private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
-        val changed = character.withSlot(input.slot.toDomain(), input.used) ?: return Output.NotInCombat
-        return if (store.update(input.id, changed)) Output.Applied else Output.NotFound
+        val slot = input.slot.toDomain()
+        val changed = character.withSlot(slot, input.used) ?: return Output.NotInCombat
+        val played = Played(changed, PlayEvent.TurnSlotChanged(slot, input.used))
+        return if (store.recordPlay(input.id, character, played, clock)) Output.Applied else Output.NotFound
     }
 }

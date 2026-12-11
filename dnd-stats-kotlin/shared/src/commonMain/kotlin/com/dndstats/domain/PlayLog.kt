@@ -40,6 +40,10 @@ sealed interface PlayEvent {
     data class TurnStarted(val round: Int) : PlayEvent
 
     data object CombatEnded : PlayEvent
+
+    data class Moved(val from: Int, val to: Int) : PlayEvent
+
+    data class TurnSlotChanged(val slot: TurnSlot, val used: Boolean) : PlayEvent
 }
 
 data class PlaySnapshot(val playState: PlayState, val itemCounts: Map<Uuid, Int>)

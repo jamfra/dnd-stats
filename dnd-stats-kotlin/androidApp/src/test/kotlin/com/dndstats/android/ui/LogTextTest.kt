@@ -2,6 +2,7 @@ package com.dndstats.android.ui
 
 import com.dndstats.usecases.LogEvent
 import com.dndstats.usecases.LogEventKind
+import com.dndstats.usecases.Slot
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 
@@ -20,5 +21,8 @@ class LogTextTest {
         assertEquals("Used Potion of healing · healed 7", LogEvent(LogEventKind.ITEM_USED, name = "Potion of healing", amount = 7).text())
         assertEquals("Short rest · 1 hit die, healed 8", LogEvent(LogEventKind.SHORT_REST, amount = 8, from = 1).text())
         assertEquals("Concentrating", LogEvent(LogEventKind.CONCENTRATION_STARTED).text())
+        assertEquals("Moved 10 → 15 ft", LogEvent(LogEventKind.MOVED, from = 10, to = 15).text())
+        assertEquals("Used bonus action", LogEvent(LogEventKind.TURN_SLOT_USED, slot = Slot.BONUS_ACTION).text())
+        assertEquals("Cleared reaction", LogEvent(LogEventKind.TURN_SLOT_CLEARED, slot = Slot.REACTION).text())
     }
 }

@@ -7,6 +7,7 @@ import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlaySnapshot
 import com.dndstats.domain.PlayState
+import com.dndstats.domain.TurnSlot
 import com.dndstats.gateways.db.Log_entry
 import com.dndstats.usecases.LogEventKind
 import com.dndstats.usecases.toLogEvent
@@ -48,7 +49,7 @@ internal fun PlayEvent.kind(): String = toLogEvent().kind.name
 
 internal fun PlayEvent.toJson(): String {
     val event = toLogEvent()
-    return json.encodeToString(EventRecord(event.name, event.amount, event.from, event.to))
+    return json.encodeToString(EventRecord(event.name ?: event.slot?.name, event.amount, event.from, event.to))
 }
 
 internal fun event(kind: String, encoded: String): PlayEvent {
@@ -84,6 +85,9 @@ private val DECODERS: Map<LogEventKind, (EventRecord) -> PlayEvent> = mapOf(
     LogEventKind.COMBAT_STARTED to { _ -> PlayEvent.CombatStarted },
     LogEventKind.TURN_STARTED to { r -> PlayEvent.TurnStarted(r.amount()) },
     LogEventKind.COMBAT_ENDED to { _ -> PlayEvent.CombatEnded },
+    LogEventKind.MOVED to { r -> PlayEvent.Moved(r.from(), r.to()) },
+    LogEventKind.TURN_SLOT_USED to { r -> PlayEvent.TurnSlotChanged(TurnSlot.valueOf(r.name()), true) },
+    LogEventKind.TURN_SLOT_CLEARED to { r -> PlayEvent.TurnSlotChanged(TurnSlot.valueOf(r.name()), false) },
 )
 
 internal fun PlaySnapshot.toJson(): String = json.encodeToString(

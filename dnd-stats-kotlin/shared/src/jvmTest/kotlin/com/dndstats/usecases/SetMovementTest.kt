@@ -1,5 +1,6 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.startCombat
 import io.mockk.every
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -18,6 +19,16 @@ class SetMovementTest {
 
         assertEquals(SetMovement.Output.Applied, setMovement.execute(SetMovement.Input(id, 15)))
         assertEquals(15, saved().playState.combat?.feetMoved)
+    }
+
+    @Test
+    fun `logs the move so it can be undone`() {
+        val saved = store.capturingUpdates(id, ariaForPlay.startCombat())
+
+        setMovement.execute(SetMovement.Input(id, 15))
+
+        assertEquals(PlayEvent.Moved(0, 15), saved.event)
+        assertEquals(0, saved.logEntry.snapshot?.playState?.combat?.feetMoved)
     }
 
     @Test
