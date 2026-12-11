@@ -18,10 +18,10 @@ import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.ItemSummary
 
 @Composable
-fun ItemsSection(items: List<GetCharacterSheet.ItemSummary>, actions: ItemActions) {
+fun ItemsSection(items: List<ItemSummary>, actions: ItemActions) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (items.isEmpty()) {
             Text("No items yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -45,12 +45,12 @@ fun ItemsSection(items: List<GetCharacterSheet.ItemSummary>, actions: ItemAction
 }
 
 @Composable
-fun ItemUseButton(item: GetCharacterSheet.ItemSummary, actions: ItemActions, enabled: Boolean = true) {
+fun ItemUseButton(item: ItemSummary, actions: ItemActions, enabled: Boolean = true) {
     LedgerOutlinedButton(onClick = { actions.onUse(item) }, enabled = enabled && item.count > 0) { Text("Use") }
 }
 
 @Composable
-private fun CountStepper(item: GetCharacterSheet.ItemSummary, actions: ItemActions) {
+private fun CountStepper(item: ItemSummary, actions: ItemActions) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         StepButton("−", "Remove one ${item.name}", enabled = item.count > 0) { actions.onAdjust(item.id, -1) }
         Text("×${item.count}", style = LedgerText.number)
@@ -65,7 +65,7 @@ private fun StepButton(symbol: String, description: String, enabled: Boolean, on
     }
 }
 
-fun itemDetail(item: GetCharacterSheet.ItemSummary): String? = listOfNotNull(
+fun itemDetail(item: ItemSummary): String? = listOfNotNull(
     item.healing?.let { "heals $it" },
     item.actionCost,
 ).joinToString(" · ").ifEmpty { null }

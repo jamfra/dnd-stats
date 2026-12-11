@@ -37,19 +37,19 @@ class GetCharacterSheetTest {
         val result = getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
 
         assertEquals(
-            GetCharacterSheet.CharacterSheet(
+            CharacterSheet(
                 name = "test",
                 species = "human",
                 level = 1,
                 characterClass = "Paladin",
                 proficiencyBonus = 2,
                 abilityScores = mapOf(
-                    "strength" to GetCharacterSheet.AbilityStat(15, 2, 2, false),
-                    "dexterity" to GetCharacterSheet.AbilityStat(13, 1, 1, false),
-                    "constitution" to GetCharacterSheet.AbilityStat(14, 2, 2, false),
-                    "intelligence" to GetCharacterSheet.AbilityStat(10, 0, 0, false),
-                    "wisdom" to GetCharacterSheet.AbilityStat(12, 1, 3, true),
-                    "charisma" to GetCharacterSheet.AbilityStat(8, -1, 1, true),
+                    "strength" to AbilityStat(15, 2, 2, false),
+                    "dexterity" to AbilityStat(13, 1, 1, false),
+                    "constitution" to AbilityStat(14, 2, 2, false),
+                    "intelligence" to AbilityStat(10, 0, 0, false),
+                    "wisdom" to AbilityStat(12, 1, 3, true),
+                    "charisma" to AbilityStat(8, -1, 1, true),
                 ),
                 hitpoints = 12,
                 currentHitpoints = 12,
@@ -58,8 +58,8 @@ class GetCharacterSheetTest {
                 armourClassOverride = null,
                 equipped = null,
                 weapons = emptyList(),
-                spellcasting = GetCharacterSheet.SpellcastingSummary("Charisma", 9, 1, false, "Long rest", emptyList()),
-                hitDice = GetCharacterSheet.HitDiceSummary(dieSize = 10, total = 1, remaining = 1),
+                spellcasting = SpellcastingSummary("Charisma", 9, 1, false, "Long rest", emptyList()),
+                hitDice = HitDiceSummary(dieSize = 10, total = 1, remaining = 1),
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet,
         )
@@ -101,7 +101,7 @@ class GetCharacterSheetTest {
         ).sheet.features
 
         assertEquals(
-            listOf(GetCharacterSheet.FeatureSummary(surge.id, "Action Surge", "Free", "Fixed", 2, "Charisma", "Short rest", 2, 1)),
+            listOf(FeatureSummary(surge.id, "Action Surge", "Free", "Fixed", 2, "Charisma", "Short rest", 2, 1)),
             features,
         )
     }
@@ -143,7 +143,7 @@ class GetCharacterSheetTest {
         val result = getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
 
         assertEquals(
-            GetCharacterSheet.EquippedWeapon(
+            EquippedWeapon(
                 weaponId = sword.id,
                 name = "Sword",
                 attackBonus = 5,

@@ -10,8 +10,10 @@ import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetWeapon
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.WeaponSummary
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -36,11 +38,16 @@ data class WeaponFormUiState(
     val characterName: String? = null,
 )
 
+class WeaponFormUseCases(
+    val addWeapon: AddWeapon,
+    val editWeapon: EditWeapon,
+    val getCharacterSheet: GetCharacterSheet,
+    val getWeapon: GetWeapon,
+    val previewAttack: PreviewAttack,
+)
+
 class WeaponFormViewModel(
-    private val addWeapon: AddWeapon,
-    private val editWeapon: EditWeapon,
-    getCharacterSheet: GetCharacterSheet,
-    private val previewAttack: PreviewAttack,
+    private val useCases: WeaponFormUseCases,
     private val characterId: Uuid,
     private val weaponId: Uuid?,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
@@ -53,20 +60,22 @@ class WeaponFormViewModel(
     }
 
     init {
-        if (weaponId == null) refreshPreview()
-        form.load(
-            fetch = { (getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) as? GetCharacterSheet.Output.Found)?.sheet },
-            apply = { sheet ->
-                val named = copy(characterName = sheet?.name)
-                val weapon = weaponId?.let { id -> sheet?.weapons?.firstOrNull { it.id == id } }
-                when {
-                    weaponId == null -> named
-                    weapon == null -> named.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
-                    else -> named.populatedFrom(weapon)
-                }
-            },
-            then = { if (weaponId != null) refreshPreview() },
-        )
+        if (weaponId == null) {
+            refreshPreview()
+            form.load(fetch = ::characterName, apply = { copy(characterName = it) })
+        } else {
+            form.load(
+                fetch = { useCases.getWeapon.execute(GetWeapon.Input(characterId, weaponId)) },
+                apply = { output ->
+                    when (output) {
+                        is GetWeapon.Output.Found -> populatedFrom(output.weapon).copy(characterName = output.characterName)
+                        GetWeapon.Output.CharacterNotFound -> copy(validationErrors = listOf(characterNotFound(characterId)))
+                        GetWeapon.Output.WeaponNotFound, null -> copy(validationErrors = listOf(WEAPON_NOT_FOUND))
+                    }
+                },
+                then = { refreshPreview() },
+            )
+        }
     }
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
@@ -86,18 +95,21 @@ class WeaponFormViewModel(
 
     private fun refreshPreview() = form.preview(compute = ::preview, apply = { copy(preview = it) })
 
+    private fun characterName() =
+        (useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) as? GetCharacterSheet.Output.Found)?.sheet?.name
+
     private fun preview(state: WeaponFormUiState) =
-        previewAttack.execute(PreviewAttack.Input(characterId, state.toWeaponInput())) as? PreviewAttack.Output.Preview
+        useCases.previewAttack.execute(PreviewAttack.Input(characterId, state.toWeaponInput())) as? PreviewAttack.Output.Preview
 
     private fun save(input: WeaponInput): List<String> =
         if (weaponId == null) {
-            when (val output = addWeapon.execute(AddWeapon.Input(characterId, input))) {
+            when (val output = useCases.addWeapon.execute(AddWeapon.Input(characterId, input))) {
                 is AddWeapon.Output.Added -> emptyList()
                 is AddWeapon.Output.Invalid -> output.errors.map { it.message() }
                 AddWeapon.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
             }
         } else {
-            when (val output = editWeapon.execute(EditWeapon.Input(characterId, weaponId, input))) {
+            when (val output = useCases.editWeapon.execute(EditWeapon.Input(characterId, weaponId, input))) {
                 EditWeapon.Output.Edited -> emptyList()
                 is EditWeapon.Output.Invalid -> output.errors.map { it.message() }
                 EditWeapon.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
@@ -106,20 +118,16 @@ class WeaponFormViewModel(
         }
 
     class Factory(
-        private val addWeapon: AddWeapon,
-        private val editWeapon: EditWeapon,
-        private val getCharacterSheet: GetCharacterSheet,
-        private val previewAttack: PreviewAttack,
+        private val useCases: WeaponFormUseCases,
         private val characterId: Uuid,
         private val weaponId: Uuid?,
     ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            WeaponFormViewModel(addWeapon, editWeapon, getCharacterSheet, previewAttack, characterId, weaponId) as T
+        override fun <T : ViewModel> create(modelClass: Class<T>): T = WeaponFormViewModel(useCases, characterId, weaponId) as T
     }
 }
 
-private fun WeaponFormUiState.populatedFrom(weapon: GetCharacterSheet.WeaponSummary) = copy(
+private fun WeaponFormUiState.populatedFrom(weapon: WeaponSummary) = copy(
     name = weapon.name,
     diceCount = weapon.diceCount.toString(),
     dieSize = weapon.dieSize,

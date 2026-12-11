@@ -25,10 +25,10 @@ import com.dndstats.android.ui.components.Vital
 import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.CharacterSheet
 
 @Composable
-fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, modifier: Modifier = Modifier) {
+fun SheetHeader(sheet: CharacterSheet, actions: SheetActions, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column {
             Text(sheet.name, style = MaterialTheme.typography.headlineSmall)
@@ -57,7 +57,7 @@ fun SheetHeader(sheet: GetCharacterSheet.CharacterSheet, actions: SheetActions, 
 }
 
 @Composable
-private fun HitPointsVital(sheet: GetCharacterSheet.CharacterSheet, modifier: Modifier) {
+private fun HitPointsVital(sheet: CharacterSheet, modifier: Modifier) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val label = if (sheet.temporaryHitpoints > 0) "HP · temp ${sheet.temporaryHitpoints}" else "HP"
     val fraction = if (sheet.hitpoints > 0) sheet.currentHitpoints.toFloat() / sheet.hitpoints else 0f

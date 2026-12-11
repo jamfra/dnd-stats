@@ -1,7 +1,7 @@
 package com.dndstats.presentation.views
 
-import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.WeaponSummary
 import io.ktor.http.*
 
 data class WeaponFormValues(
@@ -24,7 +24,7 @@ data class WeaponFormValues(
             proficient = parameters["proficient"].let { it == "true" || it == "on" },
         )
 
-        fun from(weapon: GetCharacterSheet.WeaponSummary) = WeaponFormValues(
+        fun from(weapon: WeaponSummary) = WeaponFormValues(
             name = weapon.name,
             diceCount = weapon.diceCount.toString(),
             dieSize = weapon.dieSize.toString(),

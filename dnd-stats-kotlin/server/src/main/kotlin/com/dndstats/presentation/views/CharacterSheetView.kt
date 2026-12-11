@@ -1,10 +1,12 @@
 package com.dndstats.presentation.views
 
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.AbilityStat
+import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.EquippedWeapon
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 
-fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
+fun HTML.characterSheetPage(id: Uuid, sheet: CharacterSheet) {
     page(sheet.name) {
         nav(classes = "topnav") {
             a(href = "/") { +"‹ Characters" }
@@ -27,10 +29,10 @@ fun HTML.characterSheetPage(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
     }
 }
 
-fun HTML.characterSheetPage(sheet: GetCharacterSheet.CharacterSheet) =
+fun HTML.characterSheetPage(sheet: CharacterSheet) =
     characterSheetPage(Uuid.random(), sheet)
 
-private fun FlowContent.sheetHeader(sheet: GetCharacterSheet.CharacterSheet) = header(classes = "sheet-header") {
+private fun FlowContent.sheetHeader(sheet: CharacterSheet) = header(classes = "sheet-header") {
     div(classes = "ident") {
         h1 { +sheet.name }
         p(classes = "subtitle") { +"${sheet.species} ${sheet.characterClass} · Level ${sheet.level}" }
@@ -53,7 +55,7 @@ internal fun FlowContent.sectionHeader(title: String, aside: String? = null) = d
     if (aside != null) span(classes = "aside") { +aside }
 }
 
-private fun FlowContent.abilityTable(sheet: GetCharacterSheet.CharacterSheet) = table(classes = "abilities") {
+private fun FlowContent.abilityTable(sheet: CharacterSheet) = table(classes = "abilities") {
     thead {
         tr {
             th { +"Ability" }
@@ -69,7 +71,7 @@ private fun FlowContent.abilityTable(sheet: GetCharacterSheet.CharacterSheet) = 
     }
 }
 
-private fun TBODY.abilityRow(key: String, label: String, stat: GetCharacterSheet.AbilityStat) = tr {
+private fun TBODY.abilityRow(key: String, label: String, stat: AbilityStat) = tr {
     attributes["data-ability"] = key
     th(classes = "name") { +label }
     td(classes = "num score") { +"${stat.score}" }
@@ -83,7 +85,7 @@ private fun TBODY.abilityRow(key: String, label: String, stat: GetCharacterSheet
     }
 }
 
-private fun FlowContent.weaponsSection(id: Uuid, sheet: GetCharacterSheet.CharacterSheet) {
+private fun FlowContent.weaponsSection(id: Uuid, sheet: CharacterSheet) {
     if (sheet.weapons.isEmpty()) {
         p(classes = "empty-state") {
             +"No weapons yet. "
@@ -95,7 +97,7 @@ private fun FlowContent.weaponsSection(id: Uuid, sheet: GetCharacterSheet.Charac
     weaponTable(id, sheet.weapons, sheet.equipped?.weaponId)
 }
 
-private fun FlowContent.equippedBlock(id: Uuid, equipped: GetCharacterSheet.EquippedWeapon?) {
+private fun FlowContent.equippedBlock(id: Uuid, equipped: EquippedWeapon?) {
     if (equipped == null) {
         p(classes = "empty-state") { +"No weapon equipped. Choose one below." }
         return

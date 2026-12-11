@@ -1,6 +1,6 @@
 package com.dndstats.presentation.responses
 
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.ListCharacters
 import kotlinx.serialization.Serializable
 
@@ -64,7 +64,7 @@ data class CharacterSummaryResponse(
     val hitpoints: Int,
 )
 
-fun GetCharacterSheet.CharacterSheet.toResponse() = CharacterSheetResponse(
+fun CharacterSheet.toResponse() = CharacterSheetResponse(
     name = name,
     species = species,
     level = level,

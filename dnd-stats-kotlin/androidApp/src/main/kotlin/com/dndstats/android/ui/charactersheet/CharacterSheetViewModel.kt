@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.characterNotFound
+import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.LogEvent
 import com.dndstats.usecases.UndoLastEntry
+import com.dndstats.usecases.WeaponSummary
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +24,8 @@ import kotlin.uuid.Uuid
 sealed interface CharacterSheetUiState {
     data object Loading : CharacterSheetUiState
     data class Success(
-        val sheet: GetCharacterSheet.CharacterSheet,
-        val pendingDeleteWeapon: GetCharacterSheet.WeaponSummary? = null,
+        val sheet: CharacterSheet,
+        val pendingDeleteWeapon: WeaponSummary? = null,
         val conditions: ConditionsUiState = ConditionsUiState(),
         val selectedTab: SheetTab = SheetTab.ACTIONS,
         val log: GetLog.Output.Found = GetLog.Output.Found(emptyList(), null),

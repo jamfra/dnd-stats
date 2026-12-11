@@ -18,10 +18,11 @@ import com.dndstats.android.ui.components.ResourcePips
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.Vital
 import com.dndstats.android.ui.components.signed
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.SlotSummary
+import com.dndstats.usecases.SpellcastingSummary
 
 @Composable
-fun SpellsTab(spellcasting: GetCharacterSheet.SpellcastingSummary, actions: SpellActions, modifier: Modifier = Modifier) {
+fun SpellsTab(spellcasting: SpellcastingSummary, actions: SpellActions, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -47,8 +48,8 @@ fun SpellsTab(spellcasting: GetCharacterSheet.SpellcastingSummary, actions: Spel
 
 @Composable
 private fun SlotRow(
-    slot: GetCharacterSheet.SlotSummary,
-    spellcasting: GetCharacterSheet.SpellcastingSummary,
+    slot: SlotSummary,
+    spellcasting: SpellcastingSummary,
     actions: SpellActions,
     showDivider: Boolean,
 ) {

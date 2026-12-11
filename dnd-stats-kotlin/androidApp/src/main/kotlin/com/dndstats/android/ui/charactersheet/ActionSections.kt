@@ -1,8 +1,10 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.components.damage
+import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CombatState
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.FeatureSummary
+import com.dndstats.usecases.ItemSummary
 import com.dndstats.usecases.Slot
 
 enum class ActionEconomy(val label: String, val limit: String?, val slot: Slot?) {
@@ -17,9 +19,9 @@ sealed interface ActionRow {
 
     data class OpportunityAttack(val weapon: String, val attackBonus: Int) : ActionRow
 
-    data class Feature(val feature: GetCharacterSheet.FeatureSummary) : ActionRow
+    data class Feature(val feature: FeatureSummary) : ActionRow
 
-    data class Item(val item: GetCharacterSheet.ItemSummary) : ActionRow
+    data class Item(val item: ItemSummary) : ActionRow
 }
 
 data class ActionSection(val economy: ActionEconomy, val rows: List<ActionRow>, val spent: Boolean = false)
@@ -30,7 +32,7 @@ fun CombatState.isUsed(slot: Slot): Boolean = when (slot) {
     Slot.REACTION -> reactionUsed
 }
 
-fun GetCharacterSheet.CharacterSheet.actionSections(): List<ActionSection> {
+fun CharacterSheet.actionSections(): List<ActionSection> {
     val attack = equipped?.let {
         ActionRow.Attack(it.name, "${damage(it.damageDice, it.damageBonus)} ${it.damageType}", it.attackBonus)
     }

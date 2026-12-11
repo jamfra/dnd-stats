@@ -133,14 +133,7 @@ private fun CharacterFormRoute(container: AppContainer, editId: Uuid?, onSuccess
 private fun weaponFormViewModel(container: AppContainer, key: String, characterId: Uuid, weaponId: Uuid?): WeaponFormViewModel =
     viewModel(
         key = key,
-        factory = WeaponFormViewModel.Factory(
-            addWeapon = container.addWeapon,
-            editWeapon = container.editWeapon,
-            getCharacterSheet = container.getCharacterSheet,
-            previewAttack = container.previewAttack,
-            characterId = characterId,
-            weaponId = weaponId,
-        ),
+        factory = WeaponFormViewModel.Factory(container.weaponForm, characterId, weaponId),
     )
 
 private fun uuidArguments(vararg names: String) = names.map { navArgument(it) { type = NavType.StringType } }

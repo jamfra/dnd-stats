@@ -9,6 +9,7 @@ import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteItem
 import com.dndstats.usecases.EditItem
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetItem
 import com.dndstats.usecases.ItemInput
 import com.dndstats.usecases.PreviewItem
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +58,7 @@ class ItemFormViewModelTest {
             EditItem(io.guard(store)),
             DeleteItem(io.guard(store)),
             PreviewItem(),
-            GetCharacterSheet(io.guard(store)),
+            GetItem(io.guard(store)),
         ),
         characterId,
         itemId,

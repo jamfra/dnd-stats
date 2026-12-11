@@ -1,6 +1,6 @@
 package com.dndstats.android.ui.charactersheet
 
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.ItemSummary
 import kotlin.uuid.Uuid
 
 class WeaponActions(
@@ -20,7 +20,7 @@ class FeatureActions(
 class ItemActions(
     val onAdd: () -> Unit,
     val onEdit: (Uuid) -> Unit,
-    val onUse: (GetCharacterSheet.ItemSummary) -> Unit,
+    val onUse: (ItemSummary) -> Unit,
     val onAdjust: (Uuid, Int) -> Unit,
 )
 

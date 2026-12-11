@@ -41,9 +41,9 @@ import com.dndstats.android.ui.rest.RestSheet
 import com.dndstats.android.ui.text
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
-import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.HitPointChange
 import com.dndstats.usecases.LogEvent
+import com.dndstats.usecases.WeaponSummary
 import kotlin.uuid.Uuid
 
 private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)
@@ -331,7 +331,7 @@ private fun WeaponFormHost(
 }
 
 @Composable
-private fun DeleteWeaponDialog(weapon: GetCharacterSheet.WeaponSummary, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun DeleteWeaponDialog(weapon: WeaponSummary, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Delete weapon") },

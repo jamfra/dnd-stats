@@ -11,7 +11,9 @@ import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.DeleteFeature
 import com.dndstats.usecases.EditFeature
 import com.dndstats.usecases.FeatureInput
+import com.dndstats.usecases.FeatureSummary
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetFeature
 import com.dndstats.usecases.PreviewFeature
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,7 @@ class FeatureFormUseCases(
     val deleteFeature: DeleteFeature,
     val previewFeature: PreviewFeature,
     val getCharacterSheet: GetCharacterSheet,
+    val getFeature: GetFeature,
 )
 
 class FeatureFormViewModel(
@@ -58,20 +61,22 @@ class FeatureFormViewModel(
     }
 
     init {
-        if (featureId == null) refreshPreview()
-        form.load(
-            fetch = ::loadSheet,
-            apply = { sheet ->
-                val named = copy(characterName = sheet?.name)
-                val feature = featureId?.let { id -> sheet?.features?.firstOrNull { it.id == id } }
-                when {
-                    featureId == null -> named
-                    feature == null -> named.copy(validationErrors = listOf(FEATURE_NOT_FOUND))
-                    else -> named.populatedFrom(feature)
-                }
-            },
-            then = { if (featureId != null) refreshPreview() },
-        )
+        if (featureId == null) {
+            refreshPreview()
+            form.load(fetch = ::characterName, apply = { copy(characterName = it) })
+        } else {
+            form.load(
+                fetch = { useCases.getFeature.execute(GetFeature.Input(characterId, featureId)) },
+                apply = { output ->
+                    when (output) {
+                        is GetFeature.Output.Found -> populatedFrom(output.feature).copy(characterName = output.characterName)
+                        GetFeature.Output.CharacterNotFound -> copy(validationErrors = listOf(characterNotFound(characterId)))
+                        GetFeature.Output.FeatureNotFound, null -> copy(validationErrors = listOf(FEATURE_NOT_FOUND))
+                    }
+                },
+                then = { refreshPreview() },
+            )
+        }
     }
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
@@ -99,8 +104,8 @@ class FeatureFormViewModel(
         refreshPreview()
     }
 
-    private fun loadSheet() =
-        (useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) as? GetCharacterSheet.Output.Found)?.sheet
+    private fun characterName() =
+        (useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) as? GetCharacterSheet.Output.Found)?.sheet?.name
 
     private fun refreshPreview() = form.preview(compute = ::preview, apply = { copy(preview = it) })
 
@@ -133,7 +138,7 @@ class FeatureFormViewModel(
     }
 }
 
-private fun FeatureFormUiState.populatedFrom(feature: GetCharacterSheet.FeatureSummary) = copy(
+private fun FeatureFormUiState.populatedFrom(feature: FeatureSummary) = copy(
     name = feature.name,
     actionCost = feature.actionCost,
     uses = feature.uses,

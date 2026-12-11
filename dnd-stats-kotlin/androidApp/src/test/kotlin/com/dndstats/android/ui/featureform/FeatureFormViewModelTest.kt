@@ -10,6 +10,7 @@ import com.dndstats.usecases.DeleteFeature
 import com.dndstats.usecases.EditFeature
 import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetFeature
 import com.dndstats.usecases.PreviewFeature
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -57,6 +58,7 @@ class FeatureFormViewModelTest {
             DeleteFeature(io.guard(store)),
             PreviewFeature(io.guard(store)),
             GetCharacterSheet(io.guard(store)),
+            GetFeature(io.guard(store)),
         ),
         characterId,
         featureId,

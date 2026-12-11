@@ -1,10 +1,10 @@
 package com.dndstats.presentation.views
 
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.WeaponSummary
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 
-internal fun FlowContent.weaponTable(id: Uuid, weapons: List<GetCharacterSheet.WeaponSummary>, equippedId: Uuid?) =
+internal fun FlowContent.weaponTable(id: Uuid, weapons: List<WeaponSummary>, equippedId: Uuid?) =
     div(classes = "table-scroll") {
         table(classes = "weapon-table") {
             thead {
@@ -21,7 +21,7 @@ internal fun FlowContent.weaponTable(id: Uuid, weapons: List<GetCharacterSheet.W
         }
     }
 
-private fun TBODY.weaponRow(id: Uuid, weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean) = tr {
+private fun TBODY.weaponRow(id: Uuid, weapon: WeaponSummary, equipped: Boolean) = tr {
     attributes["data-weapon-id"] = "${weapon.id}"
     td {
         a(href = "/character/$id/weapons/${weapon.id}/edit", classes = "name") { +weapon.name }
@@ -39,7 +39,7 @@ private fun TBODY.weaponRow(id: Uuid, weapon: GetCharacterSheet.WeaponSummary, e
     }
 }
 
-private fun weaponDetail(weapon: GetCharacterSheet.WeaponSummary): String = buildList {
+private fun weaponDetail(weapon: WeaponSummary): String = buildList {
     add("${weapon.damageDice} ${weapon.damageType}")
     add(weapon.ability)
     if (weapon.magicBonus > 0) add("+${weapon.magicBonus} magic")

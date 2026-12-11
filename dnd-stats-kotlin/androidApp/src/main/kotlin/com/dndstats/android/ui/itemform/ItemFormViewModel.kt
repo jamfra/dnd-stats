@@ -10,8 +10,9 @@ import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.DeleteItem
 import com.dndstats.usecases.EditItem
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetItem
 import com.dndstats.usecases.ItemInput
+import com.dndstats.usecases.ItemSummary
 import com.dndstats.usecases.PreviewItem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +42,7 @@ class ItemFormUseCases(
     val editItem: EditItem,
     val deleteItem: DeleteItem,
     val previewItem: PreviewItem,
-    val getCharacterSheet: GetCharacterSheet,
+    val getItem: GetItem,
 )
 
 class ItemFormViewModel(
@@ -60,10 +61,13 @@ class ItemFormViewModel(
     init {
         if (itemId != null) {
             form.load(
-                fetch = { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) },
+                fetch = { useCases.getItem.execute(GetItem.Input(characterId, itemId)) },
                 apply = { output ->
-                    val item = (output as? GetCharacterSheet.Output.Found)?.sheet?.items?.firstOrNull { it.id == itemId }
-                    item?.let { populatedFrom(it) } ?: copy(validationErrors = listOf(ITEM_NOT_FOUND))
+                    when (output) {
+                        is GetItem.Output.Found -> populatedFrom(output.item)
+                        GetItem.Output.CharacterNotFound -> copy(validationErrors = listOf(characterNotFound(characterId)))
+                        GetItem.Output.ItemNotFound, null -> copy(validationErrors = listOf(ITEM_NOT_FOUND))
+                    }
                 },
                 then = { refreshPreview() },
             )
@@ -127,7 +131,7 @@ class ItemFormViewModel(
     }
 }
 
-private fun ItemFormUiState.populatedFrom(item: GetCharacterSheet.ItemSummary) = copy(
+private fun ItemFormUiState.populatedFrom(item: ItemSummary) = copy(
     name = item.name,
     count = item.count.toString(),
     actionCost = item.actionCost,

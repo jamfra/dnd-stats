@@ -9,6 +9,7 @@ import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetWeapon
 import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
@@ -52,10 +53,13 @@ class WeaponFormViewModelTest {
     }
 
     private fun viewModel(weaponId: Uuid? = null) = WeaponFormViewModel(
-        AddWeapon(io.guard(store)),
-        EditWeapon(io.guard(store)),
-        GetCharacterSheet(io.guard(store)),
-        PreviewAttack(io.guard(store)),
+        WeaponFormUseCases(
+            AddWeapon(io.guard(store)),
+            EditWeapon(io.guard(store)),
+            GetCharacterSheet(io.guard(store)),
+            GetWeapon(io.guard(store)),
+            PreviewAttack(io.guard(store)),
+        ),
         characterId,
         weaponId,
         io.dispatcher,

@@ -25,19 +25,16 @@ import com.dndstats.android.ui.rest.RestFormActions
 import com.dndstats.android.ui.rest.RestFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
+import com.dndstats.usecases.AbilityStat
 import com.dndstats.usecases.ActiveConditions
+import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CombatState
-import com.dndstats.usecases.GetCharacterSheet.AbilityStat
-import com.dndstats.usecases.GetCharacterSheet.CharacterSheet
-import com.dndstats.usecases.GetCharacterSheet.EquippedWeapon
-import com.dndstats.usecases.GetCharacterSheet.FeatureSummary
-import com.dndstats.usecases.GetCharacterSheet.HitDiceSummary
-import com.dndstats.usecases.GetCharacterSheet.ItemSummary
-import com.dndstats.usecases.GetCharacterSheet.SlotSummary
-import com.dndstats.usecases.GetCharacterSheet.SpellcastingSummary
-import com.dndstats.usecases.GetCharacterSheet.WeaponSummary
+import com.dndstats.usecases.EquippedWeapon
+import com.dndstats.usecases.FeatureSummary
 import com.dndstats.usecases.GetLog
+import com.dndstats.usecases.HitDiceSummary
 import com.dndstats.usecases.HitPointChange
+import com.dndstats.usecases.ItemSummary
 import com.dndstats.usecases.ListCharacters.CharacterSummary
 import com.dndstats.usecases.LogEvent
 import com.dndstats.usecases.LogEventKind
@@ -48,6 +45,9 @@ import com.dndstats.usecases.PreviewItem
 import com.dndstats.usecases.RestKind
 import com.dndstats.usecases.RestOutcome
 import com.dndstats.usecases.Slot
+import com.dndstats.usecases.SlotSummary
+import com.dndstats.usecases.SpellcastingSummary
+import com.dndstats.usecases.WeaponSummary
 import kotlin.uuid.Uuid
 
 object SampleData {

@@ -21,7 +21,7 @@ import com.dndstats.android.ui.itemform.ItemFormContent
 import com.dndstats.android.ui.rest.RestContent
 import com.dndstats.android.ui.theme.DndStatsTheme
 import com.dndstats.android.ui.weaponform.WeaponFormContent
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.CharacterSheet
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
@@ -220,7 +220,7 @@ class LedgerScreenshotTest {
     }
 
     @Composable
-    private fun sheet(sheet: GetCharacterSheet.CharacterSheet, tab: SheetTab) =
+    private fun sheet(sheet: CharacterSheet, tab: SheetTab) =
         CharacterSheetContent(CharacterSheetUiState.Success(sheet, selectedTab = tab), SampleData.sheetActions, {}, {})
 
     @Composable

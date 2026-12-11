@@ -21,15 +21,16 @@ import com.dndstats.android.ui.components.ResourcePips
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
+import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CombatState
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.FeatureSummary
 import com.dndstats.usecases.Slot
 
 private const val SPENT_ALPHA = 0.4f
 
 @Composable
 fun ActionsTab(
-    sheet: GetCharacterSheet.CharacterSheet,
+    sheet: CharacterSheet,
     sections: List<ActionSection>,
     actions: SheetActions,
     modifier: Modifier = Modifier
@@ -120,7 +121,7 @@ private fun ActionRowItem(row: ActionRow, section: ActionSection, combat: Combat
 }
 
 @Composable
-private fun FeatureRow(feature: GetCharacterSheet.FeatureSummary, actions: FeatureActions, showDivider: Boolean, usable: Boolean) {
+private fun FeatureRow(feature: FeatureSummary, actions: FeatureActions, showDivider: Boolean, usable: Boolean) {
     LedgerRow(
         title = feature.name,
         detail = feature.recharge.lowercase(),

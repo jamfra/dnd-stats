@@ -1,7 +1,7 @@
 package com.dndstats.presentation.views
 
 import com.dndstats.usecases.CharacterInput
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.CharacterSheet
 import io.ktor.http.*
 
 data class CharacterFormValues(
@@ -23,7 +23,7 @@ data class CharacterFormValues(
             "charisma" to "Charisma",
         )
 
-        fun from(sheet: GetCharacterSheet.CharacterSheet) = CharacterFormValues(
+        fun from(sheet: CharacterSheet) = CharacterFormValues(
             name = sheet.name,
             species = sheet.species,
             characterClass = sheet.characterClass,

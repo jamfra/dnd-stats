@@ -7,6 +7,7 @@ import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
@@ -165,7 +166,7 @@ private fun CharacterFormUiState.steppedLevel(delta: Int): String {
     return (current + delta).coerceIn(MIN_LEVEL, MAX_LEVEL).toString()
 }
 
-private fun CharacterFormUiState.populatedFrom(sheet: GetCharacterSheet.CharacterSheet): CharacterFormUiState {
+private fun CharacterFormUiState.populatedFrom(sheet: CharacterSheet): CharacterFormUiState {
     return copy(
         name = sheet.name,
         species = sheet.species,

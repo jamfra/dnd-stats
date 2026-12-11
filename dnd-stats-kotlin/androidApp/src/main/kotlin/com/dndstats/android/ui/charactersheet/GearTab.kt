@@ -22,10 +22,12 @@ import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.ruleAbove
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.EquippedWeapon
+import com.dndstats.usecases.WeaponSummary
 
 @Composable
-fun GearTab(sheet: GetCharacterSheet.CharacterSheet, weapons: WeaponActions, items: ItemActions, modifier: Modifier = Modifier) {
+fun GearTab(sheet: CharacterSheet, weapons: WeaponActions, items: ItemActions, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -40,7 +42,7 @@ fun GearTab(sheet: GetCharacterSheet.CharacterSheet, weapons: WeaponActions, ite
 }
 
 @Composable
-private fun WeaponsSection(sheet: GetCharacterSheet.CharacterSheet, actions: WeaponActions) {
+private fun WeaponsSection(sheet: CharacterSheet, actions: WeaponActions) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (sheet.weapons.isEmpty()) {
             Text("No weapons yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -58,7 +60,7 @@ private fun WeaponsSection(sheet: GetCharacterSheet.CharacterSheet, actions: Wea
 }
 
 @Composable
-private fun EquippedBlock(equipped: GetCharacterSheet.EquippedWeapon, onUnequip: () -> Unit) {
+private fun EquippedBlock(equipped: EquippedWeapon, onUnequip: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -88,7 +90,7 @@ private fun LabelledNumber(label: String, value: String) {
 }
 
 @Composable
-private fun WeaponRow(weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean, actions: WeaponActions) {
+private fun WeaponRow(weapon: WeaponSummary, equipped: Boolean, actions: WeaponActions) {
     LedgerRow(title = weapon.name, detail = weaponDetail(weapon), onClick = { actions.onEdit(weapon.id) }) {
         Text(signed(weapon.attackBonus), style = LedgerText.number)
         if (equipped) {
@@ -99,7 +101,7 @@ private fun WeaponRow(weapon: GetCharacterSheet.WeaponSummary, equipped: Boolean
     }
 }
 
-private fun weaponDetail(weapon: GetCharacterSheet.WeaponSummary): String = buildList {
+private fun weaponDetail(weapon: WeaponSummary): String = buildList {
     add("${damage(weapon.damageDice, weapon.damageBonus)} ${weapon.damageType}")
     add(weapon.ability.take(ABILITY_ABBREVIATION).uppercase())
     if (weapon.magicBonus > 0) add("+${weapon.magicBonus}")

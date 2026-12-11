@@ -10,6 +10,7 @@ import com.dndstats.android.ui.featureform.FeatureFormUseCases
 import com.dndstats.android.ui.hitpoints.HitPointUseCases
 import com.dndstats.android.ui.itemform.ItemFormUseCases
 import com.dndstats.android.ui.rest.RestUseCases
+import com.dndstats.android.ui.weaponform.WeaponFormUseCases
 import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.AddItem
@@ -29,7 +30,10 @@ import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.GetFeature
+import com.dndstats.usecases.GetItem
 import com.dndstats.usecases.GetLog
+import com.dndstats.usecases.GetWeapon
 import com.dndstats.usecases.Heal
 import com.dndstats.usecases.ListCharacters
 import com.dndstats.usecases.LongRest
@@ -63,9 +67,6 @@ class AppContainer(store: CharacterStore) {
     val getCharacterSheet = GetCharacterSheet(store)
     val editCharacter = EditCharacter(store)
     val deleteCharacter = DeleteCharacter(store)
-    val addWeapon = AddWeapon(store)
-    val editWeapon = EditWeapon(store)
-    val previewAttack = PreviewAttack(store)
     val previewCharacter = PreviewCharacter()
     private val useItem = UseItem(store)
 
@@ -89,6 +90,7 @@ class AppContainer(store: CharacterStore) {
         DeleteFeature(store),
         PreviewFeature(store),
         getCharacterSheet,
+        GetFeature(store),
     )
     val hitPoints = HitPointUseCases(
         TakeDamage(store),
@@ -98,6 +100,8 @@ class AppContainer(store: CharacterStore) {
         useItem,
     )
     val itemForm =
-        ItemFormUseCases(AddItem(store), EditItem(store), DeleteItem(store), PreviewItem(), getCharacterSheet)
+        ItemFormUseCases(AddItem(store), EditItem(store), DeleteItem(store), PreviewItem(), GetItem(store))
+    val weaponForm =
+        WeaponFormUseCases(AddWeapon(store), EditWeapon(store), getCharacterSheet, GetWeapon(store), PreviewAttack(store))
     val rest = RestUseCases(ShortRest(store), LongRest(store), PreviewRest(store), getCharacterSheet)
 }

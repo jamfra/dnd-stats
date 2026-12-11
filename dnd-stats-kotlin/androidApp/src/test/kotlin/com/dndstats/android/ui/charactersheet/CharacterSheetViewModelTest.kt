@@ -21,6 +21,7 @@ import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.ItemInput
+import com.dndstats.usecases.ItemSummary
 import com.dndstats.usecases.LogEvent
 import com.dndstats.usecases.LogEventKind
 import com.dndstats.usecases.RemoveCondition
@@ -30,6 +31,7 @@ import com.dndstats.usecases.SetExhaustionLevel
 import com.dndstats.usecases.SetMovement
 import com.dndstats.usecases.SetTurnSlot
 import com.dndstats.usecases.Slot
+import com.dndstats.usecases.SlotSummary
 import com.dndstats.usecases.SpendSpellSlot
 import com.dndstats.usecases.StartCombat
 import com.dndstats.usecases.StartConcentrating
@@ -623,12 +625,12 @@ class CharacterSheetViewModelTest {
         viewModel.resources.spendSlot(2)
         advanceUntilIdle()
         val spent = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
-        assertEquals(listOf(GetCharacterSheet.SlotSummary(1, 4, 4), GetCharacterSheet.SlotSummary(2, 2, 0)), spent)
+        assertEquals(listOf(SlotSummary(1, 4, 4), SlotSummary(2, 2, 0)), spent)
 
         viewModel.resources.restoreSlot(2)
         advanceUntilIdle()
         val restored = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.spellcasting?.slots
-        assertEquals(GetCharacterSheet.SlotSummary(2, 2, 1), restored?.last())
+        assertEquals(SlotSummary(2, 2, 1), restored?.last())
     }
 
     private fun addItem(id: Uuid, input: ItemInput): Uuid {
@@ -636,7 +638,7 @@ class CharacterSheetViewModelTest {
         return assertIs<AddItem.Output.Added>(output).itemId
     }
 
-    private fun TestScope.itemsOf(viewModel: CharacterSheetViewModel): List<GetCharacterSheet.ItemSummary> {
+    private fun TestScope.itemsOf(viewModel: CharacterSheetViewModel): List<ItemSummary> {
         advanceUntilIdle()
         return assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.items
     }

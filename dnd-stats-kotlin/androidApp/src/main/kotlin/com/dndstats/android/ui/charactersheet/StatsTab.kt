@@ -31,7 +31,8 @@ import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.GetCharacterSheet
+import com.dndstats.usecases.AbilityStat
+import com.dndstats.usecases.CharacterSheet
 
 private val ABILITIES = listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
 private val SCORE_WIDTH = 52.dp
@@ -39,7 +40,7 @@ private val MOD_WIDTH = 56.dp
 private val SAVE_WIDTH = 72.dp
 
 @Composable
-fun StatsTab(sheet: GetCharacterSheet.CharacterSheet, modifier: Modifier = Modifier) {
+fun StatsTab(sheet: CharacterSheet, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .verticalScroll(rememberScrollState())
@@ -75,7 +76,7 @@ private fun AbilityHeaderRow() {
 }
 
 @Composable
-private fun AbilityRow(label: String, stat: GetCharacterSheet.AbilityStat) {
+private fun AbilityRow(label: String, stat: AbilityStat) {
     Row(modifier = Modifier.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
         Text("${stat.score}", style = LedgerText.smallNumber, modifier = Modifier.width(SCORE_WIDTH))
