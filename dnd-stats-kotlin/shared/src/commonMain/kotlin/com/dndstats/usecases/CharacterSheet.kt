@@ -31,7 +31,7 @@ data class ItemSummary(
     val id: Uuid,
     val name: String,
     val count: Int,
-    val actionCost: String?,
+    val actionCost: ActionCostOption?,
     val healing: String?,
     val healingAverage: Int?,
     val healingDiceCount: Int?,
@@ -40,11 +40,11 @@ data class ItemSummary(
 )
 
 data class SpellcastingSummary(
-    val ability: String,
+    val ability: AbilityOption,
     val saveDc: Int,
     val attackBonus: Int,
     val pactMagic: Boolean,
-    val recharge: String,
+    val recharge: RechargeOption,
     val slots: List<SlotSummary>,
 )
 
@@ -53,11 +53,11 @@ data class SlotSummary(val level: Int, val max: Int, val remaining: Int)
 data class FeatureSummary(
     val id: Uuid,
     val name: String,
-    val actionCost: String,
-    val uses: String,
+    val actionCost: ActionCostOption,
+    val uses: UsesOption,
     val fixedUses: Int,
-    val ability: String,
-    val recharge: String,
+    val ability: AbilityOption,
+    val recharge: RechargeOption,
     val maxUses: Int,
     val remainingUses: Int,
 )

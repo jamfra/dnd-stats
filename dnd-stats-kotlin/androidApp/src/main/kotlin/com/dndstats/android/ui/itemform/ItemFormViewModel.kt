@@ -7,6 +7,7 @@ import com.dndstats.android.ui.FormController
 import com.dndstats.android.ui.ITEM_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.DeleteItem
 import com.dndstats.usecases.EditItem
@@ -25,7 +26,7 @@ import kotlin.uuid.Uuid
 data class ItemFormUiState(
     val name: String = "",
     val count: String = "1",
-    val actionCost: String? = null,
+    val actionCost: ActionCostOption? = null,
     val heals: Boolean = false,
     val healingDiceCount: String = "1",
     val healingDieSize: Int = ItemInput.AVAILABLE_HEALING_DIE_SIZES.first(),
@@ -76,7 +77,7 @@ class ItemFormViewModel(
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
     override fun onCountChange(value: String) = edit { it.copy(count = value) }
-    override fun onActionCostChange(value: String?) = edit { it.copy(actionCost = value) }
+    override fun onActionCostChange(value: ActionCostOption?) = edit { it.copy(actionCost = value) }
     override fun onHealsChange(value: Boolean) = edit { it.copy(heals = value) }
     override fun onHealingDiceCountChange(value: String) = edit { it.copy(healingDiceCount = value) }
     override fun onHealingDieSizeChange(value: Int) = edit { it.copy(healingDieSize = value) }

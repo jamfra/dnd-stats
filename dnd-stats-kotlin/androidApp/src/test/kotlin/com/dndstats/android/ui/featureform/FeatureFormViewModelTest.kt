@@ -1,17 +1,21 @@
 package com.dndstats.android.ui.featureform
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.fixedFeature
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.AbilityOption
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteFeature
 import com.dndstats.usecases.EditFeature
-import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetFeature
 import com.dndstats.usecases.PreviewFeature
+import com.dndstats.usecases.RechargeOption
+import com.dndstats.usecases.UsesOption
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -69,7 +73,7 @@ class FeatureFormViewModelTest {
         assertIs<GetCharacterSheet.Output.Found>(GetCharacterSheet(store).execute(GetCharacterSheet.Input(characterId))).sheet.features
 
     private fun existingFeature(): Uuid = (
-        AddFeature(store).execute(AddFeature.Input(characterId, FeatureInput("Action Surge", "Free", "Fixed", 1, "", "Short rest")))
+        AddFeature(store).execute(AddFeature.Input(characterId, fixedFeature("Action Surge", ActionCostOption.FREE)))
             as AddFeature.Output.Added
         ).featureId
 
@@ -77,7 +81,7 @@ class FeatureFormViewModelTest {
     fun `adding a feature saves it`() = runTest {
         val vm = viewModel()
         vm.onNameChange("Second Wind")
-        vm.onActionCostChange("Bonus action")
+        vm.onActionCostChange(ActionCostOption.BONUS_ACTION)
         vm.onFixedUsesChange("1")
         vm.submit()
         advanceUntilIdle()
@@ -85,24 +89,24 @@ class FeatureFormViewModelTest {
         assertTrue(vm.uiState.value.saved)
         val feature = features().single()
         assertEquals("Second Wind", feature.name)
-        assertEquals("Bonus action", feature.actionCost)
+        assertEquals(ActionCostOption.BONUS_ACTION, feature.actionCost)
     }
 
     @Test
     fun `the preview shows uses for this character`() = runTest {
         val vm = viewModel()
         vm.onNameChange("Indomitable")
-        vm.onUsesChange("Level")
-        vm.onRechargeChange("Long rest")
+        vm.onUsesChange(UsesOption.CHARACTER_LEVEL)
+        vm.onRechargeChange(RechargeOption.LONG_REST)
         advanceUntilIdle()
 
         assertEquals("Brakka", vm.uiState.value.characterName)
-        assertEquals(PreviewFeature.Output.Preview(5, "Long rest"), vm.uiState.value.preview)
+        assertEquals(PreviewFeature.Output.Preview(5, RechargeOption.LONG_REST), vm.uiState.value.preview)
 
-        vm.onUsesChange("Ability modifier")
-        vm.onAbilityChange("Charisma")
+        vm.onUsesChange(UsesOption.ABILITY_MODIFIER)
+        vm.onAbilityChange(AbilityOption.CHARISMA)
         advanceUntilIdle()
-        assertEquals(PreviewFeature.Output.Preview(1, "Long rest"), vm.uiState.value.preview)
+        assertEquals(PreviewFeature.Output.Preview(1, RechargeOption.LONG_REST), vm.uiState.value.preview)
     }
 
     @Test
@@ -124,7 +128,7 @@ class FeatureFormViewModelTest {
         advanceUntilIdle()
         assertTrue(vm.uiState.value.isEdit)
         assertEquals("Action Surge", vm.uiState.value.name)
-        assertEquals("Free", vm.uiState.value.actionCost)
+        assertEquals(ActionCostOption.FREE, vm.uiState.value.actionCost)
 
         vm.onFixedUsesChange("2")
         vm.submit()

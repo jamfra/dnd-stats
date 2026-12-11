@@ -3,6 +3,7 @@ package com.dndstats.android.ui.itemform
 import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
@@ -69,7 +70,7 @@ class ItemFormViewModelTest {
         assertIs<GetCharacterSheet.Output.Found>(GetCharacterSheet(store).execute(GetCharacterSheet.Input(characterId))).sheet.items
 
     private fun existingPotion(): Uuid = (
-        AddItem(store).execute(AddItem.Input(characterId, ItemInput("Potion of healing", 2, "Action", 2, 4, 2)))
+        AddItem(store).execute(AddItem.Input(characterId, ItemInput("Potion of healing", 2, ActionCostOption.ACTION, 2, 4, 2)))
             as AddItem.Output.Added
         ).itemId
 
@@ -78,7 +79,7 @@ class ItemFormViewModelTest {
         val vm = viewModel()
         vm.onNameChange("Potion of healing")
         vm.onCountChange("3")
-        vm.onActionCostChange("Action")
+        vm.onActionCostChange(ActionCostOption.ACTION)
         vm.onHealsChange(true)
         vm.onHealingDiceCountChange("2")
         vm.onHealingDieSizeChange(4)
@@ -92,7 +93,7 @@ class ItemFormViewModelTest {
         assertTrue(vm.uiState.value.saved)
         val item = items().single()
         assertEquals(3, item.count)
-        assertEquals("Action", item.actionCost)
+        assertEquals(ActionCostOption.ACTION, item.actionCost)
         assertEquals("2d4 + 2", item.healing)
     }
 

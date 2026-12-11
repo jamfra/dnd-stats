@@ -4,11 +4,9 @@ import com.dndstats.domain.Attack
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Item
-import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Spellcasting
 import com.dndstats.domain.UsesFormula
-import com.dndstats.domain.UsesKind
 import com.dndstats.domain.attackWith
 import com.dndstats.domain.currentHitPoints
 import com.dndstats.domain.hitDieSize
@@ -81,25 +79,25 @@ internal fun Attack.toEquippedWeapon() = EquippedWeapon(
 internal fun Feature.toSummary(character: Character) = FeatureSummary(
     id = id,
     name = name,
-    actionCost = actionCost.displayName,
+    actionCost = actionCost.toOption(),
     uses = when (uses) {
-        is UsesFormula.Fixed -> UsesKind.FIXED.displayName
-        UsesFormula.CharacterLevel -> UsesKind.CHARACTER_LEVEL.displayName
-        is UsesFormula.AbilityModifier -> UsesKind.ABILITY_MODIFIER.displayName
+        is UsesFormula.Fixed -> UsesOption.FIXED
+        UsesFormula.CharacterLevel -> UsesOption.CHARACTER_LEVEL
+        is UsesFormula.AbilityModifier -> UsesOption.ABILITY_MODIFIER
     },
     fixedUses = (uses as? UsesFormula.Fixed)?.uses ?: 1,
-    ability = (uses as? UsesFormula.AbilityModifier)?.ability?.displayName ?: ScoreName.CHARISMA.displayName,
-    recharge = recharge.displayName,
+    ability = (uses as? UsesFormula.AbilityModifier)?.ability?.toOption() ?: AbilityOption.CHARISMA,
+    recharge = recharge.toOption(),
     maxUses = character.maxUses(this),
     remainingUses = character.remainingUses(this),
 )
 
 internal fun Spellcasting.toSummary() = SpellcastingSummary(
-    ability = ability.displayName,
+    ability = ability.toOption(),
     saveDc = saveDc,
     attackBonus = attackBonus,
     pactMagic = pactMagic,
-    recharge = if (pactMagic) Recharge.SHORT_REST.displayName else Recharge.LONG_REST.displayName,
+    recharge = if (pactMagic) RechargeOption.SHORT_REST else RechargeOption.LONG_REST,
     slots = slots.map { SlotSummary(it.level, it.max, it.remaining) },
 )
 
@@ -107,7 +105,7 @@ internal fun Item.toSummary() = ItemSummary(
     id = id,
     name = name,
     count = count,
-    actionCost = actionCost?.displayName,
+    actionCost = actionCost?.toOption(),
     healing = healing?.toString(),
     healingAverage = healing?.average(),
     healingDiceCount = healing?.diceCount,

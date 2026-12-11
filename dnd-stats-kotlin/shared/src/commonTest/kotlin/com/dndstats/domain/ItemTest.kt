@@ -14,8 +14,7 @@ class ItemTest {
 
     @Test
     fun `a valid draft builds a trimmed item, with or without healing`() {
-        assertEquals(Validated.Valid(potion), ItemDraft(" Potion of healing ", 2, "Action", 2, 4, 2).validate(id))
-        assertEquals(Validated.Valid(Item(id, "Rope", 1)), ItemDraft("Rope", 1, "", null, 4, 0).validate(id))
+        assertEquals(Validated.Valid(potion), ItemDraft(" Potion of healing ", 2, ActionCost.ACTION, 2, 4, 2).validate(id))
         assertEquals(Validated.Valid(Item(id, "Rope", 1)), ItemDraft("Rope", 1, null, null, 4, 0).validate(id))
     }
 
@@ -26,13 +25,12 @@ class ItemTest {
                 listOf(
                     ItemError.NameRequired,
                     ItemError.CountOutOfRange(0..999),
-                    ItemError.UnknownActionCost,
                     ItemError.HealingDiceOutOfRange(1..10),
                     ItemError.UnsupportedHealingDie(listOf(4, 6, 8, 10, 12)),
                     ItemError.HealingBonusOutOfRange(0..20),
                 ),
             ),
-            ItemDraft(" ", 1000, "Sometimes", 11, 20, 21).validate(id),
+            ItemDraft(" ", 1000, null, 11, 20, 21).validate(id),
         )
         assertEquals(Validated.Invalid(listOf(ItemError.NameTooLong(50))), ItemDraft("x".repeat(51), 1, null, null, 4, 0).validate(id))
     }

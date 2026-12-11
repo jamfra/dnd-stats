@@ -58,7 +58,7 @@ class GetCharacterSheetTest {
                 armourClassOverride = null,
                 equipped = null,
                 weapons = emptyList(),
-                spellcasting = SpellcastingSummary("Charisma", 9, 1, false, "Long rest", emptyList()),
+                spellcasting = SpellcastingSummary(AbilityOption.CHARISMA, 9, 1, false, RechargeOption.LONG_REST, emptyList()),
                 hitDice = HitDiceSummary(dieSize = 10, total = 1, remaining = 1),
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet,
@@ -101,7 +101,19 @@ class GetCharacterSheetTest {
         ).sheet.features
 
         assertEquals(
-            listOf(FeatureSummary(surge.id, "Action Surge", "Free", "Fixed", 2, "Charisma", "Short rest", 2, 1)),
+            listOf(
+                FeatureSummary(
+                    surge.id,
+                    "Action Surge",
+                    ActionCostOption.FREE,
+                    UsesOption.FIXED,
+                    2,
+                    AbilityOption.CHARISMA,
+                    RechargeOption.SHORT_REST,
+                    2,
+                    1,
+                ),
+            ),
             features,
         )
     }

@@ -3,10 +3,8 @@ package com.dndstats.android.ui
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
 import com.dndstats.usecases.ConditionInputError
-import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.FeatureInputError
 import com.dndstats.usecases.HitPointInputError
-import com.dndstats.usecases.ItemInput
 import com.dndstats.usecases.ItemInputError
 import com.dndstats.usecases.MovementInputError
 import com.dndstats.usecases.RestInputError
@@ -65,11 +63,7 @@ fun ConditionInputError.message(): String = when (this) {
 fun FeatureInputError.message(): String = when (this) {
     FeatureInputError.NameRequired -> "Feature name is required"
     is FeatureInputError.NameTooLong -> "Feature name must be $max characters or fewer"
-    FeatureInputError.UnknownActionCost -> "Action cost must be one of ${FeatureInput.AVAILABLE_ACTION_COSTS.joinToString(", ")}"
-    FeatureInputError.UnknownUses -> "Uses must be one of ${FeatureInput.AVAILABLE_USES.joinToString(", ")}"
     is FeatureInputError.FixedUsesOutOfRange -> "Uses must be between ${range.first} and ${range.last}"
-    FeatureInputError.UnknownAbility -> "Choose an ability"
-    FeatureInputError.UnknownRecharge -> "Recharge must be ${FeatureInput.AVAILABLE_RECHARGES.joinToString(" or ")}"
 }
 
 fun MovementInputError.message(): String = when (this) {
@@ -80,7 +74,6 @@ fun ItemInputError.message(): String = when (this) {
     ItemInputError.NameRequired -> "Item name is required"
     is ItemInputError.NameTooLong -> "Item name must be $max characters or fewer"
     is ItemInputError.CountOutOfRange -> "Count must be between ${range.first} and ${range.last}"
-    ItemInputError.UnknownActionCost -> "Action cost must be one of ${ItemInput.AVAILABLE_ACTION_COSTS.joinToString(", ")}"
     is ItemInputError.HealingDiceOutOfRange -> "Healing dice must be between ${range.first} and ${range.last}"
     is ItemInputError.UnsupportedHealingDie -> "Healing die must be one of ${allowed.joinToString(", ") { "d$it" }}"
     is ItemInputError.HealingBonusOutOfRange -> "Healing bonus must be between ${range.first} and ${range.last}"

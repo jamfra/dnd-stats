@@ -31,8 +31,8 @@ class EditFeatureTest {
     @Test
     fun `rejects invalid input`() {
         assertEquals(
-            EditFeature.Output.Invalid(listOf(FeatureInputError.UnknownRecharge)),
-            editFeature.execute(EditFeature.Input(id, actionSurge.id, actionSurgeInput.copy(recharge = "Dawn"))),
+            EditFeature.Output.Invalid(listOf(FeatureInputError.NameRequired)),
+            editFeature.execute(EditFeature.Input(id, actionSurge.id, actionSurgeInput.copy(name = " "))),
         )
     }
 

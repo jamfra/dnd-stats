@@ -20,6 +20,7 @@ import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.components.ResourcePips
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CombatState
@@ -124,7 +125,7 @@ private fun ActionRowItem(row: ActionRow, section: ActionSection, combat: Combat
 private fun FeatureRow(feature: FeatureSummary, actions: FeatureActions, showDivider: Boolean, usable: Boolean) {
     LedgerRow(
         title = feature.name,
-        detail = feature.recharge.lowercase(),
+        detail = feature.recharge.label().lowercase(),
         onClick = { actions.onEdit(feature.id) },
         showDivider = showDivider,
     ) {

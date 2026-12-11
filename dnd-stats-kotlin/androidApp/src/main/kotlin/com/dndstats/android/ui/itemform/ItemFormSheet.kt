@@ -35,19 +35,23 @@ import com.dndstats.android.ui.components.LedgerToggle
 import com.dndstats.android.ui.components.PreviewBar
 import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
+import com.dndstats.android.ui.label
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.ItemInput
 
-private const val NO_COST = "None"
-private val COST_LABELS = mapOf("Bonus action" to "Bonus", "Reaction" to "React")
-private val COST_OPTIONS = listOf(NO_COST to NO_COST) + ItemInput.AVAILABLE_ACTION_COSTS.map {
-    it to (COST_LABELS[it] ?: it)
+private val COST_OPTIONS: List<Pair<ActionCostOption?, String>> = listOf(null to "None") + ActionCostOption.entries.map {
+    it to when (it) {
+        ActionCostOption.BONUS_ACTION -> "Bonus"
+        ActionCostOption.REACTION -> "React"
+        else -> it.label()
+    }
 }
 private val DIE_OPTIONS = ItemInput.AVAILABLE_HEALING_DIE_SIZES.map { it to "d$it" }
 
 interface ItemFormActions {
     fun onNameChange(value: String)
     fun onCountChange(value: String)
-    fun onActionCostChange(value: String?)
+    fun onActionCostChange(value: ActionCostOption?)
     fun onHealsChange(value: Boolean)
     fun onHealingDiceCountChange(value: String)
     fun onHealingDieSizeChange(value: Int)
@@ -124,8 +128,8 @@ private fun ItemFields(uiState: ItemFormUiState, actions: ItemFormActions) {
     Label("Action cost")
     SegmentedControl(
         COST_OPTIONS,
-        uiState.actionCost ?: NO_COST,
-        { actions.onActionCostChange(it.takeUnless { cost -> cost == NO_COST }) },
+        uiState.actionCost,
+        actions::onActionCostChange,
         Modifier.fillMaxWidth(),
     )
     Row(verticalAlignment = Alignment.CenterVertically) {

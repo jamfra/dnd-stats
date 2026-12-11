@@ -1,12 +1,13 @@
 package com.dndstats.android.ui.rest
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.fixedFeature
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
-import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.LongRest
 import com.dndstats.usecases.PreviewRest
@@ -128,7 +129,7 @@ class RestFormViewModelTest {
         val featureId = (
             AddFeature(
                 store
-            ).execute(AddFeature.Input(characterId, FeatureInput("Second Wind", "Bonus action", "Fixed", 1, "", "Short rest")))
+            ).execute(AddFeature.Input(characterId, fixedFeature("Second Wind", ActionCostOption.BONUS_ACTION)))
                 as AddFeature.Output.Added
             ).featureId
         UseFeature(store).execute(UseFeature.Input(characterId, featureId))

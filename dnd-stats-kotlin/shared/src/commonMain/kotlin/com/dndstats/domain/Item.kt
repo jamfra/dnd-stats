@@ -45,8 +45,6 @@ sealed interface ItemError {
 
     data class CountOutOfRange(val range: IntRange) : ItemError
 
-    data object UnknownActionCost : ItemError
-
     data class HealingDiceOutOfRange(val range: IntRange) : ItemError
 
     data class UnsupportedHealingDie(val allowed: List<Int>) : ItemError
@@ -57,27 +55,24 @@ sealed interface ItemError {
 data class ItemDraft(
     val name: String,
     val count: Int,
-    val actionCost: String?,
+    val actionCost: ActionCost?,
     val healingDiceCount: Int?,
     val healingDieSize: Int,
     val healingBonus: Int,
 ) {
     fun validate(id: Uuid): Validated<Item, ItemError> {
         val trimmedName = name.trim()
-        val cost = actionCost?.trim()?.takeIf { it.isNotEmpty() }
-        val parsedCost = cost?.let { ActionCost.from(it) }
         val errors = buildList {
             when {
                 trimmedName.isEmpty() -> add(ItemError.NameRequired)
                 trimmedName.length > Item.MAX_NAME_LENGTH -> add(ItemError.NameTooLong(Item.MAX_NAME_LENGTH))
             }
             if (count !in Item.COUNT_RANGE) add(ItemError.CountOutOfRange(Item.COUNT_RANGE))
-            if (cost != null && parsedCost == null) add(ItemError.UnknownActionCost)
             if (healingDiceCount != null) addAll(healingErrors(healingDiceCount))
         }
         if (errors.isNotEmpty()) return Validated.Invalid(errors)
         val healing = healingDiceCount?.let { Healing(it, healingDieSize, healingBonus) }
-        return Validated.Valid(Item(id, trimmedName, count, parsedCost, healing))
+        return Validated.Valid(Item(id, trimmedName, count, actionCost, healing))
     }
 
     private fun healingErrors(diceCount: Int): List<ItemError> = buildList {

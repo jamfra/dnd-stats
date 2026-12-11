@@ -2,9 +2,11 @@ package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.NO_SLOTS_LEFT
+import com.dndstats.android.ui.fixedFeature
 import com.dndstats.android.ui.id
 import com.dndstats.android.ui.weaponId
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.AddFeature
@@ -17,7 +19,6 @@ import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
-import com.dndstats.usecases.FeatureInput
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.ItemInput
@@ -422,7 +423,7 @@ class CharacterSheetViewModelTest {
     fun `using a feature spends a use and restoring gives it back`() = runTest {
         val id = newCharacterId()
         val featureId = (
-            AddFeature(store).execute(AddFeature.Input(id, FeatureInput("Second Wind", "Bonus action", "Fixed", 2, "", "Short rest")))
+            AddFeature(store).execute(AddFeature.Input(id, fixedFeature("Second Wind", ActionCostOption.BONUS_ACTION, 2)))
                 as AddFeature.Output.Added
             ).featureId
         val viewModel = sheetViewModel(id)
@@ -453,8 +454,8 @@ class CharacterSheetViewModelTest {
         assertEquals("Feature not found", viewModel.success().message)
     }
 
-    private fun addFeature(id: Uuid, name: String, cost: String) {
-        AddFeature(store).execute(AddFeature.Input(id, FeatureInput(name, cost, "Fixed", 1, "", "Short rest")))
+    private fun addFeature(id: Uuid, name: String, cost: ActionCostOption) {
+        AddFeature(store).execute(AddFeature.Input(id, fixedFeature(name, cost)))
     }
 
     private fun TestScope.sectionsOf(viewModel: CharacterSheetViewModel): List<ActionSection> {
@@ -482,10 +483,10 @@ class CharacterSheetViewModelTest {
     @Test
     fun `features are grouped by what they cost and empty sections are hidden`() = runTest {
         val id = newCharacterId()
-        addFeature(id, "Second Wind", "Bonus action")
-        addFeature(id, "Action Surge", "Free")
-        addFeature(id, "Riposte", "Reaction")
-        addFeature(id, "Rally", "Bonus action")
+        addFeature(id, "Second Wind", ActionCostOption.BONUS_ACTION)
+        addFeature(id, "Action Surge", ActionCostOption.FREE)
+        addFeature(id, "Riposte", ActionCostOption.REACTION)
+        addFeature(id, "Rally", ActionCostOption.BONUS_ACTION)
 
         val sections = sectionsOf(sheetViewModel(id))
 
@@ -503,7 +504,7 @@ class CharacterSheetViewModelTest {
         val weaponId = AddWeapon(store).execute(
             AddWeapon.Input(id, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
         ).weaponId
-        addFeature(id, "Action Surge", "Action")
+        addFeature(id, "Action Surge", ActionCostOption.ACTION)
         val viewModel = sheetViewModel(id)
 
         assertEquals(listOf(ActionEconomy.ACTION), sectionsOf(viewModel).map { it.economy })
@@ -552,8 +553,8 @@ class CharacterSheetViewModelTest {
     @Test
     fun `using a feature in combat ticks its slot and dims that section`() = runTest {
         val id = newCharacterId()
-        addFeature(id, "Second Wind", "Bonus action")
-        addFeature(id, "Action Surge", "Free")
+        addFeature(id, "Second Wind", ActionCostOption.BONUS_ACTION)
+        addFeature(id, "Action Surge", ActionCostOption.FREE)
         val viewModel = sheetViewModel(id)
         viewModel.combat.startCombat()
         advanceUntilIdle()
@@ -571,7 +572,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `nothing is dimmed outside combat`() = runTest {
         val id = newCharacterId()
-        addFeature(id, "Second Wind", "Bonus action")
+        addFeature(id, "Second Wind", ActionCostOption.BONUS_ACTION)
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()
         val secondWind = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.features.single()
@@ -661,7 +662,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `using an item without healing counts it down and ticks its slot in combat`() = runTest {
         val id = newCharacterId()
-        val torch = addItem(id, ItemInput("Torch", 2, "Bonus action"))
+        val torch = addItem(id, ItemInput("Torch", 2, ActionCostOption.BONUS_ACTION))
         val viewModel = sheetViewModel(id)
         viewModel.combat.startCombat()
         advanceUntilIdle()
@@ -675,8 +676,8 @@ class CharacterSheetViewModelTest {
     @Test
     fun `items with an action cost and some left appear in the actions tab`() = runTest {
         val id = newCharacterId()
-        addItem(id, ItemInput("Potion of healing", 2, "Action", 2, 4, 2))
-        addItem(id, ItemInput("Empty flask", 0, "Action"))
+        addItem(id, ItemInput("Potion of healing", 2, ActionCostOption.ACTION, 2, 4, 2))
+        addItem(id, ItemInput("Empty flask", 0, ActionCostOption.ACTION))
         addItem(id, ItemInput("Rope", 1))
 
         val sections = sectionsOf(sheetViewModel(id))
@@ -740,7 +741,7 @@ class CharacterSheetViewModelTest {
         viewModel.conditions.add("Poisoned")
         advanceUntilIdle()
 
-        addFeature(id, "Second Wind", "Bonus action")
+        addFeature(id, "Second Wind", ActionCostOption.BONUS_ACTION)
         viewModel.loadSheet()
 
         assertNull(logOf(viewModel).undoableEntryId)

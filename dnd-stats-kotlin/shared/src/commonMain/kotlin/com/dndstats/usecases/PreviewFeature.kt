@@ -9,7 +9,7 @@ class PreviewFeature(private val store: CharacterStore) {
     data class Input(val characterId: Uuid, val feature: FeatureInput)
 
     sealed interface Output {
-        data class Preview(val maxUses: Int, val recharge: String) : Output
+        data class Preview(val maxUses: Int, val recharge: RechargeOption) : Output
 
         data class Invalid(val errors: List<FeatureInputError>) : Output
 
@@ -23,6 +23,6 @@ class PreviewFeature(private val store: CharacterStore) {
 
     private fun preview(characterId: Uuid, feature: Feature): Output {
         val character = store.get(characterId) ?: return Output.CharacterNotFound
-        return Output.Preview(character.maxUses(feature), feature.recharge.displayName)
+        return Output.Preview(character.maxUses(feature), feature.recharge.toOption())
     }
 }

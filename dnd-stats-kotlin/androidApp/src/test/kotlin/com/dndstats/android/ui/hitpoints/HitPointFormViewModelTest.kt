@@ -3,6 +3,7 @@ package com.dndstats.android.ui.hitpoints
 import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
@@ -170,7 +171,7 @@ class HitPointFormViewModelTest {
     @Test
     fun `using a healing item starts at its average and heals by what was rolled`() = runTest {
         val potionId = (
-            AddItem(store).execute(AddItem.Input(characterId, ItemInput("Potion of healing", 2, "Action", 2, 4, 2)))
+            AddItem(store).execute(AddItem.Input(characterId, ItemInput("Potion of healing", 2, ActionCostOption.ACTION, 2, 4, 2)))
                 as AddItem.Output.Added
             ).itemId
         applyAmount(viewModel(HitPointChange.DAMAGE), "9")

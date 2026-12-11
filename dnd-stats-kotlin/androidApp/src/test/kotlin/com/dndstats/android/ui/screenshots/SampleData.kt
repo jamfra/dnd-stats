@@ -25,7 +25,9 @@ import com.dndstats.android.ui.rest.RestFormActions
 import com.dndstats.android.ui.rest.RestFormUiState
 import com.dndstats.android.ui.weaponform.WeaponFormActions
 import com.dndstats.android.ui.weaponform.WeaponFormUiState
+import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.AbilityStat
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CombatState
@@ -42,16 +44,27 @@ import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.PreviewCharacter
 import com.dndstats.usecases.PreviewFeature
 import com.dndstats.usecases.PreviewItem
+import com.dndstats.usecases.RechargeOption
 import com.dndstats.usecases.RestKind
 import com.dndstats.usecases.RestOutcome
 import com.dndstats.usecases.Slot
 import com.dndstats.usecases.SlotSummary
 import com.dndstats.usecases.SpellcastingSummary
+import com.dndstats.usecases.UsesOption
 import com.dndstats.usecases.WeaponSummary
 import kotlin.uuid.Uuid
 
 object SampleData {
     private fun id(n: Int) = Uuid.parse("00000000-0000-0000-0000-%012d".format(n))
+
+    private fun sampleFeature(
+        n: Int,
+        name: String,
+        cost: ActionCostOption,
+        max: Int,
+        remaining: Int,
+        recharge: RechargeOption = RechargeOption.SHORT_REST,
+    ) = FeatureSummary(id(n), name, cost, UsesOption.FIXED, max, AbilityOption.CHARISMA, recharge, max, remaining)
 
     private val longswordId = id(11)
 
@@ -92,13 +105,13 @@ object SampleData {
         conditions = ActiveConditions(conditions = listOf("Poisoned")),
         hitDice = HitDiceSummary(dieSize = 10, total = 5, remaining = 3),
         features = listOf(
-            FeatureSummary(id(21), "Action Surge", "Free", "Fixed", 1, "Charisma", "Short rest", 1, 0),
-            FeatureSummary(id(22), "Second Wind", "Bonus action", "Fixed", 1, "Charisma", "Short rest", 1, 1),
-            FeatureSummary(id(23), "Indomitable", "Free", "Fixed", 1, "Charisma", "Long rest", 1, 1),
-            FeatureSummary(id(24), "Superiority Dice", "Free", "Fixed", 4, "Charisma", "Short rest", 4, 2),
+            sampleFeature(21, "Action Surge", ActionCostOption.FREE, max = 1, remaining = 0),
+            sampleFeature(22, "Second Wind", ActionCostOption.BONUS_ACTION, max = 1, remaining = 1),
+            sampleFeature(23, "Indomitable", ActionCostOption.FREE, max = 1, remaining = 1, recharge = RechargeOption.LONG_REST),
+            sampleFeature(24, "Superiority Dice", ActionCostOption.FREE, max = 4, remaining = 2),
         ),
         items = listOf(
-            ItemSummary(id(31), "Potion of healing", 2, "Action", "2d4 + 2", 7, 2, 4, 2),
+            ItemSummary(id(31), "Potion of healing", 2, ActionCostOption.ACTION, "2d4 + 2", 7, 2, 4, 2),
             ItemSummary(id(32), "Crossbow bolts", 18, null, null, null, null, null, null),
             ItemSummary(id(33), "Rope (50 ft)", 1, null, null, null, null, null, null),
         ),
@@ -241,30 +254,30 @@ object SampleData {
         temporaryHitpoints = 0,
         armourClass = 12,
         spellcasting = SpellcastingSummary(
-            ability = "Intelligence",
+            ability = AbilityOption.INTELLIGENCE,
             saveDc = 13,
             attackBonus = 5,
             pactMagic = false,
-            recharge = "Long rest",
+            recharge = RechargeOption.LONG_REST,
             slots = listOf(SlotSummary(1, 4, 2), SlotSummary(2, 2, 2)),
         ),
     )
 
     val featureForm = FeatureFormUiState(
         name = "Action Surge",
-        actionCost = "Free",
-        uses = "Fixed",
+        actionCost = ActionCostOption.FREE,
+        uses = UsesOption.FIXED,
         fixedUses = "1",
-        recharge = "Short rest",
+        recharge = RechargeOption.SHORT_REST,
         isEdit = true,
         characterName = "Brakka Stonehelm",
-        preview = PreviewFeature.Output.Preview(1, "Short rest"),
+        preview = PreviewFeature.Output.Preview(1, RechargeOption.SHORT_REST),
     )
 
     val itemForm = ItemFormUiState(
         name = "Potion of healing",
         count = "2",
-        actionCost = "Action",
+        actionCost = ActionCostOption.ACTION,
         heals = true,
         healingDiceCount = "2",
         healingDieSize = 4,
@@ -276,7 +289,7 @@ object SampleData {
     val itemFormActions = object : ItemFormActions {
         override fun onNameChange(value: String) = Unit
         override fun onCountChange(value: String) = Unit
-        override fun onActionCostChange(value: String?) = Unit
+        override fun onActionCostChange(value: ActionCostOption?) = Unit
         override fun onHealsChange(value: Boolean) = Unit
         override fun onHealingDiceCountChange(value: String) = Unit
         override fun onHealingDieSizeChange(value: Int) = Unit
@@ -303,11 +316,11 @@ object SampleData {
 
     val featureFormActions = object : FeatureFormActions {
         override fun onNameChange(value: String) = Unit
-        override fun onActionCostChange(value: String) = Unit
-        override fun onUsesChange(value: String) = Unit
+        override fun onActionCostChange(value: ActionCostOption) = Unit
+        override fun onUsesChange(value: UsesOption) = Unit
         override fun onFixedUsesChange(value: String) = Unit
-        override fun onAbilityChange(value: String) = Unit
-        override fun onRechargeChange(value: String) = Unit
+        override fun onAbilityChange(value: AbilityOption) = Unit
+        override fun onRechargeChange(value: RechargeOption) = Unit
         override fun submit() = Unit
         override fun delete() = Unit
     }

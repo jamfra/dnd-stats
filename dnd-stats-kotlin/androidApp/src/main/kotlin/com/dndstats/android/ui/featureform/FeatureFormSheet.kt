@@ -33,24 +33,30 @@ import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.PreviewBar
 import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
-import com.dndstats.usecases.FeatureInput
+import com.dndstats.android.ui.label
+import com.dndstats.usecases.AbilityOption
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.PreviewFeature
+import com.dndstats.usecases.RechargeOption
+import com.dndstats.usecases.UsesOption
 
 private const val ABILITY_ABBREVIATION = 3
-private val ACTION_COST_LABELS = mapOf("Bonus action" to "Bonus")
-private val ACTION_COST_OPTIONS = FeatureInput.AVAILABLE_ACTION_COSTS.map { it to (ACTION_COST_LABELS[it] ?: it) }
-private val USES_LABELS = mapOf(FeatureInput.USES_ABILITY_MODIFIER to "Ability")
-private val USES_OPTIONS = FeatureInput.AVAILABLE_USES.map { it to (USES_LABELS[it] ?: it) }
-private val ABILITY_OPTIONS = FeatureInput.AVAILABLE_ABILITIES.map { it to it.take(ABILITY_ABBREVIATION).uppercase() }
-private val RECHARGE_OPTIONS = FeatureInput.AVAILABLE_RECHARGES.map { it to it }
+private val ACTION_COST_OPTIONS = ActionCostOption.entries.map {
+    it to if (it == ActionCostOption.BONUS_ACTION) "Bonus" else it.label()
+}
+private val USES_OPTIONS = UsesOption.entries.map {
+    it to if (it == UsesOption.ABILITY_MODIFIER) "Ability" else it.label()
+}
+private val ABILITY_OPTIONS = AbilityOption.entries.map { it to it.label().take(ABILITY_ABBREVIATION).uppercase() }
+private val RECHARGE_OPTIONS = RechargeOption.entries.map { it to it.label() }
 
 interface FeatureFormActions {
     fun onNameChange(value: String)
-    fun onActionCostChange(value: String)
-    fun onUsesChange(value: String)
+    fun onActionCostChange(value: ActionCostOption)
+    fun onUsesChange(value: UsesOption)
     fun onFixedUsesChange(value: String)
-    fun onAbilityChange(value: String)
-    fun onRechargeChange(value: String)
+    fun onAbilityChange(value: AbilityOption)
+    fun onRechargeChange(value: RechargeOption)
     fun submit()
     fun delete()
 }
@@ -122,10 +128,11 @@ private fun FeatureFields(uiState: FeatureFormUiState, actions: FeatureFormActio
     Label("Uses")
     SegmentedControl(USES_OPTIONS, uiState.uses, actions::onUsesChange, Modifier.fillMaxWidth())
     when (uiState.uses) {
-        FeatureInput.USES_FIXED ->
+        UsesOption.FIXED ->
             FormTextField(uiState.fixedUses, actions::onFixedUsesChange, "Number of uses", numeric = true)
-        FeatureInput.USES_ABILITY_MODIFIER ->
+        UsesOption.ABILITY_MODIFIER ->
             SegmentedControl(ABILITY_OPTIONS, uiState.ability, actions::onAbilityChange, Modifier.fillMaxWidth())
+        UsesOption.CHARACTER_LEVEL -> Unit
     }
     Label("Recharge")
     SegmentedControl(RECHARGE_OPTIONS, uiState.recharge, actions::onRechargeChange, Modifier.fillMaxWidth())
@@ -136,6 +143,6 @@ private fun FeaturePreviewBar(preview: PreviewFeature.Output.Preview, characterN
     val uses = if (preview.maxUses == 1) "1 use" else "${preview.maxUses} uses"
     PreviewBar(
         label = characterName?.let { "For $it" } ?: "With current stats",
-        value = "$uses · ${preview.recharge.lowercase()}",
+        value = "$uses · ${preview.recharge.label().lowercase()}",
     )
 }

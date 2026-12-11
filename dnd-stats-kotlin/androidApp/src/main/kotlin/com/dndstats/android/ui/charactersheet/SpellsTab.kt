@@ -18,6 +18,7 @@ import com.dndstats.android.ui.components.ResourcePips
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.Vital
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.label
 import com.dndstats.usecases.SlotSummary
 import com.dndstats.usecases.SpellcastingSummary
 
@@ -32,10 +33,10 @@ fun SpellsTab(spellcasting: SpellcastingSummary, actions: SpellActions, modifier
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Vital("Save DC", "${spellcasting.saveDc}", Modifier.weight(1f))
             Vital("Spell attack", signed(spellcasting.attackBonus), Modifier.weight(1f))
-            Vital("Ability", spellcasting.ability.take(ABILITY_ABBREVIATION).uppercase(), Modifier.weight(1f))
+            Vital("Ability", spellcasting.ability.label().take(ABILITY_ABBREVIATION).uppercase(), Modifier.weight(1f))
         }
         Column {
-            SectionHeader("Spell slots", aside = spellcasting.recharge.lowercase())
+            SectionHeader("Spell slots", aside = spellcasting.recharge.label().lowercase())
             if (spellcasting.slots.isEmpty()) {
                 Text("No spell slots at this level yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -56,7 +57,7 @@ private fun SlotRow(
     val name = ordinal(slot.level) + " level"
     LedgerRow(
         title = if (spellcasting.pactMagic) "Pact slots · $name" else name,
-        detail = spellcasting.recharge.lowercase(),
+        detail = spellcasting.recharge.label().lowercase(),
         showDivider = showDivider,
     ) {
         ResourcePips(slot.remaining, slot.max, onRestore = { actions.onRestore(slot.level) })

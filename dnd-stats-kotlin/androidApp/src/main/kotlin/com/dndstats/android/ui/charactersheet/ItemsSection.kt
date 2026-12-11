@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerRow
+import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.ItemSummary
 
@@ -67,5 +68,5 @@ private fun StepButton(symbol: String, description: String, enabled: Boolean, on
 
 fun itemDetail(item: ItemSummary): String? = listOfNotNull(
     item.healing?.let { "heals $it" },
-    item.actionCost,
+    item.actionCost?.label(),
 ).joinToString(" · ").ifEmpty { null }

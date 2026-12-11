@@ -7,6 +7,8 @@ import com.dndstats.android.ui.FEATURE_NOT_FOUND
 import com.dndstats.android.ui.FormController
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
+import com.dndstats.usecases.AbilityOption
+import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.DeleteFeature
 import com.dndstats.usecases.EditFeature
@@ -15,6 +17,8 @@ import com.dndstats.usecases.FeatureSummary
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetFeature
 import com.dndstats.usecases.PreviewFeature
+import com.dndstats.usecases.RechargeOption
+import com.dndstats.usecases.UsesOption
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,11 +29,11 @@ import kotlin.uuid.Uuid
 
 data class FeatureFormUiState(
     val name: String = "",
-    val actionCost: String = FeatureInput.AVAILABLE_ACTION_COSTS.first(),
-    val uses: String = FeatureInput.AVAILABLE_USES.first(),
+    val actionCost: ActionCostOption = ActionCostOption.ACTION,
+    val uses: UsesOption = UsesOption.FIXED,
     val fixedUses: String = "1",
-    val ability: String = "Charisma",
-    val recharge: String = FeatureInput.AVAILABLE_RECHARGES.first(),
+    val ability: AbilityOption = AbilityOption.CHARISMA,
+    val recharge: RechargeOption = RechargeOption.SHORT_REST,
     val isEdit: Boolean = false,
     val characterName: String? = null,
     val preview: PreviewFeature.Output.Preview? = null,
@@ -80,11 +84,11 @@ class FeatureFormViewModel(
     }
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
-    override fun onActionCostChange(value: String) = edit { it.copy(actionCost = value) }
-    override fun onUsesChange(value: String) = edit { it.copy(uses = value) }
+    override fun onActionCostChange(value: ActionCostOption) = edit { it.copy(actionCost = value) }
+    override fun onUsesChange(value: UsesOption) = edit { it.copy(uses = value) }
     override fun onFixedUsesChange(value: String) = edit { it.copy(fixedUses = value) }
-    override fun onAbilityChange(value: String) = edit { it.copy(ability = value) }
-    override fun onRechargeChange(value: String) = edit { it.copy(recharge = value) }
+    override fun onAbilityChange(value: AbilityOption) = edit { it.copy(ability = value) }
+    override fun onRechargeChange(value: RechargeOption) = edit { it.copy(recharge = value) }
 
     override fun submit() = form.submit { save(_uiState.value.toInput()) }
 

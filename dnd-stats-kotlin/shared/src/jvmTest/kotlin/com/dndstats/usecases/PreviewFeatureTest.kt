@@ -16,16 +16,26 @@ class PreviewFeatureTest {
     fun `previews max uses for this character without saving`() {
         every { store.get(id) } returns ariaForPlay
 
-        assertEquals(PreviewFeature.Output.Preview(2, "Short rest"), previewFeature.execute(PreviewFeature.Input(id, actionSurgeInput)))
         assertEquals(
-            PreviewFeature.Output.Preview(2, "Long rest"),
+            PreviewFeature.Output.Preview(2, RechargeOption.SHORT_REST),
+            previewFeature.execute(PreviewFeature.Input(id, actionSurgeInput))
+        )
+        assertEquals(
+            PreviewFeature.Output.Preview(2, RechargeOption.LONG_REST),
             previewFeature.execute(
-                PreviewFeature.Input(id, actionSurgeInput.copy(uses = "Ability modifier", ability = "Charisma", recharge = "Long rest")),
+                PreviewFeature.Input(
+                    id,
+                    actionSurgeInput.copy(
+                        uses = UsesOption.ABILITY_MODIFIER,
+                        ability = AbilityOption.CHARISMA,
+                        recharge = RechargeOption.LONG_REST
+                    )
+                ),
             ),
         )
         assertEquals(
-            PreviewFeature.Output.Preview(1, "Short rest"),
-            previewFeature.execute(PreviewFeature.Input(id, actionSurgeInput.copy(uses = "Level")))
+            PreviewFeature.Output.Preview(1, RechargeOption.SHORT_REST),
+            previewFeature.execute(PreviewFeature.Input(id, actionSurgeInput.copy(uses = UsesOption.CHARACTER_LEVEL)))
         )
         verify(exactly = 0) { store.update(any(), any()) }
     }
@@ -33,8 +43,8 @@ class PreviewFeatureTest {
     @Test
     fun `rejects invalid input`() {
         assertEquals(
-            PreviewFeature.Output.Invalid(listOf(FeatureInputError.UnknownAbility)),
-            previewFeature.execute(PreviewFeature.Input(id, actionSurgeInput.copy(uses = "Ability modifier", ability = ""))),
+            PreviewFeature.Output.Invalid(listOf(FeatureInputError.FixedUsesOutOfRange(1..20))),
+            previewFeature.execute(PreviewFeature.Input(id, actionSurgeInput.copy(fixedUses = 0))),
         )
     }
 

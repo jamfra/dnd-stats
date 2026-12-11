@@ -23,8 +23,8 @@ class EditItemTest {
     @Test
     fun `rejects invalid input`() {
         assertEquals(
-            EditItem.Output.Invalid(listOf(ItemInputError.UnknownActionCost)),
-            editItem.execute(EditItem.Input(id, potion.id, potionInput.copy(actionCost = "Whenever"))),
+            EditItem.Output.Invalid(listOf(ItemInputError.NameRequired)),
+            editItem.execute(EditItem.Input(id, potion.id, potionInput.copy(name = ""))),
         )
     }
 

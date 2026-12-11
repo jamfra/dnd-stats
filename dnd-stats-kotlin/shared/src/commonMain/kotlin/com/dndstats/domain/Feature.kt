@@ -2,29 +2,9 @@ package com.dndstats.domain
 
 import kotlin.uuid.Uuid
 
-enum class ActionCost(val displayName: String) {
-    ACTION("Action"),
-    BONUS_ACTION("Bonus action"),
-    REACTION("Reaction"),
-    FREE("Free");
+enum class ActionCost { ACTION, BONUS_ACTION, REACTION, FREE }
 
-    companion object {
-        fun from(value: String): ActionCost? = entries.firstOrNull {
-            it.name.equals(value.trim(), true) || it.displayName.equals(value.trim(), true)
-        }
-    }
-}
-
-enum class Recharge(val displayName: String) {
-    SHORT_REST("Short rest"),
-    LONG_REST("Long rest");
-
-    companion object {
-        fun from(value: String): Recharge? = entries.firstOrNull {
-            it.name.equals(value.trim(), true) || it.displayName.equals(value.trim(), true)
-        }
-    }
-}
+enum class Recharge { SHORT_REST, LONG_REST }
 
 sealed interface UsesFormula {
     data class Fixed(val uses: Int) : UsesFormula {
@@ -64,14 +44,4 @@ data class Feature(
     }
 }
 
-enum class UsesKind(val displayName: String) {
-    FIXED("Fixed"),
-    CHARACTER_LEVEL("Level"),
-    ABILITY_MODIFIER("Ability modifier");
-
-    companion object {
-        fun from(value: String): UsesKind? = entries.firstOrNull {
-            it.name.equals(value.trim(), true) || it.displayName.equals(value.trim(), true)
-        }
-    }
-}
+enum class UsesKind { FIXED, CHARACTER_LEVEL, ABILITY_MODIFIER }

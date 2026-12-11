@@ -46,7 +46,8 @@ fun CharacterStore.capturingUpdates(id: Uuid, character: Character): Saved {
 
 val fixedClock = Clock { 1_700_000_000_000 }
 
-val actionSurgeInput = FeatureInput("Action Surge", "Free", "Fixed", 2, "", "Short rest")
+val actionSurgeInput =
+    FeatureInput("Action Surge", ActionCostOption.FREE, UsesOption.FIXED, 2, AbilityOption.CHARISMA, RechargeOption.SHORT_REST)
 
 val actionSurge = Feature(
     Uuid.parse("00000000-0000-0000-0000-0000000000a5"),
@@ -56,7 +57,7 @@ val actionSurge = Feature(
     Recharge.SHORT_REST,
 )
 
-val potionInput = ItemInput("Potion of healing", 2, "Action", 2, 4, 2)
+val potionInput = ItemInput("Potion of healing", 2, ActionCostOption.ACTION, 2, 4, 2)
 
 val potion = Item(
     Uuid.parse("00000000-0000-0000-0000-0000000000b1"),
