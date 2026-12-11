@@ -111,7 +111,7 @@ class FeatureTest {
         val ki = feature(UsesFormula.CharacterLevel)
         val spent = (1..5).fold(fighter.addFeature(ki)) { character, _ -> checkNotNull(character.spendUse(ki)) }
 
-        val levelledDown = spent.withDetails(spent.details().copy(level = 3))
+        val levelledDown = spent.withDetails(spent.details.copy(level = 3))
 
         assertEquals(3, levelledDown.playState.spent(id))
     }

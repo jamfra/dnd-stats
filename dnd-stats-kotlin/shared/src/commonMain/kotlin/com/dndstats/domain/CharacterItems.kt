@@ -4,12 +4,11 @@ import kotlin.uuid.Uuid
 
 fun Character.item(id: Uuid): Item? = items.firstOrNull { it.id == id }
 
-fun Character.addItem(item: Item): Character = copy(items = items + item, buildVersion = buildVersion + 1)
+fun Character.addItem(item: Item): Character = rebuild(items = items + item)
 
-fun Character.replaceItem(item: Item): Character = withItem(item).copy(buildVersion = buildVersion + 1)
+fun Character.replaceItem(item: Item): Character = rebuild(items = items.map { if (it.id == item.id) item else it })
 
-fun Character.removeItem(id: Uuid): Character =
-    copy(items = items.filterNot { it.id == id }, buildVersion = buildVersion + 1)
+fun Character.removeItem(id: Uuid): Character = rebuild(items = items.filterNot { it.id == id })
 
 fun Character.adjustItemCount(item: Item, delta: Int): Character =
     withItem(item.copy(count = (item.count + delta).coerceIn(Item.COUNT_RANGE)))

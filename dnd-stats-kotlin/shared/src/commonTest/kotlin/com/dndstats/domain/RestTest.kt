@@ -124,6 +124,6 @@ class RestTest {
     fun `spent hit dice are clamped when the level drops`() {
         val spent = shortRest(fighter, 1, 1, 1, 1).character
 
-        assertEquals(2, spent.withDetails(spent.details().copy(level = 2)).playState.spentHitDice)
+        assertEquals(2, spent.withDetails(spent.details.copy(level = 2)).playState.spentHitDice)
     }
 }

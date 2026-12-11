@@ -22,7 +22,7 @@ class ListCharacters(private val store: CharacterStore) {
     fun execute(): Output {
         val summaries = store.getAll().map { stored ->
             val character = stored.character
-            val info = character.details()
+            val info = character.details
             CharacterSummary(
                 id = stored.id,
                 name = info.name,

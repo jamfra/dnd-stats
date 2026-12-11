@@ -37,7 +37,7 @@ class WeaponTest {
 
     @Test
     fun `character has no weapons by default`() {
-        assertTrue(aria.weapons().isEmpty())
+        assertTrue(aria.weapons.isEmpty())
     }
 
     @Test
@@ -47,8 +47,8 @@ class WeaponTest {
 
         val armed = aria.addWeapon(sword).addWeapon(bow)
 
-        assertEquals(listOf(sword, bow), armed.weapons())
-        assertTrue(aria.weapons().isEmpty())
+        assertEquals(listOf(sword, bow), armed.weapons)
+        assertTrue(aria.weapons.isEmpty())
     }
 
     @Test
@@ -59,7 +59,7 @@ class WeaponTest {
 
         val armed = aria.addWeapon(sword).addWeapon(bow).replaceWeapon(renamed)
 
-        assertEquals(listOf(renamed, bow), armed.weapons())
+        assertEquals(listOf(renamed, bow), armed.weapons)
     }
 
     @Test
@@ -69,7 +69,7 @@ class WeaponTest {
 
         val armed = aria.addWeapon(sword).addWeapon(bow).removeWeapon(sword.id)
 
-        assertEquals(listOf(bow), armed.weapons())
+        assertEquals(listOf(bow), armed.weapons)
         assertFalse(armed.hasWeapon(sword.id))
         assertTrue(armed.hasWeapon(bow.id))
     }
@@ -82,8 +82,8 @@ class WeaponTest {
             sword
         ).withDetails(CharacterDetails("Aria", "Elf", CharacterClass.BARD, 4, AbilityScores.default(), 14))
 
-        assertEquals(listOf(sword), edited.weapons())
-        assertEquals(CharacterClass.BARD, edited.details().characterClass)
+        assertEquals(listOf(sword), edited.weapons)
+        assertEquals(CharacterClass.BARD, edited.details.characterClass)
         assertEquals(14, edited.armourClass())
     }
 }

@@ -241,7 +241,7 @@ class CharacterSheetViewModelTest {
 
         val state = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value)
         assertNull(state.pendingDeleteWeapon)
-        assertTrue(assertNotNull(store.get(id)).weapons().isNotEmpty())
+        assertTrue(assertNotNull(store.get(id)).weapons.isNotEmpty())
     }
 
     @Test

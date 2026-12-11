@@ -128,7 +128,7 @@ class CharacterFormViewModelTest {
         viewModel.submit()
         advanceUntilIdle()
         val id = assertNotNull(viewModel.uiState.value.submittedId)
-        assertNull(assertNotNull(store.get(id)).details().armourClassOverride)
+        assertNull(assertNotNull(store.get(id)).details.armourClassOverride)
     }
 
     @Test
@@ -140,7 +140,7 @@ class CharacterFormViewModelTest {
         advanceUntilIdle()
 
         val id = assertNotNull(viewModel.uiState.value.submittedId)
-        assertEquals(17, assertNotNull(store.get(id)).details().armourClassOverride)
+        assertEquals(17, assertNotNull(store.get(id)).details.armourClassOverride)
     }
 
     @Test
@@ -328,7 +328,7 @@ class CharacterFormViewModelTest {
         advanceUntilIdle()
 
         assertNull(viewModel.uiState.value.submittedId)
-        assertEquals("Gandalf", assertNotNull(store.get(id)).details().name)
+        assertEquals("Gandalf", assertNotNull(store.get(id)).details.name)
     }
 
     @Test
@@ -394,7 +394,7 @@ class CharacterFormViewModelTest {
         advanceUntilIdle()
 
         val id = assertNotNull(viewModel.uiState.value.submittedId)
-        assertEquals(25, assertNotNull(store.get(id)).details().speed)
+        assertEquals(25, assertNotNull(store.get(id)).details.speed)
     }
 
     @Test

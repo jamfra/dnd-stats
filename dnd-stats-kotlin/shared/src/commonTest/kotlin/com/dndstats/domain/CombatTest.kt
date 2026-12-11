@@ -58,7 +58,7 @@ class CombatTest {
     fun `lowering speed clamps the distance moved`() {
         val moved = assertIs<Validated.Valid<Character>>(checkNotNull(inCombat().withMovement(25))).value
 
-        val slowed = moved.withDetails(moved.details().copy(speed = 10))
+        val slowed = moved.withDetails(moved.details.copy(speed = 10))
 
         assertEquals(10, slowed.playState.combat?.feetMoved)
     }

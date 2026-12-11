@@ -59,7 +59,7 @@ class UndoLastEntryTest {
         every { store.log(id) } returns listOf(first.copy(snapshot = null))
         assertEquals(UndoLastEntry.Output.NothingToUndo, undoLastEntry.execute(UndoLastEntry.Input(id)))
 
-        every { store.get(id) } returns once.withDetails(once.details().copy(name = "Ari"))
+        every { store.get(id) } returns once.withDetails(once.details.copy(name = "Ari"))
         every { store.log(id) } returns listOf(first)
         assertEquals(UndoLastEntry.Output.NothingToUndo, undoLastEntry.execute(UndoLastEntry.Input(id)))
 

@@ -1,0 +1,51 @@
+package com.dndstats.domain
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.uuid.Uuid
+
+class PlayStateFitTest {
+
+    private val wizard =
+        CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 12, 16, 12, 10))
+    private val surge = Feature(
+        Uuid.parse("00000000-0000-0000-0000-0000000000f1"),
+        "Surge",
+        ActionCost.FREE,
+        UsesFormula.Fixed(3),
+        Recharge.SHORT_REST
+    )
+
+    @Test
+    fun `play state that already fits is unchanged`() {
+        val state =
+            PlayState(damageTaken = 2, spentUses = mapOf(surge.id to 1), spentSlots = mapOf(1 to 1), spentHitDice = 1)
+
+        assertEquals(state, state.fittedTo(wizard, listOf(surge)))
+    }
+
+    @Test
+    fun `everything spent is capped by what the build allows`() {
+        val level1 = wizard.copy(level = 1, speed = 20)
+        val state = PlayState(
+            damageTaken = 50,
+            spentUses = mapOf(surge.id to 3),
+            combat = Combat(feetMoved = 30),
+            spentSlots = mapOf(1 to 4, 2 to 2),
+            spentHitDice = 3,
+        )
+
+        val fitted = state.fittedTo(level1, listOf(surge.copy(uses = UsesFormula.Fixed(2))))
+
+        assertEquals(maxHitPoints(level1), fitted.damageTaken)
+        assertEquals(mapOf(surge.id to 2), fitted.spentUses)
+        assertEquals(20, fitted.combat?.feetMoved)
+        assertEquals(mapOf(1 to 2), fitted.spentSlots)
+        assertEquals(1, fitted.spentHitDice)
+    }
+
+    @Test
+    fun `uses of features that are gone are dropped`() {
+        assertEquals(emptyMap(), PlayState(spentUses = mapOf(surge.id to 1)).fittedTo(wizard, emptyList()).spentUses)
+    }
+}

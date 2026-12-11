@@ -11,7 +11,7 @@ fun Character.withSlot(slot: TurnSlot, used: Boolean): Character? =
 
 fun Character.withMovement(feet: Int): Validated<Character, MovementError>? {
     val combat = playState.combat ?: return null
-    val speed = details().speed
+    val speed = details.speed
     if (feet !in 0..speed || feet % CharacterDetails.SPEED_STEP != 0) {
         return Validated.Invalid(listOf(MovementError.Invalid(speed, CharacterDetails.SPEED_STEP)))
     }

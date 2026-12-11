@@ -12,12 +12,12 @@ data class Spellcasting(
 
 private const val SAVE_DC_BASE = 8
 
-fun Character.maxSlots(): Map<Int, Int> = maxSlots(details())
+fun Character.maxSlots(): Map<Int, Int> = maxSlots(details)
 
 fun Character.spellcasting(): Spellcasting? {
-    val characterClass = details().characterClass
+    val characterClass = details.characterClass
     val ability = characterClass.spellcastingAbility ?: return null
-    val modifier = details().abilityScores.get(ability).modifier
+    val modifier = details.abilityScores.get(ability).modifier
     val attack = proficiencyBonus() + modifier
     return Spellcasting(
         ability = ability,
@@ -37,11 +37,3 @@ fun Character.restoreSlot(level: Int): Character = withPlayState(playState.resto
 
 internal fun maxSlots(details: CharacterDetails): Map<Int, Int> =
     SpellSlotTables.slots(details.characterClass.casterType, details.level)
-
-internal fun clampSpentSlots(spentSlots: Map<Int, Int>, details: CharacterDetails): Map<Int, Int> {
-    val max = maxSlots(details)
-    return spentSlots.mapNotNull { (level, spent) ->
-        val clamped = minOf(spent, max[level] ?: 0)
-        if (clamped > 0) level to clamped else null
-    }.toMap()
-}

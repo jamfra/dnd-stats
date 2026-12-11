@@ -11,26 +11,26 @@ class CharacterTest {
     private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, ariaScores))
 
     @Test
-    fun `has name`() = assertEquals("Aria", aria.details().name)
+    fun `has name`() = assertEquals("Aria", aria.details.name)
 
     @Test
-    fun `has species`() = assertEquals("Human", aria.details().species)
+    fun `has species`() = assertEquals("Human", aria.details.species)
 
     @Test
-    fun `has level`() = assertEquals(1, aria.details().level)
+    fun `has level`() = assertEquals(1, aria.details.level)
 
     @Test
-    fun `has class`() = assertEquals(CharacterClass.PALADIN, aria.details().characterClass)
+    fun `has class`() = assertEquals(CharacterClass.PALADIN, aria.details.characterClass)
 
     @Test
-    fun `has null armour class override by default`() = assertNull(aria.details().armourClassOverride)
+    fun `has null armour class override by default`() = assertNull(aria.details.armourClassOverride)
 
     @Test
     fun `has armour class override when provided`() {
         val character = Character(
             CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, ariaScores, armourClassOverride = 15)
         )
-        assertEquals(15, character.details().armourClassOverride)
+        assertEquals(15, character.details.armourClassOverride)
     }
 
     @Test
@@ -195,7 +195,7 @@ class CharacterTest {
     fun `editing details keeps play state`() {
         val playState = PlayState(damageTaken = 3, temporaryHitPoints = 5)
 
-        val edited = aria.withPlayState(playState).withDetails(aria.details().copy(name = "Ari"))
+        val edited = aria.withPlayState(playState).withDetails(aria.details.copy(name = "Ari"))
 
         assertEquals(playState, edited.playState)
     }
@@ -204,7 +204,7 @@ class CharacterTest {
     fun `levelling up raises current hit points by the max hit point gain`() {
         val hurt = aria.withPlayState(PlayState(damageTaken = 4))
 
-        val levelled = hurt.withDetails(aria.details().copy(level = 2))
+        val levelled = hurt.withDetails(aria.details.copy(level = 2))
 
         assertEquals(18, levelled.hitpoints())
         assertEquals(14, levelled.currentHitPoints())
@@ -214,7 +214,7 @@ class CharacterTest {
     fun `lowering max hit points clamps damage taken`() {
         val down = aria.withPlayState(PlayState(damageTaken = 11))
 
-        val weaker = down.withDetails(aria.details().copy(abilityScores = AbilityScores(15, 8, 8, 10, 12, 14)))
+        val weaker = down.withDetails(aria.details.copy(abilityScores = AbilityScores(15, 8, 8, 10, 12, 14)))
 
         assertEquals(9, weaker.hitpoints())
         assertEquals(9, weaker.playState.damageTaken)
@@ -354,7 +354,7 @@ class CharacterTest {
             it.spendSlot(1)!!.spendSlot(1)!!.spendSlot(1)!!
         }
 
-        val levelOne = spent.withDetails(spent.details().copy(level = 1))
+        val levelOne = spent.withDetails(spent.details.copy(level = 1))
 
         assertEquals(mapOf(1 to 2), levelOne.playState.spentSlots)
     }

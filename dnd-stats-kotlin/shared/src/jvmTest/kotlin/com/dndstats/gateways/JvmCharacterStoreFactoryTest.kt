@@ -63,7 +63,7 @@ class JvmCharacterStoreFactoryTest {
 
         assertEquals(PlayState(), migrated.playState)
         assertEquals(migrated.hitpoints(), migrated.currentHitPoints())
-        assertEquals(30, migrated.details().speed)
+        assertEquals(30, migrated.details.speed)
     }
 
     private companion object {

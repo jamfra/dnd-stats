@@ -17,7 +17,7 @@ import com.dndstats.domain.spellcasting
 import com.dndstats.domain.temporaryHitPoints
 
 internal fun Character.toSheet(): CharacterSheet {
-    val info = details()
+    val info = details
 
     val abilityScores = ScoreName.entries.associate { scoreName ->
         val stat = getStat(scoreName)
@@ -43,7 +43,7 @@ internal fun Character.toSheet(): CharacterSheet {
         armourClassOverride = info.armourClassOverride,
         speed = info.speed,
         equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
-        weapons = weapons().map { attackWith(it).toWeaponSummary() },
+        weapons = weapons.map { attackWith(it).toWeaponSummary() },
         conditions = playState.activeConditions(),
         features = features.map { it.toSummary(this) },
         combat = playState.combat?.toState(),

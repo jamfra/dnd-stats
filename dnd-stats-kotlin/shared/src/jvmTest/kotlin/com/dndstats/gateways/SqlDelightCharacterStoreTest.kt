@@ -140,9 +140,9 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
         val store = SqlDelightCharacterStore(driver)
         val stored = store.getAll().single()
-        assertEquals("Old Timer", stored.character.details().name)
+        assertEquals("Old Timer", stored.character.details.name)
         store.update(stored.id, stored.character.addWeapon(longsword))
-        assertEquals(listOf(longsword), assertNotNull(store.get(stored.id)).weapons())
+        assertEquals(listOf(longsword), assertNotNull(store.get(stored.id)).weapons)
     }
 
     @Test
@@ -183,7 +183,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
 
         val store = SqlDelightCharacterStore(driver)
         val weapons = DndStatsDatabase(driver).weaponRecordQueries
-        assertEquals(listOf(longsword.id), assertNotNull(store.get(characterId)).weapons().map { it.id })
+        assertEquals(listOf(longsword.id), assertNotNull(store.get(characterId)).weapons.map { it.id })
         assertEquals(1, weapons.count().executeAsOne())
         store.delete(characterId)
         assertEquals(0, weapons.count().executeAsOne())

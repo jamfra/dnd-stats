@@ -30,7 +30,7 @@ class AddWeaponTest {
             addWeapon.execute(AddWeapon.Input(characterId, validWeaponInput.copy(name = "  Longsword "))),
         )
 
-        val weapons = captured.captured.weapons()
+        val weapons = captured.captured.weapons
         assertEquals(2, weapons.size)
         assertEquals(existing, weapons[0])
         val added = weapons[1]

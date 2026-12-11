@@ -65,7 +65,7 @@ class GetLogTest {
     @Test
     fun `a build edit after the last entry blocks undo`() {
         val hurt = ariaForPlay.takeDamage(HitPointAmount(4))
-        every { store.get(id) } returns hurt.withDetails(hurt.details().copy(name = "Ari"))
+        every { store.get(id) } returns hurt.withDetails(hurt.details.copy(name = "Ari"))
         every { store.log(id) } returns listOf(logEntry(PlayEvent.Damage(4), ariaForPlay, hurt))
 
         assertNull(assertIs<GetLog.Output.Found>(getLog.execute(GetLog.Input(id))).undoableEntryId)

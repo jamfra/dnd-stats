@@ -23,7 +23,7 @@ class UnequipWeaponTest {
 
         assertEquals(UnequipWeapon.Output.Unequipped, unequipWeapon.execute(UnequipWeapon.Input(characterId)))
         assertNull(captured.captured.equippedWeapon())
-        assertEquals(listOf(sword), captured.captured.weapons())
+        assertEquals(listOf(sword), captured.captured.weapons)
     }
 
     @Test

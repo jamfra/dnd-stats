@@ -160,7 +160,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
 
     private fun insertChildren(characterId: Uuid, character: Character) {
         val owner = characterId.toString()
-        character.weapons().forEach { weapons.insertRecord(it.toRecord(owner)) }
+        character.weapons.forEach { weapons.insertRecord(it.toRecord(owner)) }
         character.playState.conditions.forEach { conditions.insert(character_id = owner, condition = it.name) }
         character.features.forEach { features.insertRecord(it.toRecord(owner, character.playState.spent(it.id))) }
         character.items.forEach { items.insertRecord(it.toRecord(owner)) }

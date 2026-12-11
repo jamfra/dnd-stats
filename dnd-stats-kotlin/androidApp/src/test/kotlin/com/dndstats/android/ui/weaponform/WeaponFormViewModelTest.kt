@@ -107,7 +107,7 @@ class WeaponFormViewModelTest {
         vm.fillShortbow()
         advanceUntilIdle()
 
-        assertEquals(emptyList(), assertNotNull(store.get(characterId)).weapons())
+        assertEquals(emptyList(), assertNotNull(store.get(characterId)).weapons)
         assertFalse(vm.uiState.value.saved)
     }
 
@@ -170,7 +170,7 @@ class WeaponFormViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.saved)
-        val weapon = assertNotNull(store.get(characterId)).weapons().single()
+        val weapon = assertNotNull(store.get(characterId)).weapons.single()
         assertEquals("Shortbow", weapon.name)
         assertEquals("1d6", weapon.damageDice.toString())
         assertEquals(2, weapon.magicBonus)
@@ -192,7 +192,7 @@ class WeaponFormViewModelTest {
         assertTrue(state.validationErrors.any { it.contains("dice", ignoreCase = true) })
         assertTrue(state.validationErrors.any { it.contains("Damage type") })
         assertTrue(state.validationErrors.any { it.contains("Magic bonus") })
-        assertTrue(assertNotNull(store.get(characterId)).weapons().isEmpty())
+        assertTrue(assertNotNull(store.get(characterId)).weapons.isEmpty())
     }
 
     @Test
@@ -217,7 +217,7 @@ class WeaponFormViewModelTest {
         advanceUntilIdle()
 
         assertTrue(vm.uiState.value.saved)
-        val weapon = assertNotNull(store.get(characterId)).weapons().single()
+        val weapon = assertNotNull(store.get(characterId)).weapons.single()
         assertEquals(weaponId, weapon.id)
         assertEquals("Greatsword", weapon.name)
         assertEquals("2d6", weapon.damageDice.toString())

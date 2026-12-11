@@ -23,7 +23,7 @@ class DeleteWeaponTest {
         every { store.update(characterId, capture(captured)) } returns true
 
         assertEquals(DeleteWeapon.Output.Deleted, deleteWeapon.execute(DeleteWeapon.Input(characterId, sword.id)))
-        assertEquals(listOf(bow), captured.captured.weapons())
+        assertEquals(listOf(bow), captured.captured.weapons)
     }
 
     @Test

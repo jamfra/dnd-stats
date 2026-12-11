@@ -54,7 +54,7 @@ class EquippedWeaponTest {
 
     @Test
     fun `cannot be built with an equipped weapon it does not carry`() {
-        assertFailsWith<IllegalArgumentException> { Character(aria.details(), equippedWeaponId = Uuid.random()) }
+        assertFailsWith<IllegalArgumentException> { Character(aria.details, equippedWeaponId = Uuid.random()) }
     }
 
     @Test
@@ -101,7 +101,7 @@ class EquippedWeaponTest {
 
     @Test
     fun `attack bonus follows proficiency bonus as level rises`() {
-        val levelFive = Character(aria.details().copy(level = 5))
+        val levelFive = Character(aria.details.copy(level = 5))
 
         assertEquals(6, levelFive.attackWith(weapon(magicBonus = 1)).attackBonus)
     }

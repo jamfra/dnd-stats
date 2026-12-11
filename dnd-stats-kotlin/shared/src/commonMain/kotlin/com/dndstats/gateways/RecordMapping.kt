@@ -30,7 +30,7 @@ private const val USES_LEVEL = "LEVEL"
 private const val USES_ABILITY = "ABILITY"
 
 internal fun Character.toRow(): Character_record {
-    val info = details()
+    val info = details
     return Character_record(
         seq = 0,
         id = "",
@@ -68,7 +68,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
     val domainFeatures = children.features.map { it.toDomain() }
     return Character(
         equippedWeaponId = equipped_weapon_id?.let(Uuid::parse),
-        details = details(),
+        details = toDetails(),
         weapons = children.weapons.map { it.toDomain() },
         features = domainFeatures,
         items = children.items.map { it.toDomain() },
@@ -97,7 +97,7 @@ private fun Character_record.combat(): Combat? =
         Combat(combat_round.toInt(), action_used != 0L, bonus_used != 0L, reaction_used != 0L, feet_moved.toInt())
     }
 
-private fun Character_record.details() = CharacterDetails(
+private fun Character_record.toDetails() = CharacterDetails(
     name = name,
     species = species,
     characterClass = characterClass(character_class),

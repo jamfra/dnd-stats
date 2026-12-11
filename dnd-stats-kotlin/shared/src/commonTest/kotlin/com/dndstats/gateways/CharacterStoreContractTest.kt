@@ -76,11 +76,11 @@ abstract class CharacterStoreContractTest {
         val all = store.getAll()
         assertEquals(3, all.size)
         assertEquals(id1, all[0].id)
-        assertEquals("Aria", all[0].character.details().name)
+        assertEquals("Aria", all[0].character.details.name)
         assertEquals(id2, all[1].id)
-        assertEquals("Borin", all[1].character.details().name)
+        assertEquals("Borin", all[1].character.details.name)
         assertEquals(id3, all[2].id)
-        assertEquals("Cass", all[2].character.details().name)
+        assertEquals("Cass", all[2].character.details.name)
     }
 
     @Test
@@ -110,7 +110,7 @@ abstract class CharacterStoreContractTest {
         val result = store.update(id, updatedCharacter)
 
         assertTrue(result)
-        assertEquals("Aria the Great", assertNotNull(store.get(id)).details().name)
+        assertEquals("Aria the Great", assertNotNull(store.get(id)).details.name)
     }
 
     @Test
@@ -148,7 +148,7 @@ abstract class CharacterStoreContractTest {
         val store = createStore()
         val id = store.save(createCharacter("Aria"))
 
-        assertEquals(null, assertNotNull(store.get(id)).details().armourClassOverride)
+        assertEquals(null, assertNotNull(store.get(id)).details.armourClassOverride)
     }
 
     @Test
@@ -195,8 +195,8 @@ abstract class CharacterStoreContractTest {
 
         val id = store.save(createCharacter("Aria").addWeapon(bow).addWeapon(dagger))
 
-        assertEquals(listOf(bow, dagger), assertNotNull(store.get(id)).weapons())
-        assertEquals(listOf(bow, dagger), store.getAll().single().character.weapons())
+        assertEquals(listOf(bow, dagger), assertNotNull(store.get(id)).weapons)
+        assertEquals(listOf(bow, dagger), store.getAll().single().character.weapons)
     }
 
     @Test
@@ -209,7 +209,7 @@ abstract class CharacterStoreContractTest {
 
         store.update(id, character.removeWeapon(bow.id).replaceWeapon(dagger.copy(name = "Stiletto")))
 
-        assertEquals(listOf(dagger.copy(name = "Stiletto")), assertNotNull(store.get(id)).weapons())
+        assertEquals(listOf(dagger.copy(name = "Stiletto")), assertNotNull(store.get(id)).weapons)
     }
 
     @Test
@@ -246,8 +246,8 @@ abstract class CharacterStoreContractTest {
         val ariaId = store.save(createCharacter("Aria").addWeapon(bow))
         val borinId = store.save(createCharacter("Borin"))
 
-        assertEquals(listOf(bow), assertNotNull(store.get(ariaId)).weapons())
-        assertTrue(assertNotNull(store.get(borinId)).weapons().isEmpty())
+        assertEquals(listOf(bow), assertNotNull(store.get(ariaId)).weapons)
+        assertTrue(assertNotNull(store.get(borinId)).weapons.isEmpty())
     }
 
     @Test
@@ -435,13 +435,13 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `speed round trips and survives updates`() {
         val store = createStore()
-        val slow = createCharacter("Aria").let { it.withDetails(it.details().copy(speed = 25)) }
+        val slow = createCharacter("Aria").let { it.withDetails(it.details.copy(speed = 25)) }
         val id = store.save(slow)
 
-        assertEquals(25, assertNotNull(store.get(id)).details().speed)
+        assertEquals(25, assertNotNull(store.get(id)).details.speed)
 
-        store.update(id, slow.withDetails(slow.details().copy(speed = 40)))
-        assertEquals(40, assertNotNull(store.get(id)).details().speed)
+        store.update(id, slow.withDetails(slow.details.copy(speed = 40)))
+        assertEquals(40, assertNotNull(store.get(id)).details.speed)
     }
 
     @Test
@@ -459,11 +459,11 @@ abstract class CharacterStoreContractTest {
 
         val result = store.atomically {
             val character = assertNotNull(store.get(id))
-            store.update(id, character.withDetails(character.details().copy(name = "Aria the Bold")))
+            store.update(id, character.withDetails(character.details.copy(name = "Aria the Bold")))
         }
 
         assertTrue(result)
-        assertEquals("Aria the Bold", assertNotNull(store.get(id)).details().name)
+        assertEquals("Aria the Bold", assertNotNull(store.get(id)).details.name)
     }
 
     @Test
@@ -472,7 +472,7 @@ abstract class CharacterStoreContractTest {
 
         val id = store.atomically { store.atomically { store.save(createCharacter("Aria")) } }
 
-        assertEquals("Aria", assertNotNull(store.get(id)).details().name)
+        assertEquals("Aria", assertNotNull(store.get(id)).details.name)
     }
 }
 

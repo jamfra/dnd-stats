@@ -21,21 +21,21 @@ sealed interface RestError {
     data class NotEnoughHitDice(val remaining: Int) : RestError
 }
 
-fun Character.hitDieSize(): Int = details().characterClass.hitDie
+fun Character.hitDieSize(): Int = details.characterClass.hitDie
 
-fun Character.remainingHitDice(): Int = details().level - playState.spentHitDice
+fun Character.remainingHitDice(): Int = details.level - playState.spentHitDice
 
 fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
     val errors = shortRestErrors(rolls)
     if (errors.isNotEmpty()) return Validated.Invalid(errors)
-    val constitution = details().abilityScores.get(ScoreName.CONSTITUTION).modifier
+    val constitution = details.abilityScores.get(ScoreName.CONSTITUTION).modifier
     val healing = rolls.map { (it + constitution).coerceAtLeast(0) }
     val recovery = Recovery(
         healing = healing,
         hitDiceSpent = rolls.size,
         hitDiceRecovered = 0,
         features = features.filter { it.recharge == Recharge.SHORT_REST },
-        slots = if (details().characterClass.casterType == CasterType.PACT) playState.spentSlots.keys else emptySet(),
+        slots = if (details.characterClass.casterType == CasterType.PACT) playState.spentSlots.keys else emptySet(),
     )
     val rested = withPlayState(
         playState.copy(
@@ -50,7 +50,7 @@ fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
 }
 
 fun Character.longRest(): Rest {
-    val recovered = minOf(playState.spentHitDice, (details().level / 2).coerceAtLeast(1))
+    val recovered = minOf(playState.spentHitDice, (details.level / 2).coerceAtLeast(1))
     val rested = withPlayState(
         playState.copy(
             damageTaken = 0,
