@@ -1,9 +1,11 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.ActionCost
+import com.dndstats.domain.DamageType
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.UsesKind
+import com.dndstats.domain.WeaponAbility
 
 enum class ActionCostOption { ACTION, BONUS_ACTION, REACTION, FREE }
 
@@ -12,6 +14,12 @@ enum class UsesOption { FIXED, CHARACTER_LEVEL, ABILITY_MODIFIER }
 enum class RechargeOption { SHORT_REST, LONG_REST }
 
 enum class AbilityOption { STRENGTH, DEXTERITY, CONSTITUTION, INTELLIGENCE, WISDOM, CHARISMA }
+
+enum class DamageTypeOption {
+    ACID, BLUDGEONING, COLD, FIRE, FORCE, LIGHTNING, NECROTIC, PIERCING, POISON, PSYCHIC, RADIANT, SLASHING, THUNDER,
+}
+
+enum class WeaponAbilityOption { STRENGTH, DEXTERITY }
 
 internal fun ActionCostOption.toDomain(): ActionCost = ActionCost.valueOf(name)
 
@@ -28,3 +36,11 @@ internal fun Recharge.toOption(): RechargeOption = RechargeOption.valueOf(name)
 internal fun AbilityOption.toDomain(): ScoreName = ScoreName.valueOf(name)
 
 internal fun ScoreName.toOption(): AbilityOption = AbilityOption.valueOf(name)
+
+internal fun DamageTypeOption.toDomain(): DamageType = DamageType.valueOf(name)
+
+internal fun DamageType.toOption(): DamageTypeOption = DamageTypeOption.valueOf(name)
+
+internal fun WeaponAbilityOption.toDomain(): WeaponAbility = WeaponAbility.valueOf(name)
+
+internal fun WeaponAbility.toOption(): WeaponAbilityOption = WeaponAbilityOption.valueOf(name)

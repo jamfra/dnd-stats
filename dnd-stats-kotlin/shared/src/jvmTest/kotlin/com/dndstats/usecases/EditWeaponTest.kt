@@ -27,7 +27,11 @@ class EditWeaponTest {
         every { store.update(characterId, capture(captured)) } returns true
 
         val output = editWeapon.execute(
-            EditWeapon.Input(characterId, swordId, WeaponInput("Greatsword", 2, 6, "Slashing", "Dexterity", 3, false)),
+            EditWeapon.Input(
+                characterId,
+                swordId,
+                WeaponInput("Greatsword", 2, 6, DamageTypeOption.SLASHING, WeaponAbilityOption.DEXTERITY, 3, false)
+            ),
         )
 
         assertEquals(EditWeapon.Output.Edited, output)

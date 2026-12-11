@@ -39,7 +39,7 @@ fun CombatState.isUsed(slot: Slot): Boolean = when (slot) {
 
 fun CharacterSheet.actionSections(): List<ActionSection> {
     val attack = equipped?.let {
-        ActionRow.Attack(it.name, "${damage(it.damageDice, it.damageBonus)} ${it.damageType}", it.attackBonus)
+        ActionRow.Attack(it.name, "${damage(it.damageDice, it.damageBonus)} ${it.damageType.label()}", it.attackBonus)
     }
     val opportunity = equipped?.let { ActionRow.OpportunityAttack(it.name, it.attackBonus) }
     return ActionEconomy.entries.map { economy ->

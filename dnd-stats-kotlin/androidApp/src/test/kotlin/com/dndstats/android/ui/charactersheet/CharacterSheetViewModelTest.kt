@@ -16,6 +16,7 @@ import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.DeleteWeapon
 import com.dndstats.usecases.EndCombat
 import com.dndstats.usecases.EquipWeapon
@@ -42,6 +43,7 @@ import com.dndstats.usecases.UndoLastEntry
 import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
 import com.dndstats.usecases.UseItem
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -148,7 +150,7 @@ class CharacterSheetViewModelTest {
     }
 
     private fun addWeapon(characterId: Uuid, name: String) = AddWeapon(store).execute(
-        AddWeapon.Input(characterId, WeaponInput(name, 1, 8, "slashing", "Strength", 0, true))
+        AddWeapon.Input(characterId, WeaponInput(name, 1, 8, DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 0, true))
     ).weaponId
 
     @Test
@@ -502,7 +504,7 @@ class CharacterSheetViewModelTest {
     fun `attack and opportunity attack rows appear only with an equipped weapon`() = runTest {
         val id = newCharacterId()
         val weaponId = AddWeapon(store).execute(
-            AddWeapon.Input(id, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+            AddWeapon.Input(id, WeaponInput("Longsword", 1, 8, DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 1, true))
         ).weaponId
         addFeature(id, "Action Surge", ActionCostOption.ACTION)
         val viewModel = sheetViewModel(id)

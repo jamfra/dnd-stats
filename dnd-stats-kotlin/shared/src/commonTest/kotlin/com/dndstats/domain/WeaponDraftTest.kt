@@ -9,16 +9,17 @@ import kotlin.uuid.Uuid
 class WeaponDraftTest {
 
     private val id = Uuid.random()
-    private val valid = WeaponDraft("Longsword", 1, 8, "slashing", "Strength", 1, proficient = true)
+    private val valid =
+        WeaponDraft("Longsword", 1, 8, DamageType.SLASHING, WeaponAbility.STRENGTH, 1, proficient = true)
 
     private fun errorsOf(draft: WeaponDraft): List<WeaponError> = assertIs<Validated.Invalid<WeaponError>>(
         draft.validate(id)
     ).errors
 
     @Test
-    fun `valid draft produces a weapon with a trimmed name and parsed enums`() {
+    fun `valid draft produces a weapon with a trimmed name`() {
         val weapon = assertIs<Validated.Valid<Weapon>>(
-            valid.copy(name = "  Longsword ", damageType = "SLASHING").validate(id)
+            valid.copy(name = "  Longsword ").validate(id)
         ).value
 
         assertEquals(
@@ -62,14 +63,14 @@ class WeaponDraftTest {
     }
 
     @Test
-    fun `rejects unknown damage type`() = assertEquals(
+    fun `requires a damage type`() = assertEquals(
         listOf(WeaponError.UnknownDamageType),
-        errorsOf(valid.copy(damageType = "sonic"))
+        errorsOf(valid.copy(damageType = null))
     )
 
     @Test
-    fun `rejects abilities other than strength or dexterity`() =
-        assertEquals(listOf(WeaponError.UnknownAbility), errorsOf(valid.copy(ability = "Wisdom")))
+    fun `requires an ability`() =
+        assertEquals(listOf(WeaponError.UnknownAbility), errorsOf(valid.copy(ability = null)))
 
     @Test
     fun `rejects magic bonus outside 0 to 3`() {
@@ -89,7 +90,7 @@ class WeaponDraftTest {
                 WeaponError.UnknownAbility,
                 WeaponError.MagicBonusOutOfRange(0..3),
             ),
-            errorsOf(WeaponDraft("", 0, 7, "sonic", "Wisdom", 9)),
+            errorsOf(WeaponDraft("", 0, 7, null, null, 9)),
         )
     }
 

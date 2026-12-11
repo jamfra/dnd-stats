@@ -3,7 +3,6 @@ package com.dndstats.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -27,17 +26,13 @@ class WeaponTest {
     }
 
     @Test
-    fun `there are 13 damage types parsed case-insensitively`() {
+    fun `there are 13 damage types`() {
         assertEquals(13, DamageType.entries.size)
-        assertEquals(DamageType.LIGHTNING, DamageType.from("Lightning"))
-        assertNull(DamageType.from("sonic"))
     }
 
     @Test
     fun `weapon ability is strength or dexterity`() {
-        assertEquals(WeaponAbility.DEXTERITY, WeaponAbility.from("dexterity"))
-        assertEquals(ScoreName.STRENGTH, WeaponAbility.STRENGTH.scoreName)
-        assertNull(WeaponAbility.from("wisdom"))
+        assertEquals(listOf(ScoreName.STRENGTH, ScoreName.DEXTERITY), WeaponAbility.entries.map { it.scoreName })
     }
 
     @Test

@@ -13,8 +13,8 @@ val validWeaponInput = WeaponInput(
     name = "Longsword",
     diceCount = 1,
     dieSize = 8,
-    damageType = "slashing",
-    ability = "Strength",
+    damageType = DamageTypeOption.SLASHING,
+    ability = WeaponAbilityOption.STRENGTH,
     magicBonus = 1,
     proficient = true,
 )

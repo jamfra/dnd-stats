@@ -13,7 +13,7 @@ class PreviewAttack(private val store: CharacterStore) {
             val attackBonus: Int,
             val damageDice: String,
             val damageBonus: Int,
-            val damageType: String,
+            val damageType: DamageTypeOption,
         ) : Output
 
         data class Invalid(val errors: List<WeaponInputError>) : Output
@@ -33,7 +33,7 @@ class PreviewAttack(private val store: CharacterStore) {
             attackBonus = attack.attackBonus,
             damageDice = weapon.damageDice.toString(),
             damageBonus = attack.damageBonus,
-            damageType = weapon.damageType.displayName,
+            damageType = weapon.damageType.toOption(),
         )
     }
 }

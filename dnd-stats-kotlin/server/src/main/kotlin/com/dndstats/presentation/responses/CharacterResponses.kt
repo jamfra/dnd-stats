@@ -1,5 +1,6 @@
 package com.dndstats.presentation.responses
 
+import com.dndstats.presentation.label
 import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.ListCharacters
 import kotlinx.serialization.Serializable
@@ -82,7 +83,7 @@ fun CharacterSheet.toResponse() = CharacterSheetResponse(
             attackBonus = it.attackBonus,
             damageDice = it.damageDice,
             damageBonus = it.damageBonus,
-            damageType = it.damageType,
+            damageType = it.damageType.label(),
         )
     },
     weapons = weapons.map { weapon ->
@@ -92,8 +93,8 @@ fun CharacterSheet.toResponse() = CharacterSheetResponse(
             diceCount = weapon.diceCount,
             dieSize = weapon.dieSize,
             damageDice = weapon.damageDice,
-            damageType = weapon.damageType,
-            ability = weapon.ability,
+            damageType = weapon.damageType.label(),
+            ability = weapon.ability.label(),
             magicBonus = weapon.magicBonus,
             proficient = weapon.proficient,
             attackBonus = weapon.attackBonus,

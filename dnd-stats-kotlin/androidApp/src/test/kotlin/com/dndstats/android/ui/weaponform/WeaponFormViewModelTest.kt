@@ -7,10 +7,12 @@ import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetWeapon
 import com.dndstats.usecases.PreviewAttack
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -67,8 +69,8 @@ class WeaponFormViewModelTest {
 
     private fun WeaponFormViewModel.fillShortbow() {
         onNameChange("Shortbow")
-        onDamageTypeChange("piercing")
-        onAbilityChange("Dexterity")
+        onDamageTypeChange(DamageTypeOption.PIERCING)
+        onAbilityChange(WeaponAbilityOption.DEXTERITY)
     }
 
     @Test
@@ -79,11 +81,11 @@ class WeaponFormViewModelTest {
 
         vm.fillShortbow()
         advanceUntilIdle()
-        assertEquals(PreviewAttack.Output.Preview(5, "1d8", 3, "piercing"), vm.uiState.value.preview)
+        assertEquals(PreviewAttack.Output.Preview(5, "1d8", 3, DamageTypeOption.PIERCING), vm.uiState.value.preview)
 
         vm.onMagicBonusChange("1")
         advanceUntilIdle()
-        assertEquals(PreviewAttack.Output.Preview(6, "1d8", 4, "piercing"), vm.uiState.value.preview)
+        assertEquals(PreviewAttack.Output.Preview(6, "1d8", 4, DamageTypeOption.PIERCING), vm.uiState.value.preview)
     }
 
     @Test
@@ -120,7 +122,7 @@ class WeaponFormViewModelTest {
     @Test
     fun `edit mode loads the character name with the weapon`() = runTest {
         val weaponId = AddWeapon(store).execute(
-            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 1, true))
         ).weaponId
 
         val vm = viewModel(weaponId)
@@ -143,13 +145,13 @@ class WeaponFormViewModelTest {
     @Test
     fun `edit mode previews the saved weapon`() = runTest {
         val weaponId = AddWeapon(store).execute(
-            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 1, true))
         ).weaponId
 
         val vm = viewModel(weaponId)
         advanceUntilIdle()
 
-        assertEquals(PreviewAttack.Output.Preview(3, "1d8", 1, "slashing"), vm.uiState.value.preview)
+        assertEquals(PreviewAttack.Output.Preview(3, "1d8", 1, DamageTypeOption.SLASHING), vm.uiState.value.preview)
     }
 
     @Test
@@ -158,8 +160,8 @@ class WeaponFormViewModelTest {
         vm.onNameChange("Shortbow")
         vm.onDiceCountChange("1")
         vm.onDieSizeChange(6)
-        vm.onDamageTypeChange("piercing")
-        vm.onAbilityChange("Dexterity")
+        vm.onDamageTypeChange(DamageTypeOption.PIERCING)
+        vm.onAbilityChange(WeaponAbilityOption.DEXTERITY)
         vm.onMagicBonusChange("2")
         vm.onProficientChange(false)
 
@@ -195,7 +197,7 @@ class WeaponFormViewModelTest {
     @Test
     fun `edit mode pre-fills the form and saves changes`() = runTest {
         val weaponId = AddWeapon(store).execute(
-            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true))
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 1, true))
         ).weaponId
 
         val vm = viewModel(weaponId)
@@ -204,7 +206,7 @@ class WeaponFormViewModelTest {
         assertTrue(loaded.isEdit)
         assertEquals("Longsword", loaded.name)
         assertEquals(8, loaded.dieSize)
-        assertEquals("slashing", loaded.damageType)
+        assertEquals(DamageTypeOption.SLASHING, loaded.damageType)
         assertEquals("1", loaded.magicBonus)
 
         vm.onNameChange("Greatsword")

@@ -3,24 +3,12 @@ package com.dndstats.domain
 import kotlin.uuid.Uuid
 
 enum class DamageType {
-    ACID, BLUDGEONING, COLD, FIRE, FORCE, LIGHTNING, NECROTIC, PIERCING, POISON, PSYCHIC, RADIANT, SLASHING, THUNDER;
-
-    val displayName: String = name.lowercase()
-
-    companion object {
-        fun from(value: String): DamageType? = entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
-    }
+    ACID, BLUDGEONING, COLD, FIRE, FORCE, LIGHTNING, NECROTIC, PIERCING, POISON, PSYCHIC, RADIANT, SLASHING, THUNDER,
 }
 
-enum class WeaponAbility(val displayName: String, val scoreName: ScoreName) {
-    STRENGTH("Strength", ScoreName.STRENGTH),
-    DEXTERITY("Dexterity", ScoreName.DEXTERITY);
-
-    companion object {
-        fun from(
-            value: String
-        ): WeaponAbility? = entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
-    }
+enum class WeaponAbility(val scoreName: ScoreName) {
+    STRENGTH(ScoreName.STRENGTH),
+    DEXTERITY(ScoreName.DEXTERITY),
 }
 
 data class DamageDice(val count: Int, val dieSize: Int) {
@@ -60,15 +48,15 @@ data class WeaponDraft(
     val name: String,
     val diceCount: Int,
     val dieSize: Int,
-    val damageType: String,
-    val ability: String,
+    val damageType: DamageType?,
+    val ability: WeaponAbility?,
     val magicBonus: Int,
     val proficient: Boolean = true,
 ) {
     fun validate(id: Uuid): Validated<Weapon, WeaponError> {
         val trimmedName = name.trim()
-        val type = DamageType.from(damageType)
-        val weaponAbility = WeaponAbility.from(ability)
+        val type = damageType
+        val weaponAbility = ability
         val errors = buildList {
             when {
                 trimmedName.isBlank() -> add(WeaponError.NameRequired)

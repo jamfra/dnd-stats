@@ -18,7 +18,10 @@ class PreviewAttackTest {
 
         val output = previewAttack.execute(PreviewAttack.Input(characterId, validWeaponInput))
 
-        assertEquals(PreviewAttack.Output.Preview(attackBonus = 5, damageDice = "1d8", damageBonus = 3, damageType = "slashing"), output)
+        assertEquals(
+            PreviewAttack.Output.Preview(attackBonus = 5, damageDice = "1d8", damageBonus = 3, damageType = DamageTypeOption.SLASHING),
+            output
+        )
         verify(exactly = 0) { store.update(any(), any()) }
         verify(exactly = 0) { store.save(any()) }
     }
@@ -29,15 +32,18 @@ class PreviewAttackTest {
         val dagger = validWeaponInput.copy(
             name = "Dagger",
             dieSize = 4,
-            damageType = "piercing",
-            ability = "Dexterity",
+            damageType = DamageTypeOption.PIERCING,
+            ability = WeaponAbilityOption.DEXTERITY,
             magicBonus = 0,
             proficient = false,
         )
 
         val output = previewAttack.execute(PreviewAttack.Input(characterId, dagger))
 
-        assertEquals(PreviewAttack.Output.Preview(attackBonus = 1, damageDice = "1d4", damageBonus = 1, damageType = "piercing"), output)
+        assertEquals(
+            PreviewAttack.Output.Preview(attackBonus = 1, damageDice = "1d4", damageBonus = 1, damageType = DamageTypeOption.PIERCING),
+            output
+        )
     }
 
     @Test

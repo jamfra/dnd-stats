@@ -8,6 +8,8 @@ import com.dndstats.presentation.configureStatusPages
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CreateCharacter
+import com.dndstats.usecases.DamageTypeOption
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -33,7 +35,7 @@ class ApiContractIntegrationTest {
 
     private val weaponId = (
         useCases.addWeapon.execute(
-            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, "slashing", "Strength", 1, true)),
+            AddWeapon.Input(characterId, WeaponInput("Longsword", 1, 8, DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 1, true)),
         ) as AddWeapon.Output.Added
         ).weaponId
 

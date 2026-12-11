@@ -161,7 +161,7 @@ class GetCharacterSheetTest {
                 attackBonus = 5,
                 damageDice = "1d8",
                 damageBonus = 3,
-                damageType = "slashing",
+                damageType = DamageTypeOption.SLASHING,
             ),
             assertIs<GetCharacterSheet.Output.Found>(result).sheet.equipped,
         )

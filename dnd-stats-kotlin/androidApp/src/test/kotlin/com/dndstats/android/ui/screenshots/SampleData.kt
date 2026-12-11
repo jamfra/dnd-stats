@@ -31,6 +31,7 @@ import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.CombatState
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.EquippedWeapon
 import com.dndstats.usecases.FeatureSummary
 import com.dndstats.usecases.GetLog
@@ -51,6 +52,7 @@ import com.dndstats.usecases.Slot
 import com.dndstats.usecases.SlotSummary
 import com.dndstats.usecases.SpellcastingSummary
 import com.dndstats.usecases.UsesOption
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponSummary
 import kotlin.uuid.Uuid
 
@@ -75,9 +77,9 @@ object SampleData {
     )
 
     private val weapons = listOf(
-        WeaponSummary(longswordId, "Longsword +1", 1, 8, "1d8", "slashing", "Strength", 1, true, 7, 4),
-        WeaponSummary(id(12), "Handaxe", 1, 6, "1d6", "slashing", "Strength", 0, true, 6, 3),
-        WeaponSummary(id(13), "Light crossbow", 1, 8, "1d8", "piercing", "Dexterity", 0, true, 4, 1),
+        WeaponSummary(longswordId, "Longsword +1", 1, 8, "1d8", DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 1, true, 7, 4),
+        WeaponSummary(id(12), "Handaxe", 1, 6, "1d6", DamageTypeOption.SLASHING, WeaponAbilityOption.STRENGTH, 0, true, 6, 3),
+        WeaponSummary(id(13), "Light crossbow", 1, 8, "1d8", DamageTypeOption.PIERCING, WeaponAbilityOption.DEXTERITY, 0, true, 4, 1),
     )
 
     val brakka = CharacterSheet(
@@ -100,7 +102,7 @@ object SampleData {
         armourClass = 18,
         armourClassOverride = 18,
         speed = 25,
-        equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, "slashing"),
+        equipped = EquippedWeapon(longswordId, "Longsword +1", 7, "1d8", 4, DamageTypeOption.SLASHING),
         weapons = weapons,
         conditions = ActiveConditions(conditions = listOf("Poisoned")),
         hitDice = HitDiceSummary(dieSize = 10, total = 5, remaining = 3),
@@ -167,12 +169,12 @@ object SampleData {
         name = "Longsword +1",
         diceCount = "1",
         dieSize = 8,
-        damageType = "slashing",
-        ability = "Strength",
+        damageType = DamageTypeOption.SLASHING,
+        ability = WeaponAbilityOption.STRENGTH,
         magicBonus = "1",
         proficient = true,
         isEdit = true,
-        preview = PreviewAttack.Output.Preview(7, "1d8", 4, "slashing"),
+        preview = PreviewAttack.Output.Preview(7, "1d8", 4, DamageTypeOption.SLASHING),
         characterName = "Brakka Stonehelm",
     )
 
@@ -351,8 +353,8 @@ object SampleData {
         override fun onNameChange(value: String) = Unit
         override fun onDiceCountChange(value: String) = Unit
         override fun onDieSizeChange(value: Int) = Unit
-        override fun onDamageTypeChange(value: String) = Unit
-        override fun onAbilityChange(value: String) = Unit
+        override fun onDamageTypeChange(value: DamageTypeOption) = Unit
+        override fun onAbilityChange(value: WeaponAbilityOption) = Unit
         override fun onMagicBonusChange(value: String) = Unit
         override fun onProficientChange(value: Boolean) = Unit
         override fun submit() = Unit

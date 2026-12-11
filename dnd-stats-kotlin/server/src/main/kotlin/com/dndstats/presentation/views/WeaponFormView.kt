@@ -1,6 +1,9 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.label
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.PreviewAttack
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 import kotlinx.html.*
 import kotlin.uuid.Uuid
@@ -8,8 +11,8 @@ import kotlin.uuid.Uuid
 private const val MAX_NAME_LENGTH = 50
 private val DICE_COUNT_RANGE = 1..10
 private val MAGIC_BONUS_RANGE = 0..3
-private val ABILITY_LABELS = mapOf("Strength" to "STR", "Dexterity" to "DEX")
-private val ABILITY_OPTIONS = WeaponInput.AVAILABLE_ABILITIES.map { it to (ABILITY_LABELS[it] ?: it) }
+private val ABILITY_OPTIONS = WeaponAbilityOption.entries.map { it.label() to it.label().take(3).uppercase() }
+private val DAMAGE_TYPES = DamageTypeOption.entries.map { it.label() }
 private val MAGIC_BONUS_OPTIONS = MAGIC_BONUS_RANGE.map { bonus -> "$bonus" to if (bonus == 0) "0" else "+$bonus" }
 
 fun HTML.weaponFormPage(
@@ -29,7 +32,7 @@ fun HTML.weaponFormPage(
             textField("name", "Name", values.name, MAX_NAME_LENGTH)
             div(classes = "field-row") {
                 damageDiceField(values)
-                selectField("damageType", "Damage type", WeaponInput.AVAILABLE_DAMAGE_TYPES, values.damageType, "Select a damage type")
+                selectField("damageType", "Damage type", DAMAGE_TYPES, values.damageType, "Select a damage type")
             }
             segmentedField("ability", "Ability", ABILITY_OPTIONS, values.ability)
             segmentedField("magicBonus", "Magic bonus", MAGIC_BONUS_OPTIONS, values.magicBonus)
@@ -77,7 +80,7 @@ private fun FlowContent.attackPreview(preview: PreviewAttack.Output.Preview, cha
         +" to hit · "
         span {
             attributes["data-preview"] = "damage"
-            +"${damage(preview.damageDice, preview.damageBonus)} ${preview.damageType}"
+            +"${damage(preview.damageDice, preview.damageBonus)} ${preview.damageType.label()}"
         }
     }
 }

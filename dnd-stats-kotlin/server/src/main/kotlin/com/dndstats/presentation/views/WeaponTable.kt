@@ -1,5 +1,6 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.label
 import com.dndstats.usecases.WeaponSummary
 import kotlinx.html.*
 import kotlin.uuid.Uuid
@@ -28,7 +29,7 @@ private fun TBODY.weaponRow(id: Uuid, weapon: WeaponSummary, equipped: Boolean) 
         div(classes = "detail") { +weaponDetail(weapon) }
     }
     td(classes = "num attack") { +signed(weapon.attackBonus) }
-    td(classes = "num damage") { +"${damage(weapon.damageDice, weapon.damageBonus)} ${weapon.damageType}" }
+    td(classes = "num damage") { +"${damage(weapon.damageDice, weapon.damageBonus)} ${weapon.damageType.label()}" }
     td(classes = "row-actions") {
         if (equipped) {
             span(classes = "equipped-marker label") { +"Equipped" }
@@ -40,8 +41,8 @@ private fun TBODY.weaponRow(id: Uuid, weapon: WeaponSummary, equipped: Boolean) 
 }
 
 private fun weaponDetail(weapon: WeaponSummary): String = buildList {
-    add("${weapon.damageDice} ${weapon.damageType}")
-    add(weapon.ability)
+    add("${weapon.damageDice} ${weapon.damageType.label()}")
+    add(weapon.ability.label())
     if (weapon.magicBonus > 0) add("+${weapon.magicBonus} magic")
     if (!weapon.proficient) add("not proficient")
 }.joinToString(" · ")

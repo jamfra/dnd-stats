@@ -8,10 +8,12 @@ import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddWeapon
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.EditWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetWeapon
 import com.dndstats.usecases.PreviewAttack
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponSummary
 import kotlinx.coroutines.CoroutineDispatcher
@@ -26,8 +28,8 @@ data class WeaponFormUiState(
     val name: String = "",
     val diceCount: String = "1",
     val dieSize: Int = 8,
-    val damageType: String = "",
-    val ability: String = "Strength",
+    val damageType: DamageTypeOption? = null,
+    val ability: WeaponAbilityOption = WeaponAbilityOption.STRENGTH,
     val magicBonus: String = "0",
     val proficient: Boolean = true,
     val isEdit: Boolean = false,
@@ -81,8 +83,8 @@ class WeaponFormViewModel(
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
     override fun onDiceCountChange(value: String) = edit { it.copy(diceCount = value) }
     override fun onDieSizeChange(value: Int) = edit { it.copy(dieSize = value) }
-    override fun onDamageTypeChange(value: String) = edit { it.copy(damageType = value) }
-    override fun onAbilityChange(value: String) = edit { it.copy(ability = value) }
+    override fun onDamageTypeChange(value: DamageTypeOption) = edit { it.copy(damageType = value) }
+    override fun onAbilityChange(value: WeaponAbilityOption) = edit { it.copy(ability = value) }
     override fun onMagicBonusChange(value: String) = edit { it.copy(magicBonus = value) }
     override fun onProficientChange(value: Boolean) = edit { it.copy(proficient = value) }
 

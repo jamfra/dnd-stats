@@ -1,9 +1,11 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.ActionCost
+import com.dndstats.domain.DamageType
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.UsesKind
+import com.dndstats.domain.WeaponAbility
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -15,6 +17,8 @@ class OptionsTest {
         assertEquals(UsesKind.entries.map { it.name }, UsesOption.entries.map { it.name })
         assertEquals(Recharge.entries.map { it.name }, RechargeOption.entries.map { it.name })
         assertEquals(ScoreName.entries.map { it.name }, AbilityOption.entries.map { it.name })
+        assertEquals(DamageType.entries.map { it.name }, DamageTypeOption.entries.map { it.name })
+        assertEquals(WeaponAbility.entries.map { it.name }, WeaponAbilityOption.entries.map { it.name })
     }
 
     @Test
@@ -23,5 +27,7 @@ class OptionsTest {
         UsesOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         RechargeOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         AbilityOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
+        DamageTypeOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
+        WeaponAbilityOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
     }
 }

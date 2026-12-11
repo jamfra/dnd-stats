@@ -2,8 +2,10 @@ package com.dndstats.android.ui
 
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.RechargeOption
 import com.dndstats.usecases.UsesOption
+import com.dndstats.usecases.WeaponAbilityOption
 
 fun ActionCostOption.label(): String = when (this) {
     ActionCostOption.ACTION -> "Action"
@@ -30,4 +32,11 @@ fun AbilityOption.label(): String = when (this) {
     AbilityOption.INTELLIGENCE -> "Intelligence"
     AbilityOption.WISDOM -> "Wisdom"
     AbilityOption.CHARISMA -> "Charisma"
+}
+
+fun DamageTypeOption.label(): String = name.lowercase()
+
+fun WeaponAbilityOption.label(): String = when (this) {
+    WeaponAbilityOption.STRENGTH -> "Strength"
+    WeaponAbilityOption.DEXTERITY -> "Dexterity"
 }

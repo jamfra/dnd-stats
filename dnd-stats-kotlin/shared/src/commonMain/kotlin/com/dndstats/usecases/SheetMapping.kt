@@ -59,8 +59,8 @@ internal fun Attack.toWeaponSummary() = WeaponSummary(
     diceCount = weapon.damageDice.count,
     dieSize = weapon.damageDice.dieSize,
     damageDice = weapon.damageDice.toString(),
-    damageType = weapon.damageType.displayName,
-    ability = weapon.ability.displayName,
+    damageType = weapon.damageType.toOption(),
+    ability = weapon.ability.toOption(),
     magicBonus = weapon.magicBonus,
     proficient = weapon.proficient,
     attackBonus = attackBonus,
@@ -73,7 +73,7 @@ internal fun Attack.toEquippedWeapon() = EquippedWeapon(
     attackBonus = attackBonus,
     damageDice = weapon.damageDice.toString(),
     damageBonus = damageBonus,
-    damageType = weapon.damageType.displayName,
+    damageType = weapon.damageType.toOption(),
 )
 
 internal fun Feature.toSummary(character: Character) = FeatureSummary(

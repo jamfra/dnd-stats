@@ -2,7 +2,8 @@ package com.dndstats.presentation
 
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
-import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.DamageTypeOption
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInputError
 
 fun CharacterInputError.message(): String = when (this) {
@@ -22,7 +23,7 @@ fun WeaponInputError.message(): String = when (this) {
     is WeaponInputError.NameTooLong -> "Weapon name must be $max characters or fewer"
     is WeaponInputError.DiceCountOutOfRange -> "Number of damage dice must be between ${range.first} and ${range.last}"
     is WeaponInputError.UnsupportedDieSize -> "Die size must be one of ${allowed.joinToString(", ")}"
-    WeaponInputError.UnknownDamageType -> "Damage type must be one of the ${WeaponInput.AVAILABLE_DAMAGE_TYPES.size} damage types"
-    WeaponInputError.UnknownAbility -> "Ability must be ${WeaponInput.AVAILABLE_ABILITIES.joinToString(" or ")}"
+    WeaponInputError.UnknownDamageType -> "Damage type must be one of the ${DamageTypeOption.entries.size} damage types"
+    WeaponInputError.UnknownAbility -> "Ability must be ${WeaponAbilityOption.entries.joinToString(" or ") { it.label() }}"
     is WeaponInputError.MagicBonusOutOfRange -> "Magic bonus must be between ${range.first} and ${range.last}"
 }

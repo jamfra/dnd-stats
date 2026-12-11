@@ -68,8 +68,8 @@ data class WeaponSummary(
     val diceCount: Int,
     val dieSize: Int,
     val damageDice: String,
-    val damageType: String,
-    val ability: String,
+    val damageType: DamageTypeOption,
+    val ability: WeaponAbilityOption,
     val magicBonus: Int,
     val proficient: Boolean,
     val attackBonus: Int,
@@ -82,7 +82,7 @@ data class EquippedWeapon(
     val attackBonus: Int,
     val damageDice: String,
     val damageBonus: Int,
-    val damageType: String,
+    val damageType: DamageTypeOption,
 )
 
 data class AbilityStat(

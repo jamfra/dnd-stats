@@ -1,5 +1,8 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.damageTypeOption
+import com.dndstats.presentation.label
+import com.dndstats.presentation.weaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 import com.dndstats.usecases.WeaponSummary
 import io.ktor.http.*
@@ -28,8 +31,8 @@ data class WeaponFormValues(
             name = weapon.name,
             diceCount = weapon.diceCount.toString(),
             dieSize = weapon.dieSize.toString(),
-            damageType = weapon.damageType,
-            ability = weapon.ability,
+            damageType = weapon.damageType.label(),
+            ability = weapon.ability.label(),
             magicBonus = weapon.magicBonus.toString(),
             proficient = weapon.proficient,
         )
@@ -39,8 +42,8 @@ data class WeaponFormValues(
         name = name,
         diceCount = diceCount.toIntOrNull() ?: 0,
         dieSize = dieSize.toIntOrNull() ?: 0,
-        damageType = damageType,
-        ability = ability,
+        damageType = damageTypeOption(damageType),
+        ability = weaponAbilityOption(ability),
         magicBonus = magicBonus.toIntOrNull() ?: -1,
         proficient = proficient,
     )

@@ -21,6 +21,7 @@ import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.ruleAbove
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.EquippedWeapon
@@ -77,7 +78,7 @@ private fun EquippedBlock(equipped: EquippedWeapon, onUnequip: () -> Unit) {
                 LedgerOutlinedButton(onClick = onUnequip) { Text("Unequip") }
             }
         }
-        Text(equipped.damageType, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(equipped.damageType.label(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -102,8 +103,8 @@ private fun WeaponRow(weapon: WeaponSummary, equipped: Boolean, actions: WeaponA
 }
 
 private fun weaponDetail(weapon: WeaponSummary): String = buildList {
-    add("${damage(weapon.damageDice, weapon.damageBonus)} ${weapon.damageType}")
-    add(weapon.ability.take(ABILITY_ABBREVIATION).uppercase())
+    add("${damage(weapon.damageDice, weapon.damageBonus)} ${weapon.damageType.label()}")
+    add(weapon.ability.label().take(ABILITY_ABBREVIATION).uppercase())
     if (weapon.magicBonus > 0) add("+${weapon.magicBonus}")
     if (!weapon.proficient) add("not proficient")
 }.joinToString(" · ")

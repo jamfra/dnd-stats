@@ -1,5 +1,6 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.label
 import com.dndstats.usecases.AbilityStat
 import com.dndstats.usecases.CharacterSheet
 import com.dndstats.usecases.EquippedWeapon
@@ -111,7 +112,7 @@ private fun FlowContent.equippedBlock(id: Uuid, equipped: EquippedWeapon?) {
             labelledValue("Damage", "damage", damage(equipped.damageDice, equipped.damageBonus))
             postButton("/character/$id/weapons/unequip", "Unequip", outline = true)
         }
-        span(classes = "damage-type") { +equipped.damageType }
+        span(classes = "damage-type") { +equipped.damageType.label() }
     }
 }
 

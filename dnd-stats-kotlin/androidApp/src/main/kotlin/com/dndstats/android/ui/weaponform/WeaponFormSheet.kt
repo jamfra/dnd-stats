@@ -33,10 +33,13 @@ import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.label
+import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.PreviewAttack
+import com.dndstats.usecases.WeaponAbilityOption
 import com.dndstats.usecases.WeaponInput
 
-private val ABILITY_OPTIONS = listOf("Strength" to "STR", "Dexterity" to "DEX")
+private val ABILITY_OPTIONS = WeaponAbilityOption.entries.map { it to it.label().take(3).uppercase() }
 private val MAGIC_BONUS_OPTIONS = listOf("0" to "0", "1" to "+1", "2" to "+2", "3" to "+3")
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -100,7 +103,12 @@ private fun WeaponFields(uiState: WeaponFormUiState, actions: WeaponFormActions)
             modifier = Modifier.weight(1f),
         )
     }
-    OptionDropdown("Damage type", uiState.damageType, WeaponInput.AVAILABLE_DAMAGE_TYPES, actions::onDamageTypeChange)
+    OptionDropdown(
+        "Damage type",
+        uiState.damageType?.label().orEmpty(),
+        DamageTypeOption.entries.map { it.label() },
+        { label -> actions.onDamageTypeChange(DamageTypeOption.entries.first { it.label() == label }) },
+    )
     Label("Ability")
     SegmentedControl(ABILITY_OPTIONS, uiState.ability, actions::onAbilityChange, Modifier.fillMaxWidth())
     Label("Magic bonus")
