@@ -271,7 +271,7 @@ private fun UndoRemovedCondition(removed: ConditionChip?, snackbar: SnackbarHost
     LaunchedEffect(removed) {
         if (removed == null) return@LaunchedEffect
         val result = snackbar.showSnackbar("${removed.label} removed", actionLabel = "Undo", duration = SnackbarDuration.Short)
-        if (result == SnackbarResult.ActionPerformed) actions.undo(removed) else actions.clearUndo()
+        if (result == SnackbarResult.ActionPerformed) actions.undoRemove() else actions.clearUndo()
     }
 }
 

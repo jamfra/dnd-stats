@@ -55,7 +55,7 @@ class CharacterSheetViewModel(
         scope = viewModelScope,
         ioDispatcher = ioDispatcher,
         updateState = { transform -> updateSuccess { it.copy(conditions = transform(it.conditions)) } },
-        reload = ::loadSheet,
+        sheet = SheetCallbacks(reload = ::loadSheet, undoLast = ::undoLast),
     )
 
     val combat: CombatActions = CombatController(useCases.combat, characterId, ::runThenReload)

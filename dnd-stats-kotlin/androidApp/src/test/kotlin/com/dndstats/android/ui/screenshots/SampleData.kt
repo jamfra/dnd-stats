@@ -171,7 +171,7 @@ object SampleData {
         override fun setExhaustion(level: Int) = Unit
         override fun startConcentrating(label: String) = Unit
         override fun remove(chip: ConditionChip) = Unit
-        override fun undo(chip: ConditionChip) = Unit
+        override fun undoRemove() = Unit
         override fun clearUndo() = Unit
     }
 

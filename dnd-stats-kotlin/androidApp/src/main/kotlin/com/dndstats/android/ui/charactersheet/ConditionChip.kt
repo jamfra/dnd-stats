@@ -38,6 +38,6 @@ interface ConditionActions {
     fun setExhaustion(level: Int)
     fun startConcentrating(label: String)
     fun remove(chip: ConditionChip)
-    fun undo(chip: ConditionChip)
+    fun undoRemove()
     fun clearUndo()
 }

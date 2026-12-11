@@ -312,7 +312,7 @@ class CharacterSheetViewModelTest {
     }
 
     @Test
-    fun `removing a condition offers undo, which restores it`() = runTest {
+    fun `removing a condition offers undo, which restores it and removes the log entry`() = runTest {
         val viewModel = sheetViewModel(newCharacterId())
         viewModel.conditions.add("Prone")
         advanceUntilIdle()
@@ -321,9 +321,12 @@ class CharacterSheetViewModelTest {
         assertEquals(emptyList(), conditionsOf(viewModel).conditions)
         assertEquals(ConditionChip.Condition("Prone"), viewModel.conditionsState().removed)
 
-        viewModel.conditions.undo(ConditionChip.Condition("Prone"))
+        viewModel.conditions.undoRemove()
         assertEquals(listOf("Prone"), conditionsOf(viewModel).conditions)
         assertNull(viewModel.conditionsState().removed)
+        val log = (viewModel.uiState.value as CharacterSheetUiState.Success).log
+        val kinds = log.sessions.flatMap { it.lines }.map { it.event.kind }
+        assertEquals(listOf(LogEventKind.CONDITION_ADDED), kinds)
     }
 
     @Test
@@ -363,7 +366,7 @@ class CharacterSheetViewModelTest {
         viewModel.conditions.remove(ConditionChip.Exhaustion(3))
         assertEquals(0, conditionsOf(viewModel).exhaustionLevel)
 
-        viewModel.conditions.undo(ConditionChip.Exhaustion(3))
+        viewModel.conditions.undoRemove()
         assertEquals(3, conditionsOf(viewModel).exhaustionLevel)
     }
 
@@ -376,7 +379,7 @@ class CharacterSheetViewModelTest {
 
         viewModel.conditions.remove(ConditionChip.Concentration("Bless"))
         assertFalse(conditionsOf(viewModel).concentrating)
-        viewModel.conditions.undo(ConditionChip.Concentration("Bless"))
+        viewModel.conditions.undoRemove()
         assertEquals(listOf("Concentrating: Bless"), conditionsOf(viewModel).labels)
 
         viewModel.conditions.remove(ConditionChip.Concentration("Bless"))

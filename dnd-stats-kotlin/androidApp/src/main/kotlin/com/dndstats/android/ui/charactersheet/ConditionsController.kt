@@ -7,13 +7,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
+class SheetCallbacks(val reload: () -> Unit, val undoLast: () -> Unit)
+
 class ConditionsController(
     useCases: ConditionUseCases,
     characterId: Uuid,
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher,
     private val updateState: ((ConditionsUiState) -> ConditionsUiState) -> Unit,
-    private val reload: () -> Unit,
+    private val sheet: SheetCallbacks,
 ) : ConditionActions {
     private val commands = ConditionCommands(useCases, characterId)
 
@@ -37,12 +39,9 @@ class ConditionsController(
         }
     }
 
-    override fun undo(chip: ConditionChip) = run({ it.copy(removed = null) }) {
-        when (chip) {
-            is ConditionChip.Condition -> commands.addCondition(chip.name)
-            is ConditionChip.Exhaustion -> commands.exhaustion(chip.level)
-            is ConditionChip.Concentration -> commands.concentrate(chip.spell.orEmpty())
-        }
+    override fun undoRemove() {
+        updateState { it.copy(removed = null) }
+        sheet.undoLast()
     }
 
     override fun clearUndo() = updateState { it.copy(removed = null) }
@@ -52,7 +51,7 @@ class ConditionsController(
             val error = runCatching { withContext(ioDispatcher) { action() } }.getOrElse { UNEXPECTED_ERROR }
             if (error == null) {
                 updateState(onSuccess)
-                reload()
+                sheet.reload()
             } else {
                 updateState { it.copy(error = error) }
             }
