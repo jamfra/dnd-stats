@@ -3,8 +3,8 @@ package com.dndstats.android.ui.itemform
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.dndstats.android.ui.FormController
 import com.dndstats.android.ui.ITEM_NOT_FOUND
-import com.dndstats.android.ui.UNEXPECTED_ERROR
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddItem
@@ -15,13 +15,10 @@ import com.dndstats.usecases.ItemInput
 import com.dndstats.usecases.PreviewItem
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 data class ItemFormUiState(
@@ -56,17 +53,20 @@ class ItemFormViewModel(
 
     private val _uiState = MutableStateFlow(ItemFormUiState(isEdit = itemId != null))
     val uiState: StateFlow<ItemFormUiState> = _uiState.asStateFlow()
-    private var previewJob: Job? = null
+    private val form = FormController(_uiState, viewModelScope, ioDispatcher) {
+        copy(isSubmitting = it.isSubmitting, saved = it.saved, validationErrors = it.validationErrors)
+    }
 
     init {
         if (itemId != null) {
-            viewModelScope.launch {
-                val output = runCatching {
-                    withContext(ioDispatcher) { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
-                }.getOrNull()
-                val item = (output as? GetCharacterSheet.Output.Found)?.sheet?.items?.firstOrNull { it.id == itemId }
-                edit { state -> item?.let { state.populatedFrom(it) } ?: state.copy(validationErrors = listOf(ITEM_NOT_FOUND)) }
-            }
+            form.load(
+                fetch = { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) },
+                apply = { output ->
+                    val item = (output as? GetCharacterSheet.Output.Found)?.sheet?.items?.firstOrNull { it.id == itemId }
+                    item?.let { populatedFrom(it) } ?: copy(validationErrors = listOf(ITEM_NOT_FOUND))
+                },
+                then = { refreshPreview() },
+            )
         }
     }
 
@@ -78,11 +78,11 @@ class ItemFormViewModel(
     override fun onHealingDieSizeChange(value: Int) = edit { it.copy(healingDieSize = value) }
     override fun onHealingBonusChange(value: String) = edit { it.copy(healingBonus = value) }
 
-    override fun submit() = run { save(_uiState.value.toInput()) }
+    override fun submit() = form.submit { save(_uiState.value.toInput()) }
 
     override fun delete() {
         val id = itemId ?: return
-        run {
+        form.submit {
             when (useCases.deleteItem.execute(DeleteItem.Input(characterId, id))) {
                 DeleteItem.Output.Deleted -> emptyList()
                 DeleteItem.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
@@ -93,21 +93,13 @@ class ItemFormViewModel(
 
     private fun edit(transform: (ItemFormUiState) -> ItemFormUiState) {
         _uiState.update(transform)
-        previewJob?.cancel()
-        previewJob = viewModelScope.launch {
-            val input = PreviewItem.Input(_uiState.value.toInput())
-            val output = runCatching { withContext(ioDispatcher) { useCases.previewItem.execute(input) } }.getOrNull()
-            _uiState.update { it.copy(preview = output as? PreviewItem.Output.Preview) }
-        }
+        refreshPreview()
     }
 
-    private fun run(action: () -> List<String>) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
-            val errors = runCatching { withContext(ioDispatcher) { action() } }.getOrElse { listOf(UNEXPECTED_ERROR) }
-            _uiState.update { it.copy(isSubmitting = false, saved = errors.isEmpty(), validationErrors = errors) }
-        }
-    }
+    private fun refreshPreview() = form.preview(
+        compute = { useCases.previewItem.execute(PreviewItem.Input(it.toInput())) as? PreviewItem.Output.Preview },
+        apply = { copy(preview = it) },
+    )
 
     private fun save(input: ItemInput): List<String> =
         if (itemId == null) {

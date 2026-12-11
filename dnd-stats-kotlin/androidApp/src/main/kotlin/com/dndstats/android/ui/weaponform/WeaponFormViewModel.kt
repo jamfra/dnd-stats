@@ -3,7 +3,7 @@ package com.dndstats.android.ui.weaponform
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.dndstats.android.ui.UNEXPECTED_ERROR
+import com.dndstats.android.ui.FormController
 import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
@@ -14,13 +14,10 @@ import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponInput
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 data class WeaponFormUiState(
@@ -51,26 +48,25 @@ class WeaponFormViewModel(
 
     private val _uiState = MutableStateFlow(WeaponFormUiState(isEdit = weaponId != null))
     val uiState: StateFlow<WeaponFormUiState> = _uiState.asStateFlow()
-    private var previewJob: Job? = null
+    private val form = FormController(_uiState, viewModelScope, ioDispatcher) {
+        copy(isSubmitting = it.isSubmitting, saved = it.saved, validationErrors = it.validationErrors)
+    }
 
     init {
         if (weaponId == null) refreshPreview()
-        viewModelScope.launch {
-            val output = runCatching {
-                withContext(ioDispatcher) { getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
-            }.getOrNull()
-            val sheet = (output as? GetCharacterSheet.Output.Found)?.sheet
-            if (weaponId == null) {
-                _uiState.update { it.copy(characterName = sheet?.name) }
-                return@launch
-            }
-            val weapon = sheet?.weapons?.firstOrNull { it.id == weaponId }
-            _uiState.update { state ->
-                val loaded = state.copy(characterName = sheet?.name)
-                weapon?.let { loaded.populatedFrom(it) } ?: loaded.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
-            }
-            if (weapon != null) refreshPreview()
-        }
+        form.load(
+            fetch = { (getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) as? GetCharacterSheet.Output.Found)?.sheet },
+            apply = { sheet ->
+                val named = copy(characterName = sheet?.name)
+                val weapon = weaponId?.let { id -> sheet?.weapons?.firstOrNull { it.id == id } }
+                when {
+                    weaponId == null -> named
+                    weapon == null -> named.copy(validationErrors = listOf(WEAPON_NOT_FOUND))
+                    else -> named.populatedFrom(weapon)
+                }
+            },
+            then = { if (weaponId != null) refreshPreview() },
+        )
     }
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
@@ -81,28 +77,17 @@ class WeaponFormViewModel(
     override fun onMagicBonusChange(value: String) = edit { it.copy(magicBonus = value) }
     override fun onProficientChange(value: Boolean) = edit { it.copy(proficient = value) }
 
+    override fun submit() = form.submit { save(_uiState.value.toWeaponInput()) }
+
     private fun edit(transform: (WeaponFormUiState) -> WeaponFormUiState) {
         _uiState.update(transform)
         refreshPreview()
     }
 
-    private fun refreshPreview() {
-        previewJob?.cancel()
-        previewJob = viewModelScope.launch {
-            val input = PreviewAttack.Input(characterId, _uiState.value.toWeaponInput())
-            val output = runCatching { withContext(ioDispatcher) { previewAttack.execute(input) } }.getOrNull()
-            _uiState.update { it.copy(preview = output as? PreviewAttack.Output.Preview) }
-        }
-    }
+    private fun refreshPreview() = form.preview(compute = ::preview, apply = { copy(preview = it) })
 
-    override fun submit() {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
-            val input = _uiState.value.toWeaponInput()
-            val errors = runCatching { withContext(ioDispatcher) { save(input) } }.getOrElse { listOf(UNEXPECTED_ERROR) }
-            _uiState.update { it.copy(isSubmitting = false, saved = errors.isEmpty(), validationErrors = errors) }
-        }
-    }
+    private fun preview(state: WeaponFormUiState) =
+        previewAttack.execute(PreviewAttack.Input(characterId, state.toWeaponInput())) as? PreviewAttack.Output.Preview
 
     private fun save(input: WeaponInput): List<String> =
         if (weaponId == null) {

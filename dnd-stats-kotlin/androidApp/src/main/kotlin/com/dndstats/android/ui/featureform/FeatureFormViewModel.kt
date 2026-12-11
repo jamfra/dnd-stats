@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.android.ui.FEATURE_NOT_FOUND
-import com.dndstats.android.ui.UNEXPECTED_ERROR
+import com.dndstats.android.ui.FormController
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
 import com.dndstats.usecases.AddFeature
@@ -15,13 +15,10 @@ import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.PreviewFeature
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.uuid.Uuid
 
 data class FeatureFormUiState(
@@ -56,26 +53,25 @@ class FeatureFormViewModel(
 
     private val _uiState = MutableStateFlow(FeatureFormUiState(isEdit = featureId != null))
     val uiState: StateFlow<FeatureFormUiState> = _uiState.asStateFlow()
-    private var previewJob: Job? = null
+    private val form = FormController(_uiState, viewModelScope, ioDispatcher) {
+        copy(isSubmitting = it.isSubmitting, saved = it.saved, validationErrors = it.validationErrors)
+    }
 
     init {
         if (featureId == null) refreshPreview()
-        viewModelScope.launch {
-            val output = runCatching {
-                withContext(ioDispatcher) { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
-            }.getOrNull()
-            val sheet = (output as? GetCharacterSheet.Output.Found)?.sheet
-            val feature = featureId?.let { id -> sheet?.features?.firstOrNull { it.id == id } }
-            _uiState.update { state ->
-                val named = state.copy(characterName = sheet?.name)
+        form.load(
+            fetch = ::loadSheet,
+            apply = { sheet ->
+                val named = copy(characterName = sheet?.name)
+                val feature = featureId?.let { id -> sheet?.features?.firstOrNull { it.id == id } }
                 when {
                     featureId == null -> named
                     feature == null -> named.copy(validationErrors = listOf(FEATURE_NOT_FOUND))
                     else -> named.populatedFrom(feature)
                 }
-            }
-            if (feature != null) refreshPreview()
-        }
+            },
+            then = { if (featureId != null) refreshPreview() },
+        )
     }
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
@@ -85,11 +81,11 @@ class FeatureFormViewModel(
     override fun onAbilityChange(value: String) = edit { it.copy(ability = value) }
     override fun onRechargeChange(value: String) = edit { it.copy(recharge = value) }
 
-    override fun submit() = run { save(_uiState.value.toInput()) }
+    override fun submit() = form.submit { save(_uiState.value.toInput()) }
 
     override fun delete() {
         val id = featureId ?: return
-        run {
+        form.submit {
             when (useCases.deleteFeature.execute(DeleteFeature.Input(characterId, id))) {
                 DeleteFeature.Output.Deleted -> emptyList()
                 DeleteFeature.Output.CharacterNotFound -> listOf(characterNotFound(characterId))
@@ -103,22 +99,13 @@ class FeatureFormViewModel(
         refreshPreview()
     }
 
-    private fun refreshPreview() {
-        previewJob?.cancel()
-        previewJob = viewModelScope.launch {
-            val input = PreviewFeature.Input(characterId, _uiState.value.toInput())
-            val output = runCatching { withContext(ioDispatcher) { useCases.previewFeature.execute(input) } }.getOrNull()
-            _uiState.update { it.copy(preview = output as? PreviewFeature.Output.Preview) }
-        }
-    }
+    private fun loadSheet() =
+        (useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) as? GetCharacterSheet.Output.Found)?.sheet
 
-    private fun run(action: () -> List<String>) {
-        viewModelScope.launch {
-            _uiState.update { it.copy(isSubmitting = true, validationErrors = emptyList()) }
-            val errors = runCatching { withContext(ioDispatcher) { action() } }.getOrElse { listOf(UNEXPECTED_ERROR) }
-            _uiState.update { it.copy(isSubmitting = false, saved = errors.isEmpty(), validationErrors = errors) }
-        }
-    }
+    private fun refreshPreview() = form.preview(compute = ::preview, apply = { copy(preview = it) })
+
+    private fun preview(state: FeatureFormUiState) =
+        useCases.previewFeature.execute(PreviewFeature.Input(characterId, state.toInput())) as? PreviewFeature.Output.Preview
 
     private fun save(input: FeatureInput): List<String> =
         if (featureId == null) {
