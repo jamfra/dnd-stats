@@ -18,13 +18,11 @@ suspend fun ApplicationCall.receiveUuid(paramName: String = "id", label: String 
     return uuid
 }
 
-fun ApplicationCall.acceptsHtml(): Boolean = request.acceptItems().any { it.value.contains("text/html") }
-
-fun ApplicationCall.acceptsJson(): Boolean = request.acceptItems().any {
-    it.value.equals(
-        "application/json",
-        ignoreCase = true
-    )
+fun ApplicationCall.wantsJson(): Boolean {
+    val accepted = request.acceptItems()
+    val json = accepted.firstOrNull { it.value.equals("application/json", ignoreCase = true) } ?: return false
+    val html = accepted.firstOrNull { it.value.equals("text/html", ignoreCase = true) }
+    return html == null || json.quality > html.quality
 }
 
 suspend fun ApplicationCall.respondCharacterNotFound(id: Uuid) = respondNotFound(
@@ -38,7 +36,7 @@ suspend fun ApplicationCall.respondWeaponNotFound(id: Uuid) = respondNotFound(
 )
 
 suspend fun ApplicationCall.respondValidationErrors(messages: List<String>, page: HTML.() -> Unit) {
-    if (acceptsJson()) {
+    if (wantsJson()) {
         respond(HttpStatusCode.BadRequest, mapOf("errors" to messages))
     } else {
         respondHtml(HttpStatusCode.BadRequest, page)
@@ -46,7 +44,9 @@ suspend fun ApplicationCall.respondValidationErrors(messages: List<String>, page
 }
 
 private suspend fun ApplicationCall.respondNotFound(title: String, message: String) {
-    if (acceptsHtml()) {
+    if (wantsJson()) {
+        respond(HttpStatusCode.NotFound, mapOf("error" to message))
+    } else {
         respondHtml(HttpStatusCode.NotFound) {
             page(title) {
                 h1 { +title }
@@ -56,7 +56,5 @@ private suspend fun ApplicationCall.respondNotFound(title: String, message: Stri
                 }
             }
         }
-    } else {
-        respond(HttpStatusCode.NotFound, mapOf("error" to message))
     }
 }

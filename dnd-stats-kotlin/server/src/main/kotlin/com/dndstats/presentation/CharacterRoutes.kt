@@ -31,7 +31,7 @@ fun Route.characterRoutes(useCases: UseCases) {
 private fun Route.listCharactersRoute(listCharacters: ListCharacters) {
     get("/") {
         val characters = listCharacters.execute().characters
-        if (call.acceptsJson()) {
+        if (call.wantsJson()) {
             call.respond(HttpStatusCode.OK, characters.map { it.toResponse() })
         } else {
             call.respondHtml(HttpStatusCode.OK) { characterListPage(characters) }
@@ -64,10 +64,10 @@ private fun Route.characterSheetRoute(getCharacterSheet: GetCharacterSheet) {
         val id = call.receiveUuid() ?: return@get
         when (val output = getCharacterSheet.execute(GetCharacterSheet.Input(id))) {
             is GetCharacterSheet.Output.Found ->
-                if (call.acceptsHtml()) {
-                    call.respondHtml(HttpStatusCode.OK) { characterSheetPage(id, output.sheet) }
-                } else {
+                if (call.wantsJson()) {
                     call.respond(HttpStatusCode.OK, output.sheet.toResponse())
+                } else {
+                    call.respondHtml(HttpStatusCode.OK) { characterSheetPage(id, output.sheet) }
                 }
             GetCharacterSheet.Output.NotFound -> call.respondCharacterNotFound(id)
         }
