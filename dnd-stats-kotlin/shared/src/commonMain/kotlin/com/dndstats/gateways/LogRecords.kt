@@ -9,8 +9,6 @@ import com.dndstats.domain.PlaySnapshot
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.TurnSlot
 import com.dndstats.gateways.db.Log_entry
-import com.dndstats.usecases.LogEventKind
-import com.dndstats.usecases.toLogEvent
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -45,16 +43,64 @@ internal data class SnapshotRecord(
     val itemCounts: Map<String, Int>,
 )
 
-internal fun PlayEvent.kind(): String = toLogEvent().kind.name
+internal class EncodedEvent(val kind: String, val json: String)
 
-internal fun PlayEvent.toJson(): String {
-    val event = toLogEvent()
-    return json.encodeToString(EventRecord(event.name ?: event.slot?.name, event.amount, event.from, event.to))
+internal fun PlayEvent.encode(): EncodedEvent {
+    val (kind, record) = toRecord()
+    return EncodedEvent(kind, json.encodeToString(record))
+}
+
+private fun PlayEvent.toRecord(): Pair<String, EventRecord> = when (this) {
+    is PlayEvent.Damage -> "DAMAGE" to EventRecord(amount = amount)
+    is PlayEvent.Healed -> "HEALED" to EventRecord(amount = amount)
+    is PlayEvent.TemporaryHitPointsGained -> "TEMPORARY_HIT_POINTS" to EventRecord(amount = amount)
+    is PlayEvent.ConditionAdded -> "CONDITION_ADDED" to EventRecord(name = condition)
+    is PlayEvent.ConditionRemoved -> "CONDITION_REMOVED" to EventRecord(name = condition)
+    is PlayEvent.ExhaustionChanged -> "EXHAUSTION_CHANGED" to EventRecord(from = from, to = to)
+    is PlayEvent.ConcentrationStarted -> "CONCENTRATION_STARTED" to EventRecord(name = label)
+    PlayEvent.ConcentrationStopped -> "CONCENTRATION_STOPPED" to EventRecord()
+    is PlayEvent.FeatureUsed -> "FEATURE_USED" to EventRecord(name = feature)
+    is PlayEvent.FeatureRestored -> "FEATURE_RESTORED" to EventRecord(name = feature)
+    is PlayEvent.SlotSpent -> "SLOT_SPENT" to EventRecord(amount = level)
+    is PlayEvent.SlotRestored -> "SLOT_RESTORED" to EventRecord(amount = level)
+    is PlayEvent.ItemUsed -> "ITEM_USED" to EventRecord(name = item, amount = healed)
+    is PlayEvent.ItemCountChanged -> "ITEM_COUNT_CHANGED" to EventRecord(name = item, from = from, to = to)
+    is PlayEvent.ShortRested -> "SHORT_REST" to EventRecord(amount = healed, from = hitDice)
+    PlayEvent.LongRested -> "LONG_REST" to EventRecord()
+    PlayEvent.CombatStarted -> "COMBAT_STARTED" to EventRecord()
+    is PlayEvent.TurnStarted -> "TURN_STARTED" to EventRecord(amount = round)
+    PlayEvent.CombatEnded -> "COMBAT_ENDED" to EventRecord()
+    is PlayEvent.Moved -> "MOVED" to EventRecord(from = from, to = to)
+    is PlayEvent.TurnSlotChanged -> (if (used) "TURN_SLOT_USED" else "TURN_SLOT_CLEARED") to EventRecord(name = slot.name)
 }
 
 internal fun event(kind: String, encoded: String): PlayEvent {
-    val decode = DECODERS[LogEventKind.valueOf(kind)] ?: error("Unknown log event kind in database: $kind")
-    return decode(json.decodeFromString<EventRecord>(encoded))
+    val r = json.decodeFromString<EventRecord>(encoded)
+    return when (kind) {
+        "DAMAGE" -> PlayEvent.Damage(r.amount())
+        "HEALED" -> PlayEvent.Healed(r.amount())
+        "TEMPORARY_HIT_POINTS" -> PlayEvent.TemporaryHitPointsGained(r.amount())
+        "CONDITION_ADDED" -> PlayEvent.ConditionAdded(r.name())
+        "CONDITION_REMOVED" -> PlayEvent.ConditionRemoved(r.name())
+        "EXHAUSTION_CHANGED" -> PlayEvent.ExhaustionChanged(r.from(), r.to())
+        "CONCENTRATION_STARTED" -> PlayEvent.ConcentrationStarted(r.name)
+        "CONCENTRATION_STOPPED" -> PlayEvent.ConcentrationStopped
+        "FEATURE_USED" -> PlayEvent.FeatureUsed(r.name())
+        "FEATURE_RESTORED" -> PlayEvent.FeatureRestored(r.name())
+        "SLOT_SPENT" -> PlayEvent.SlotSpent(r.amount())
+        "SLOT_RESTORED" -> PlayEvent.SlotRestored(r.amount())
+        "ITEM_USED" -> PlayEvent.ItemUsed(r.name(), r.amount)
+        "ITEM_COUNT_CHANGED" -> PlayEvent.ItemCountChanged(r.name(), r.from(), r.to())
+        "SHORT_REST" -> PlayEvent.ShortRested(r.from(), r.amount())
+        "LONG_REST" -> PlayEvent.LongRested
+        "COMBAT_STARTED" -> PlayEvent.CombatStarted
+        "TURN_STARTED" -> PlayEvent.TurnStarted(r.amount())
+        "COMBAT_ENDED" -> PlayEvent.CombatEnded
+        "MOVED" -> PlayEvent.Moved(r.from(), r.to())
+        "TURN_SLOT_USED" -> PlayEvent.TurnSlotChanged(TurnSlot.valueOf(r.name()), true)
+        "TURN_SLOT_CLEARED" -> PlayEvent.TurnSlotChanged(TurnSlot.valueOf(r.name()), false)
+        else -> error("Unknown log event kind in database: $kind")
+    }
 }
 
 private fun EventRecord.amount(): Int = checkNotNull(amount) { "Log event has no amount" }
@@ -64,31 +110,6 @@ private fun EventRecord.name(): String = checkNotNull(name) { "Log event has no 
 private fun EventRecord.from(): Int = checkNotNull(from) { "Log event has no from" }
 
 private fun EventRecord.to(): Int = checkNotNull(to) { "Log event has no to" }
-
-private val DECODERS: Map<LogEventKind, (EventRecord) -> PlayEvent> = mapOf(
-    LogEventKind.DAMAGE to { r -> PlayEvent.Damage(r.amount()) },
-    LogEventKind.HEALED to { r -> PlayEvent.Healed(r.amount()) },
-    LogEventKind.TEMPORARY_HIT_POINTS to { r -> PlayEvent.TemporaryHitPointsGained(r.amount()) },
-    LogEventKind.CONDITION_ADDED to { r -> PlayEvent.ConditionAdded(r.name()) },
-    LogEventKind.CONDITION_REMOVED to { r -> PlayEvent.ConditionRemoved(r.name()) },
-    LogEventKind.EXHAUSTION_CHANGED to { r -> PlayEvent.ExhaustionChanged(r.from(), r.to()) },
-    LogEventKind.CONCENTRATION_STARTED to { r -> PlayEvent.ConcentrationStarted(r.name) },
-    LogEventKind.CONCENTRATION_STOPPED to { _ -> PlayEvent.ConcentrationStopped },
-    LogEventKind.FEATURE_USED to { r -> PlayEvent.FeatureUsed(r.name()) },
-    LogEventKind.FEATURE_RESTORED to { r -> PlayEvent.FeatureRestored(r.name()) },
-    LogEventKind.SLOT_SPENT to { r -> PlayEvent.SlotSpent(r.amount()) },
-    LogEventKind.SLOT_RESTORED to { r -> PlayEvent.SlotRestored(r.amount()) },
-    LogEventKind.ITEM_USED to { r -> PlayEvent.ItemUsed(r.name(), r.amount) },
-    LogEventKind.ITEM_COUNT_CHANGED to { r -> PlayEvent.ItemCountChanged(r.name(), r.from(), r.to()) },
-    LogEventKind.SHORT_REST to { r -> PlayEvent.ShortRested(r.from(), r.amount()) },
-    LogEventKind.LONG_REST to { _ -> PlayEvent.LongRested },
-    LogEventKind.COMBAT_STARTED to { _ -> PlayEvent.CombatStarted },
-    LogEventKind.TURN_STARTED to { r -> PlayEvent.TurnStarted(r.amount()) },
-    LogEventKind.COMBAT_ENDED to { _ -> PlayEvent.CombatEnded },
-    LogEventKind.MOVED to { r -> PlayEvent.Moved(r.from(), r.to()) },
-    LogEventKind.TURN_SLOT_USED to { r -> PlayEvent.TurnSlotChanged(TurnSlot.valueOf(r.name()), true) },
-    LogEventKind.TURN_SLOT_CLEARED to { r -> PlayEvent.TurnSlotChanged(TurnSlot.valueOf(r.name()), false) },
-)
 
 internal fun PlaySnapshot.toJson(): String = json.encodeToString(
     SnapshotRecord(

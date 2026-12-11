@@ -13,6 +13,7 @@ import com.dndstats.domain.Feature
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
+import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -89,6 +90,22 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         store.delete(id)
 
         assertEquals(0, features.count().executeAsOne())
+    }
+
+    @Test
+    fun `every play event round trips through the log with its stored kind`() {
+        val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
+        DndStatsDatabase.Schema.create(driver)
+        val store = SqlDelightCharacterStore(driver)
+        val aria = Character(CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1))
+        val id = store.save(aria)
+
+        ALL_EVENTS.forEach { (_, event) -> store.record(id, aria, LogEntry(Uuid.random(), 0, null, event, null, 1, 0)) }
+
+        assertEquals(ALL_EVENTS.map { it.second }, store.log(id).map { it.event })
+        val rows = DndStatsDatabase(driver).logEntryQueries.selectByCharacter(id.toString()).executeAsList()
+        val kinds = rows.map { it.event_kind }
+        assertEquals(ALL_EVENTS.map { it.first }, kinds)
     }
 
     @Test
@@ -241,3 +258,30 @@ private val VERSION_1_SCHEMA = """
         armour_class_override INTEGER
     )
 """.trimIndent()
+
+private val ALL_EVENTS: List<Pair<String, PlayEvent>> = listOf(
+    "DAMAGE" to PlayEvent.Damage(5),
+    "HEALED" to PlayEvent.Healed(4),
+    "TEMPORARY_HIT_POINTS" to PlayEvent.TemporaryHitPointsGained(3),
+    "CONDITION_ADDED" to PlayEvent.ConditionAdded("Poisoned"),
+    "CONDITION_REMOVED" to PlayEvent.ConditionRemoved("Prone"),
+    "EXHAUSTION_CHANGED" to PlayEvent.ExhaustionChanged(1, 2),
+    "CONCENTRATION_STARTED" to PlayEvent.ConcentrationStarted("Bless"),
+    "CONCENTRATION_STARTED" to PlayEvent.ConcentrationStarted(null),
+    "CONCENTRATION_STOPPED" to PlayEvent.ConcentrationStopped,
+    "FEATURE_USED" to PlayEvent.FeatureUsed("Second Wind"),
+    "FEATURE_RESTORED" to PlayEvent.FeatureRestored("Second Wind"),
+    "SLOT_SPENT" to PlayEvent.SlotSpent(1),
+    "SLOT_RESTORED" to PlayEvent.SlotRestored(2),
+    "ITEM_USED" to PlayEvent.ItemUsed("Potion of healing", 7),
+    "ITEM_USED" to PlayEvent.ItemUsed("Rope", null),
+    "ITEM_COUNT_CHANGED" to PlayEvent.ItemCountChanged("Arrow", 20, 19),
+    "SHORT_REST" to PlayEvent.ShortRested(2, 9),
+    "LONG_REST" to PlayEvent.LongRested,
+    "COMBAT_STARTED" to PlayEvent.CombatStarted,
+    "TURN_STARTED" to PlayEvent.TurnStarted(2),
+    "COMBAT_ENDED" to PlayEvent.CombatEnded,
+    "MOVED" to PlayEvent.Moved(0, 15),
+    "TURN_SLOT_USED" to PlayEvent.TurnSlotChanged(TurnSlot.REACTION, true),
+    "TURN_SLOT_CLEARED" to PlayEvent.TurnSlotChanged(TurnSlot.ACTION, false),
+)

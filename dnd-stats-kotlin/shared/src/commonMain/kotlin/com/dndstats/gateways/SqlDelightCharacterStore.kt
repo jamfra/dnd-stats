@@ -148,6 +148,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         val updated = update(id, character)
         if (updated) {
             logEntries.seal(id.toString(), entry.session.toLong(), entry.buildVersion.toLong())
+            val event = entry.event.encode()
             logEntries.insert(
                 id = entry.id.toString(),
                 character_id = id.toString(),
@@ -155,8 +156,8 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
                 round = entry.round?.toLong(),
                 session = entry.session.toLong(),
                 build_version = entry.buildVersion.toLong(),
-                event_kind = entry.event.kind(),
-                event_json = entry.event.toJson(),
+                event_kind = event.kind,
+                event_json = event.json,
                 snapshot_json = entry.snapshot?.toJson(),
             )
         }

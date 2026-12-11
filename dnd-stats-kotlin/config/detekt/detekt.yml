@@ -9,6 +9,7 @@ complexity:
     ignoreDefaultParameters: true
   CyclomaticComplexMethod:
     threshold: 15
+    ignoreSimpleWhenEntries: true
   TooManyFunctions:
     thresholdInFiles: 15
     thresholdInClasses: 15
