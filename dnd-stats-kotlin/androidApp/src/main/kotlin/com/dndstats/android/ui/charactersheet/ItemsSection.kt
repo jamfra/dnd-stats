@@ -19,7 +19,7 @@ import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.ItemSummary
+import com.dndstats.usecases.sheet.ItemSummary
 
 @Composable
 fun ItemsSection(items: List<ItemSummary>, actions: ItemActions) {

@@ -1,0 +1,61 @@
+package com.dndstats.usecases.play
+
+import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.PlayState
+import com.dndstats.domain.withPlayState
+import com.dndstats.usecases.change
+import com.dndstats.usecases.mockStore
+import com.dndstats.usecases.play.PreviewHitPoints.HitPoints
+import io.mockk.every
+import io.mockk.verify
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import kotlin.uuid.Uuid
+
+class PreviewHitPointsTest {
+
+    private val store = mockStore()
+    private val previewHitPoints = PreviewHitPoints(store)
+    private val id = Uuid.random()
+    private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
+        .withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+
+    private fun preview(change: HitPointChange, amount: Int): PreviewHitPoints.Output {
+        every { store.get(id) } returns aria
+        return previewHitPoints.execute(PreviewHitPoints.Input(id, change, amount))
+    }
+
+    @Test
+    fun `previews damage, healing and temporary hit points without saving`() {
+        val before = HitPoints(current = 7, max = 11, temporary = 2)
+
+        assertEquals(
+            PreviewHitPoints.Output.Preview(before, HitPoints(current = 4, max = 11, temporary = 0)),
+            preview(HitPointChange.DAMAGE, 5),
+        )
+        assertEquals(
+            PreviewHitPoints.Output.Preview(before, HitPoints(current = 11, max = 11, temporary = 2)),
+            preview(HitPointChange.HEALING, 20),
+        )
+        assertEquals(
+            PreviewHitPoints.Output.Preview(before, HitPoints(current = 7, max = 11, temporary = 5)),
+            preview(HitPointChange.TEMPORARY_HIT_POINTS, 5),
+        )
+        verify(exactly = 0) { store.update(any(), any()) }
+    }
+
+    @Test
+    fun `rejects an amount below 1`() {
+        assertEquals(PreviewHitPoints.Output.Invalid(listOf(HitPointInputError.NotPositive)), preview(HitPointChange.DAMAGE, 0))
+    }
+
+    @Test
+    fun `reports an unknown character`() {
+        every { store.get(id) } returns null
+
+        assertEquals(PreviewHitPoints.Output.NotFound, previewHitPoints.execute(PreviewHitPoints.Input(id, HitPointChange.HEALING, 2)))
+    }
+}

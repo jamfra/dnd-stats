@@ -1,8 +1,8 @@
 package com.dndstats.android.ui
 
-import com.dndstats.usecases.LogEvent
-import com.dndstats.usecases.LogEventKind
-import com.dndstats.usecases.Slot
+import com.dndstats.usecases.combat.Slot
+import com.dndstats.usecases.log.LogEvent
+import com.dndstats.usecases.log.LogEventKind
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 

@@ -1,22 +1,22 @@
 package com.dndstats.android.ui.charactersheet
 
-import com.dndstats.usecases.AddCondition
-import com.dndstats.usecases.AdjustItemCount
-import com.dndstats.usecases.DeleteWeapon
-import com.dndstats.usecases.EquipWeapon
-import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.GetLog
-import com.dndstats.usecases.RemoveCondition
-import com.dndstats.usecases.RestoreFeatureUse
-import com.dndstats.usecases.RestoreSpellSlot
-import com.dndstats.usecases.SetExhaustionLevel
-import com.dndstats.usecases.SpendSpellSlot
-import com.dndstats.usecases.StartConcentrating
-import com.dndstats.usecases.StopConcentrating
-import com.dndstats.usecases.UndoLastEntry
-import com.dndstats.usecases.UnequipWeapon
-import com.dndstats.usecases.UseFeature
-import com.dndstats.usecases.UseItem
+import com.dndstats.usecases.features.RestoreFeatureUse
+import com.dndstats.usecases.features.UseFeature
+import com.dndstats.usecases.items.AdjustItemCount
+import com.dndstats.usecases.items.UseItem
+import com.dndstats.usecases.log.GetLog
+import com.dndstats.usecases.log.UndoLastEntry
+import com.dndstats.usecases.play.AddCondition
+import com.dndstats.usecases.play.RemoveCondition
+import com.dndstats.usecases.play.RestoreSpellSlot
+import com.dndstats.usecases.play.SetExhaustionLevel
+import com.dndstats.usecases.play.SpendSpellSlot
+import com.dndstats.usecases.play.StartConcentrating
+import com.dndstats.usecases.play.StopConcentrating
+import com.dndstats.usecases.sheet.GetCharacterSheet
+import com.dndstats.usecases.weapons.DeleteWeapon
+import com.dndstats.usecases.weapons.EquipWeapon
+import com.dndstats.usecases.weapons.UnequipWeapon
 
 class ConditionUseCases(
     val addCondition: AddCondition,

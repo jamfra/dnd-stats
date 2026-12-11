@@ -1,7 +1,7 @@
 package com.dndstats.presentation.views
 
 import com.dndstats.presentation.label
-import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.character.ListCharacters
 import kotlinx.html.*
 
 fun HTML.characterListPage(characters: List<ListCharacters.CharacterSummary>) {

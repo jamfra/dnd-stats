@@ -2,9 +2,9 @@ package com.dndstats.presentation.views
 
 import com.dndstats.presentation.label
 import com.dndstats.usecases.DamageTypeOption
-import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponAbilityOption
-import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.weapons.PreviewAttack
+import com.dndstats.usecases.weapons.WeaponInput
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 

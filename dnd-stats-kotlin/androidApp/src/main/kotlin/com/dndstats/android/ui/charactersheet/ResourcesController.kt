@@ -6,10 +6,10 @@ import com.dndstats.android.ui.NO_USES_LEFT
 import com.dndstats.android.ui.SLOT_ALREADY_USED
 import com.dndstats.android.ui.SLOT_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
-import com.dndstats.usecases.RestoreFeatureUse
-import com.dndstats.usecases.RestoreSpellSlot
-import com.dndstats.usecases.SpendSpellSlot
-import com.dndstats.usecases.UseFeature
+import com.dndstats.usecases.features.RestoreFeatureUse
+import com.dndstats.usecases.features.UseFeature
+import com.dndstats.usecases.play.RestoreSpellSlot
+import com.dndstats.usecases.play.SpendSpellSlot
 import kotlin.uuid.Uuid
 
 interface ResourceCommands {

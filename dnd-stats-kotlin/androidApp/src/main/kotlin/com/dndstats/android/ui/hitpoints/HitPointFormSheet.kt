@@ -23,7 +23,7 @@ import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.PreviewBar
 import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
-import com.dndstats.usecases.HitPointChange
+import com.dndstats.usecases.play.HitPointChange
 
 private val HEAL_OPTIONS = listOf(HitPointChange.HEALING to "Heal", HitPointChange.TEMPORARY_HIT_POINTS to "Temp HP")
 

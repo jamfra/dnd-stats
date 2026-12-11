@@ -2,12 +2,12 @@ package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
-import com.dndstats.usecases.EndCombat
-import com.dndstats.usecases.SetMovement
-import com.dndstats.usecases.SetTurnSlot
-import com.dndstats.usecases.Slot
-import com.dndstats.usecases.StartCombat
-import com.dndstats.usecases.StartTurn
+import com.dndstats.usecases.combat.EndCombat
+import com.dndstats.usecases.combat.SetMovement
+import com.dndstats.usecases.combat.SetTurnSlot
+import com.dndstats.usecases.combat.Slot
+import com.dndstats.usecases.combat.StartCombat
+import com.dndstats.usecases.combat.StartTurn
 import kotlin.uuid.Uuid
 
 interface CombatActions {

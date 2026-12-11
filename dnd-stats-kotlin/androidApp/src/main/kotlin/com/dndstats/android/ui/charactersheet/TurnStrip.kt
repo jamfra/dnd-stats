@@ -29,8 +29,8 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.Stepper
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.CombatState
-import com.dndstats.usecases.Slot
+import com.dndstats.usecases.combat.CombatState
+import com.dndstats.usecases.combat.Slot
 
 private const val MOVE_STEP = 5
 private val STRIP_BORDER = 2.dp

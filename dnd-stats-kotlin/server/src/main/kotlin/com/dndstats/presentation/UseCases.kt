@@ -1,17 +1,17 @@
 package com.dndstats.presentation
 
-import com.dndstats.usecases.AddWeapon
-import com.dndstats.usecases.CreateCharacter
-import com.dndstats.usecases.DeleteCharacter
-import com.dndstats.usecases.DeleteWeapon
-import com.dndstats.usecases.EditCharacter
-import com.dndstats.usecases.EditWeapon
-import com.dndstats.usecases.EquipWeapon
-import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.ListCharacters
-import com.dndstats.usecases.PreviewAttack
-import com.dndstats.usecases.PreviewCharacter
-import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.character.CreateCharacter
+import com.dndstats.usecases.character.DeleteCharacter
+import com.dndstats.usecases.character.EditCharacter
+import com.dndstats.usecases.character.ListCharacters
+import com.dndstats.usecases.character.PreviewCharacter
+import com.dndstats.usecases.sheet.GetCharacterSheet
+import com.dndstats.usecases.weapons.AddWeapon
+import com.dndstats.usecases.weapons.DeleteWeapon
+import com.dndstats.usecases.weapons.EditWeapon
+import com.dndstats.usecases.weapons.EquipWeapon
+import com.dndstats.usecases.weapons.PreviewAttack
+import com.dndstats.usecases.weapons.UnequipWeapon
 
 data class UseCases(
     val createCharacter: CreateCharacter,

@@ -21,7 +21,7 @@ import com.dndstats.android.ui.itemform.ItemFormContent
 import com.dndstats.android.ui.rest.RestContent
 import com.dndstats.android.ui.theme.DndStatsTheme
 import com.dndstats.android.ui.weaponform.WeaponFormContent
-import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.sheet.CharacterSheet
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage

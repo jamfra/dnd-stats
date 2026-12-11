@@ -3,8 +3,8 @@ package com.dndstats.android.ui.characterlist
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.dndstats.usecases.DeleteCharacter
-import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.character.DeleteCharacter
+import com.dndstats.usecases.character.ListCharacters
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -26,7 +26,7 @@ import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.sheet.CharacterSheet
 
 @Composable
 fun SheetHeader(sheet: CharacterSheet, actions: SheetActions, modifier: Modifier = Modifier) {

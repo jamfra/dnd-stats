@@ -23,9 +23,9 @@ import com.dndstats.android.ui.components.ruleAbove
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.CharacterSheet
-import com.dndstats.usecases.EquippedWeapon
-import com.dndstats.usecases.WeaponSummary
+import com.dndstats.usecases.sheet.CharacterSheet
+import com.dndstats.usecases.sheet.EquippedWeapon
+import com.dndstats.usecases.sheet.WeaponSummary
 
 @Composable
 fun GearTab(sheet: CharacterSheet, weapons: WeaponActions, items: ItemActions, modifier: Modifier = Modifier) {

@@ -36,9 +36,9 @@ import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.label
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
-import com.dndstats.usecases.PreviewFeature
 import com.dndstats.usecases.RechargeOption
 import com.dndstats.usecases.UsesOption
+import com.dndstats.usecases.features.PreviewFeature
 
 private const val ABILITY_ABBREVIATION = 3
 private val ACTION_COST_OPTIONS = ActionCostOption.entries.map {

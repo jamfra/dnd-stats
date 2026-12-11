@@ -5,8 +5,8 @@ import com.dndstats.android.ui.ITEM_NOT_USABLE
 import com.dndstats.android.ui.NONE_LEFT
 import com.dndstats.android.ui.SLOT_ALREADY_USED
 import com.dndstats.android.ui.message
-import com.dndstats.usecases.AdjustItemCount
-import com.dndstats.usecases.UseItem
+import com.dndstats.usecases.items.AdjustItemCount
+import com.dndstats.usecases.items.UseItem
 import kotlin.uuid.Uuid
 
 interface ItemCommands {

@@ -31,8 +31,8 @@ import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.AbilityStat
-import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.sheet.AbilityStat
+import com.dndstats.usecases.sheet.CharacterSheet
 
 private val ABILITIES = listOf("strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma")
 private val SCORE_WIDTH = 52.dp

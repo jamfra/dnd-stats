@@ -1,0 +1,123 @@
+package com.dndstats.usecases.character
+
+import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.Character
+import com.dndstats.domain.CharacterClass
+import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.DamageDice
+import com.dndstats.domain.DamageType
+import com.dndstats.domain.Weapon
+import com.dndstats.domain.WeaponAbility
+import com.dndstats.usecases.ClassOption
+import com.dndstats.usecases.mockStore
+import io.mockk.every
+import io.mockk.slot
+import io.mockk.verify
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import kotlin.uuid.Uuid
+
+class EditCharacterTest {
+
+    private val store = mockStore()
+    private val editCharacter = EditCharacter(store)
+    private val characterId = Uuid.random()
+
+    private val longsword = Weapon(
+        id = Uuid.random(),
+        name = "Longsword",
+        damageDice = DamageDice(1, 8),
+        damageType = DamageType.SLASHING,
+        ability = WeaponAbility.STRENGTH,
+        magicBonus = 0,
+        proficient = true,
+    )
+
+    private val existing = Character(
+        CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1),
+        weapons = listOf(longsword)
+    )
+
+    private val validInput = EditCharacter.Input(
+        id = characterId,
+        character = CharacterInput(
+            name = "Aria the Valiant",
+            species = "Elf",
+            characterClass = ClassOption.PALADIN,
+            level = 5,
+            abilityScores = CharacterInput.AbilityScoreInput(16, 14, 14, 10, 12, 16),
+            armourClassOverride = 18,
+        ),
+    )
+
+    init {
+        every { store.get(characterId) } returns existing
+    }
+
+    @Test
+    fun `calls update on store with the updated character keeping its weapons`() {
+        val captured = slot<Character>()
+        every { store.update(characterId, capture(captured)) } returns true
+
+        assertEquals(EditCharacter.Output.Edited, editCharacter.execute(validInput))
+        assertEquals(
+            Character(
+                CharacterDetails(
+                    "Aria the Valiant",
+                    "Elf",
+                    CharacterClass.PALADIN,
+                    5,
+                    AbilityScores(16, 14, 14, 10, 12, 16),
+                    18
+                ),
+                weapons = listOf(longsword),
+                buildVersion = existing.buildVersion + 1,
+            ),
+            captured.captured,
+        )
+    }
+
+    @Test
+    fun `reports a character that cannot be loaded`() {
+        every { store.get(characterId) } returns null
+
+        assertEquals(EditCharacter.Output.NotFound, editCharacter.execute(validInput))
+        verify(exactly = 0) { store.update(any(), any()) }
+    }
+
+    @Test
+    fun `reports not found when the character is deleted before the update`() {
+        every { store.update(any(), any()) } returns false
+
+        assertEquals(EditCharacter.Output.NotFound, editCharacter.execute(validInput))
+    }
+
+    @Test
+    fun `reports invalid input without touching the store`() {
+        val result = editCharacter.execute(
+            validInput.copy(character = validInput.character.copy(level = 0, armourClassOverride = 31))
+        )
+
+        assertEquals(
+            EditCharacter.Output.Invalid(
+                listOf(
+                    CharacterInputError.LevelOutOfRange(1..20),
+                    CharacterInputError.ArmourClassOverrideOutOfRange(1..30)
+                ),
+            ),
+            result,
+        )
+        verify(exactly = 0) { store.update(any(), any()) }
+    }
+
+    @Test
+    fun `allows null armour class override`() {
+        every { store.update(any(), any()) } returns true
+
+        val result = editCharacter.execute(
+            validInput.copy(character = validInput.character.copy(armourClassOverride = null))
+        )
+
+        assertEquals(EditCharacter.Output.Edited, result)
+    }
+}

@@ -3,8 +3,8 @@ package com.dndstats.presentation.views
 import com.dndstats.presentation.damageTypeOption
 import com.dndstats.presentation.label
 import com.dndstats.presentation.weaponAbilityOption
-import com.dndstats.usecases.WeaponInput
-import com.dndstats.usecases.WeaponSummary
+import com.dndstats.usecases.sheet.WeaponSummary
+import com.dndstats.usecases.weapons.WeaponInput
 import io.ktor.http.*
 
 data class WeaponFormValues(

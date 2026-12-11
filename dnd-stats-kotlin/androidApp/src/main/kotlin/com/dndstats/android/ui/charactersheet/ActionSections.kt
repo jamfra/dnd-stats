@@ -3,11 +3,11 @@ package com.dndstats.android.ui.charactersheet
 import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.label
 import com.dndstats.usecases.ActionCostOption
-import com.dndstats.usecases.CharacterSheet
-import com.dndstats.usecases.CombatState
-import com.dndstats.usecases.FeatureSummary
-import com.dndstats.usecases.ItemSummary
-import com.dndstats.usecases.Slot
+import com.dndstats.usecases.combat.CombatState
+import com.dndstats.usecases.combat.Slot
+import com.dndstats.usecases.sheet.CharacterSheet
+import com.dndstats.usecases.sheet.FeatureSummary
+import com.dndstats.usecases.sheet.ItemSummary
 
 enum class ActionEconomy(val cost: ActionCostOption, val limit: String?, val slot: Slot?) {
     ACTION(ActionCostOption.ACTION, "1 per turn", Slot.ACTION),

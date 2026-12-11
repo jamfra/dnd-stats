@@ -1,7 +1,7 @@
 package com.dndstats.presentation.views
 
 import com.dndstats.presentation.label
-import com.dndstats.usecases.WeaponSummary
+import com.dndstats.usecases.sheet.WeaponSummary
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 

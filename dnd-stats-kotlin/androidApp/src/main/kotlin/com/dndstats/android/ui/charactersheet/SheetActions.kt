@@ -1,6 +1,6 @@
 package com.dndstats.android.ui.charactersheet
 
-import com.dndstats.usecases.ItemSummary
+import com.dndstats.usecases.sheet.ItemSummary
 import kotlin.uuid.Uuid
 
 class WeaponActions(

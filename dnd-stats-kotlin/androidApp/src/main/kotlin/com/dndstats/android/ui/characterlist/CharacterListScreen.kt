@@ -34,7 +34,7 @@ import com.dndstats.android.ui.components.LedgerChip
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.character.ListCharacters
 import kotlin.uuid.Uuid
 
 @Composable

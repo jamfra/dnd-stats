@@ -1,16 +1,16 @@
 package com.dndstats.android.ui
 
-import com.dndstats.usecases.CharacterInputError
 import com.dndstats.usecases.ClassOption
-import com.dndstats.usecases.ConditionInputError
 import com.dndstats.usecases.DamageTypeOption
-import com.dndstats.usecases.FeatureInputError
-import com.dndstats.usecases.HitPointInputError
-import com.dndstats.usecases.ItemInputError
-import com.dndstats.usecases.MovementInputError
-import com.dndstats.usecases.RestInputError
 import com.dndstats.usecases.WeaponAbilityOption
-import com.dndstats.usecases.WeaponInputError
+import com.dndstats.usecases.character.CharacterInputError
+import com.dndstats.usecases.combat.MovementInputError
+import com.dndstats.usecases.features.FeatureInputError
+import com.dndstats.usecases.items.ItemInputError
+import com.dndstats.usecases.play.ConditionInputError
+import com.dndstats.usecases.play.HitPointInputError
+import com.dndstats.usecases.rest.RestInputError
+import com.dndstats.usecases.weapons.WeaponInputError
 import kotlin.uuid.Uuid
 
 const val UNEXPECTED_ERROR = "An unexpected error occurred"

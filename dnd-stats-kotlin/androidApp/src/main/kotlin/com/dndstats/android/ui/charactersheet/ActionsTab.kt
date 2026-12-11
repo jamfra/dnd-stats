@@ -22,10 +22,10 @@ import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.CharacterSheet
-import com.dndstats.usecases.CombatState
-import com.dndstats.usecases.FeatureSummary
-import com.dndstats.usecases.Slot
+import com.dndstats.usecases.combat.CombatState
+import com.dndstats.usecases.combat.Slot
+import com.dndstats.usecases.sheet.CharacterSheet
+import com.dndstats.usecases.sheet.FeatureSummary
 
 private const val SPENT_ALPHA = 0.4f
 

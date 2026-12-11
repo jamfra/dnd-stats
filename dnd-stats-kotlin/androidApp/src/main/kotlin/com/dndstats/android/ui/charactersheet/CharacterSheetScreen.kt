@@ -41,9 +41,9 @@ import com.dndstats.android.ui.rest.RestSheet
 import com.dndstats.android.ui.text
 import com.dndstats.android.ui.weaponform.WeaponFormSheet
 import com.dndstats.android.ui.weaponform.WeaponFormViewModel
-import com.dndstats.usecases.HitPointChange
-import com.dndstats.usecases.LogEvent
-import com.dndstats.usecases.WeaponSummary
+import com.dndstats.usecases.log.LogEvent
+import com.dndstats.usecases.play.HitPointChange
+import com.dndstats.usecases.sheet.WeaponSummary
 import kotlin.uuid.Uuid
 
 private data class WeaponFormTarget(val weaponId: Uuid?, val key: String)

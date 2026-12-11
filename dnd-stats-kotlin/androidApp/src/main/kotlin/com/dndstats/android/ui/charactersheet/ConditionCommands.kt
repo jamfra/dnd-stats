@@ -2,11 +2,11 @@ package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
-import com.dndstats.usecases.AddCondition
-import com.dndstats.usecases.RemoveCondition
-import com.dndstats.usecases.SetExhaustionLevel
-import com.dndstats.usecases.StartConcentrating
-import com.dndstats.usecases.StopConcentrating
+import com.dndstats.usecases.play.AddCondition
+import com.dndstats.usecases.play.RemoveCondition
+import com.dndstats.usecases.play.SetExhaustionLevel
+import com.dndstats.usecases.play.StartConcentrating
+import com.dndstats.usecases.play.StopConcentrating
 import kotlin.uuid.Uuid
 
 internal class ConditionCommands(private val useCases: ConditionUseCases, private val characterId: Uuid) {

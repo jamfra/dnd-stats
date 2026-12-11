@@ -29,7 +29,8 @@ dnd-stats-kotlin/
 ├── shared/src/
 │   ├── commonMain/kotlin/com/dndstats/
 │   │   ├── domain/        # Entities, value objects, 5e rules, validation (Character, AbilityScores, Weapon…)
-│   │   ├── usecases/      # One class per workflow + the CharacterStore port
+│   │   ├── usecases/      # CharacterStore port, options, shared helpers; one class per workflow in
+│   │   │                  # character/, sheet/, weapons/, features/, items/, play/, combat/, rest/, log/
 │   │   └── gateways/      # SqlDelightCharacterStore, InMemoryCharacterStore
 │   ├── commonMain/sqldelight/
 │   │   ├── com/dndstats/gateways/db/   # .sq tables/queries and .sqm migrations

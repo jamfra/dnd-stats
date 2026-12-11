@@ -27,8 +27,8 @@ import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.ValidationErrors
-import com.dndstats.usecases.ActiveConditions
-import com.dndstats.usecases.Conditions
+import com.dndstats.usecases.play.ActiveConditions
+import com.dndstats.usecases.play.Conditions
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

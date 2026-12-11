@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.dndstats.android.ui.components.LedgerRow
 import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.text
-import com.dndstats.usecases.GetLog
+import com.dndstats.usecases.log.GetLog
 import java.text.DateFormat
 import java.util.Date
 

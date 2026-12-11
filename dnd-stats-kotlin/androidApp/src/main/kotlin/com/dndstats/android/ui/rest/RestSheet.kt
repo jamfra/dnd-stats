@@ -31,8 +31,8 @@ import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.theme.LedgerText
-import com.dndstats.usecases.RestKind
-import com.dndstats.usecases.RestOutcome
+import com.dndstats.usecases.rest.RestKind
+import com.dndstats.usecases.rest.RestOutcome
 
 private val KIND_OPTIONS = listOf(RestKind.SHORT to "Short", RestKind.LONG to "Long")
 private val ORDINALS = listOf("1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th")

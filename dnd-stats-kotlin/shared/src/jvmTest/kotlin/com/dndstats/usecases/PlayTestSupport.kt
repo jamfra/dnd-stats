@@ -13,6 +13,8 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.snapshot
+import com.dndstats.usecases.features.FeatureInput
+import com.dndstats.usecases.items.ItemInput
 import io.mockk.CapturingSlot
 import io.mockk.every
 import io.mockk.slot

@@ -1,16 +1,16 @@
 package com.dndstats.integration
 
 import com.dndstats.gateways.InMemoryCharacterStore
-import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.ClassOption
-import com.dndstats.usecases.CreateCharacter
-import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.SetMovement
-import com.dndstats.usecases.SetTurnSlot
-import com.dndstats.usecases.Slot
-import com.dndstats.usecases.StartCombat
-import com.dndstats.usecases.TakeDamage
-import com.dndstats.usecases.UndoLastEntry
+import com.dndstats.usecases.character.CharacterInput
+import com.dndstats.usecases.character.CreateCharacter
+import com.dndstats.usecases.combat.SetMovement
+import com.dndstats.usecases.combat.SetTurnSlot
+import com.dndstats.usecases.combat.Slot
+import com.dndstats.usecases.combat.StartCombat
+import com.dndstats.usecases.log.UndoLastEntry
+import com.dndstats.usecases.play.TakeDamage
+import com.dndstats.usecases.sheet.GetCharacterSheet
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs

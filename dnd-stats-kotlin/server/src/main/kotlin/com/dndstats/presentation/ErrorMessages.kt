@@ -1,10 +1,10 @@
 package com.dndstats.presentation
 
-import com.dndstats.usecases.CharacterInputError
 import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.WeaponAbilityOption
-import com.dndstats.usecases.WeaponInputError
+import com.dndstats.usecases.character.CharacterInputError
+import com.dndstats.usecases.weapons.WeaponInputError
 
 fun CharacterInputError.message(): String = when (this) {
     CharacterInputError.NameRequired -> "Name is required"

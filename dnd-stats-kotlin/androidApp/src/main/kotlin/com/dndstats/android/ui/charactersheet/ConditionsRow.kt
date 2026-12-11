@@ -20,7 +20,7 @@ import com.dndstats.android.ui.components.LedgerChip
 import com.dndstats.android.ui.components.Stepper
 import com.dndstats.android.ui.exhaustionText
 import com.dndstats.android.ui.referenceText
-import com.dndstats.usecases.ActiveConditions
+import com.dndstats.usecases.play.ActiveConditions
 
 private const val MAX_EXHAUSTION = 6
 

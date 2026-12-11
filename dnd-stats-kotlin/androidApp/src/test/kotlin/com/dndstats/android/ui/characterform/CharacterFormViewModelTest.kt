@@ -4,12 +4,12 @@ import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.AbilityOption
-import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.ClassOption
-import com.dndstats.usecases.CreateCharacter
-import com.dndstats.usecases.EditCharacter
-import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.PreviewCharacter
+import com.dndstats.usecases.character.CharacterInput
+import com.dndstats.usecases.character.CreateCharacter
+import com.dndstats.usecases.character.EditCharacter
+import com.dndstats.usecases.character.PreviewCharacter
+import com.dndstats.usecases.sheet.GetCharacterSheet
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

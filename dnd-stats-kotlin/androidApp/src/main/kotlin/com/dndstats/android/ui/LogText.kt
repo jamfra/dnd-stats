@@ -1,8 +1,8 @@
 package com.dndstats.android.ui
 
-import com.dndstats.usecases.LogEvent
-import com.dndstats.usecases.LogEventKind
-import com.dndstats.usecases.Slot
+import com.dndstats.usecases.combat.Slot
+import com.dndstats.usecases.log.LogEvent
+import com.dndstats.usecases.log.LogEventKind
 
 private val ORDINALS = listOf("1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th")
 

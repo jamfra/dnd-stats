@@ -1,9 +1,9 @@
 package com.dndstats.presentation.views
 
 import com.dndstats.presentation.label
-import com.dndstats.usecases.AbilityStat
-import com.dndstats.usecases.CharacterSheet
-import com.dndstats.usecases.EquippedWeapon
+import com.dndstats.usecases.sheet.AbilityStat
+import com.dndstats.usecases.sheet.CharacterSheet
+import com.dndstats.usecases.sheet.EquippedWeapon
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 

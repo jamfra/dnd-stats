@@ -31,9 +31,9 @@ import com.dndstats.android.ui.components.Stepper
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.label
-import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.ClassOption
-import com.dndstats.usecases.PreviewCharacter
+import com.dndstats.usecases.character.CharacterInput
+import com.dndstats.usecases.character.PreviewCharacter
 import kotlin.uuid.Uuid
 
 private const val ABILITY_ABBREVIATION = 3

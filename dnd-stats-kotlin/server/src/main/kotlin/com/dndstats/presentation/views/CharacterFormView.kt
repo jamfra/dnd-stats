@@ -1,9 +1,9 @@
 package com.dndstats.presentation.views
 
 import com.dndstats.presentation.label
-import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.ClassOption
-import com.dndstats.usecases.PreviewCharacter
+import com.dndstats.usecases.character.CharacterInput
+import com.dndstats.usecases.character.PreviewCharacter
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 

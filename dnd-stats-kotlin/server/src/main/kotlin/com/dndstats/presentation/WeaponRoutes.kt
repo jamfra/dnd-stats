@@ -2,13 +2,13 @@ package com.dndstats.presentation
 
 import com.dndstats.presentation.views.WeaponFormValues
 import com.dndstats.presentation.views.weaponFormPage
-import com.dndstats.usecases.AddWeapon
-import com.dndstats.usecases.DeleteWeapon
-import com.dndstats.usecases.EditWeapon
-import com.dndstats.usecases.EquipWeapon
-import com.dndstats.usecases.GetCharacterSheet
-import com.dndstats.usecases.PreviewAttack
-import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.sheet.GetCharacterSheet
+import com.dndstats.usecases.weapons.AddWeapon
+import com.dndstats.usecases.weapons.DeleteWeapon
+import com.dndstats.usecases.weapons.EditWeapon
+import com.dndstats.usecases.weapons.EquipWeapon
+import com.dndstats.usecases.weapons.PreviewAttack
+import com.dndstats.usecases.weapons.UnequipWeapon
 import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.html.*

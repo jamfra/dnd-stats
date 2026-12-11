@@ -19,8 +19,8 @@ import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.Vital
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.label
-import com.dndstats.usecases.SlotSummary
-import com.dndstats.usecases.SpellcastingSummary
+import com.dndstats.usecases.sheet.SlotSummary
+import com.dndstats.usecases.sheet.SpellcastingSummary
 
 @Composable
 fun SpellsTab(spellcasting: SpellcastingSummary, actions: SpellActions, modifier: Modifier = Modifier) {

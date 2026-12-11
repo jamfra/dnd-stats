@@ -1,5 +1,7 @@
 package com.dndstats.usecases
 
+import com.dndstats.usecases.character.CharacterInput
+
 val validCharacterInput = CharacterInput(
     name = "Aria",
     species = "Human",

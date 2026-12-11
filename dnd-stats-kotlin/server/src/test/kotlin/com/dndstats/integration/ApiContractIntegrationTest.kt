@@ -5,13 +5,13 @@ import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
-import com.dndstats.usecases.AddWeapon
-import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.ClassOption
-import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.WeaponAbilityOption
-import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.character.CharacterInput
+import com.dndstats.usecases.character.CreateCharacter
+import com.dndstats.usecases.weapons.AddWeapon
+import com.dndstats.usecases.weapons.WeaponInput
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*

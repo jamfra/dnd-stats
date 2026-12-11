@@ -1,6 +1,6 @@
 package com.dndstats.android.ui.charactersheet
 
-import com.dndstats.usecases.ActiveConditions
+import com.dndstats.usecases.play.ActiveConditions
 
 sealed interface ConditionChip {
     val label: String

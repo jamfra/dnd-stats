@@ -1,8 +1,8 @@
 package com.dndstats.presentation.responses
 
 import com.dndstats.presentation.label
-import com.dndstats.usecases.CharacterSheet
-import com.dndstats.usecases.ListCharacters
+import com.dndstats.usecases.character.ListCharacters
+import com.dndstats.usecases.sheet.CharacterSheet
 import kotlinx.serialization.Serializable
 
 @Serializable

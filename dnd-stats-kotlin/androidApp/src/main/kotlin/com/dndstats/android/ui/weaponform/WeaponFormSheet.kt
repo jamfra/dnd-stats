@@ -35,9 +35,9 @@ import com.dndstats.android.ui.components.damage
 import com.dndstats.android.ui.components.signed
 import com.dndstats.android.ui.label
 import com.dndstats.usecases.DamageTypeOption
-import com.dndstats.usecases.PreviewAttack
 import com.dndstats.usecases.WeaponAbilityOption
-import com.dndstats.usecases.WeaponInput
+import com.dndstats.usecases.weapons.PreviewAttack
+import com.dndstats.usecases.weapons.WeaponInput
 
 private val ABILITY_OPTIONS = WeaponAbilityOption.entries.map { it to it.label().take(3).uppercase() }
 private val MAGIC_BONUS_OPTIONS = listOf("0" to "0", "1" to "+1", "2" to "+2", "3" to "+3")

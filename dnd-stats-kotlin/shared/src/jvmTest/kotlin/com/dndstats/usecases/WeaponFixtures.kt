@@ -7,6 +7,7 @@ import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.usecases.weapons.WeaponInput
 import kotlin.uuid.Uuid
 
 val validWeaponInput = WeaponInput(

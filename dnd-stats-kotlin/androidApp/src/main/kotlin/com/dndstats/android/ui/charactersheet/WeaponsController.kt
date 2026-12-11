@@ -2,9 +2,9 @@ package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
-import com.dndstats.usecases.DeleteWeapon
-import com.dndstats.usecases.EquipWeapon
-import com.dndstats.usecases.UnequipWeapon
+import com.dndstats.usecases.weapons.DeleteWeapon
+import com.dndstats.usecases.weapons.EquipWeapon
+import com.dndstats.usecases.weapons.UnequipWeapon
 import kotlin.uuid.Uuid
 
 interface WeaponCommands {

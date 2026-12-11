@@ -37,7 +37,7 @@ import com.dndstats.android.ui.components.SegmentedControl
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.label
 import com.dndstats.usecases.ActionCostOption
-import com.dndstats.usecases.ItemInput
+import com.dndstats.usecases.items.ItemInput
 
 private val COST_OPTIONS: List<Pair<ActionCostOption?, String>> = listOf(null to "None") + ActionCostOption.entries.map {
     it to when (it) {

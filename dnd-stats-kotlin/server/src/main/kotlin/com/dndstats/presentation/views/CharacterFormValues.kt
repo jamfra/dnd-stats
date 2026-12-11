@@ -2,8 +2,8 @@ package com.dndstats.presentation.views
 
 import com.dndstats.presentation.classOption
 import com.dndstats.presentation.label
-import com.dndstats.usecases.CharacterInput
-import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.character.CharacterInput
+import com.dndstats.usecases.sheet.CharacterSheet
 import io.ktor.http.*
 
 data class CharacterFormValues(
