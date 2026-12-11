@@ -6,9 +6,12 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.seals
 import com.dndstats.gateways.db.DndStatsDatabase
+import com.dndstats.gateways.db.FeatureRecordQueries
 import com.dndstats.gateways.db.Feature_record
+import com.dndstats.gateways.db.ItemRecordQueries
 import com.dndstats.gateways.db.Item_record
 import com.dndstats.gateways.db.Spell_slot_spent
+import com.dndstats.gateways.db.WeaponRecordQueries
 import com.dndstats.gateways.db.Weapon_record
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
@@ -29,37 +32,8 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
 
     override fun save(character: Character): Uuid = atomically {
         val id = Uuid.random()
-        val row = character.toRow()
-        characters.insert(
-            id = id.toString(),
-            name = row.name,
-            species = row.species,
-            character_class = row.character_class,
-            level = row.level,
-            strength = row.strength,
-            dexterity = row.dexterity,
-            constitution = row.constitution,
-            intelligence = row.intelligence,
-            wisdom = row.wisdom,
-            charisma = row.charisma,
-            armour_class_override = row.armour_class_override,
-            equipped_weapon_id = row.equipped_weapon_id,
-            damage_taken = row.damage_taken,
-            temporary_hit_points = row.temporary_hit_points,
-            exhaustion_level = row.exhaustion_level,
-            concentrating = row.concentrating,
-            concentration_label = row.concentration_label,
-            speed = row.speed,
-            in_combat = row.in_combat,
-            combat_round = row.combat_round,
-            action_used = row.action_used,
-            bonus_used = row.bonus_used,
-            reaction_used = row.reaction_used,
-            feet_moved = row.feet_moved,
-            spent_hit_dice = row.spent_hit_dice,
-            build_version = row.build_version,
-            session = row.session,
-        )
+        characters.insertPlaceholder(id.toString())
+        writeRow(id, character)
         insertChildren(id, character)
         id
     }
@@ -102,37 +76,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     }
 
     override fun update(id: Uuid, character: Character): Boolean = atomically {
-        val row = character.toRow()
-        characters.update(
-            name = row.name,
-            species = row.species,
-            character_class = row.character_class,
-            level = row.level,
-            strength = row.strength,
-            dexterity = row.dexterity,
-            constitution = row.constitution,
-            intelligence = row.intelligence,
-            wisdom = row.wisdom,
-            charisma = row.charisma,
-            armour_class_override = row.armour_class_override,
-            equipped_weapon_id = row.equipped_weapon_id,
-            damage_taken = row.damage_taken,
-            temporary_hit_points = row.temporary_hit_points,
-            exhaustion_level = row.exhaustion_level,
-            concentrating = row.concentrating,
-            concentration_label = row.concentration_label,
-            speed = row.speed,
-            in_combat = row.in_combat,
-            combat_round = row.combat_round,
-            action_used = row.action_used,
-            bonus_used = row.bonus_used,
-            reaction_used = row.reaction_used,
-            feet_moved = row.feet_moved,
-            spent_hit_dice = row.spent_hit_dice,
-            build_version = row.build_version,
-            session = row.session,
-            id = id.toString(),
-        )
+        writeRow(id, character)
         val updated = characters.changes().executeAsOne() > 0
         if (updated) {
             weapons.deleteByCharacter(id.toString())
@@ -180,51 +124,50 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
 
     override fun <R> atomically(block: () -> R): R = locked(this) { database.transactionWithResult { block() } }
 
+    private fun writeRow(id: Uuid, character: Character) {
+        val row = character.toRow()
+        characters.update(
+            name = row.name,
+            species = row.species,
+            character_class = row.character_class,
+            level = row.level,
+            strength = row.strength,
+            dexterity = row.dexterity,
+            constitution = row.constitution,
+            intelligence = row.intelligence,
+            wisdom = row.wisdom,
+            charisma = row.charisma,
+            armour_class_override = row.armour_class_override,
+            equipped_weapon_id = row.equipped_weapon_id,
+            damage_taken = row.damage_taken,
+            temporary_hit_points = row.temporary_hit_points,
+            exhaustion_level = row.exhaustion_level,
+            concentrating = row.concentrating,
+            concentration_label = row.concentration_label,
+            speed = row.speed,
+            in_combat = row.in_combat,
+            combat_round = row.combat_round,
+            action_used = row.action_used,
+            bonus_used = row.bonus_used,
+            reaction_used = row.reaction_used,
+            feet_moved = row.feet_moved,
+            spent_hit_dice = row.spent_hit_dice,
+            build_version = row.build_version,
+            session = row.session,
+            id = id.toString(),
+        )
+    }
+
     private fun insertChildren(characterId: Uuid, character: Character) {
         val owner = characterId.toString()
-        character.weapons().forEach { insertWeapon(it.toRecord(owner)) }
+        character.weapons().forEach { weapons.insertRecord(it.toRecord(owner)) }
         character.playState.conditions.forEach { conditions.insert(character_id = owner, condition = it.name) }
-        character.features.forEach { insertFeature(it.toRecord(owner, character.playState.spent(it.id))) }
-        character.items.forEach { insertItem(it.toRecord(owner)) }
+        character.features.forEach { features.insertRecord(it.toRecord(owner, character.playState.spent(it.id))) }
+        character.items.forEach { items.insertRecord(it.toRecord(owner)) }
         character.playState.spentSlots.forEach { (level, spent) ->
             spellSlots.insert(character_id = owner, slot_level = level.toLong(), spent = spent.toLong())
         }
     }
-
-    private fun insertWeapon(record: Weapon_record) = weapons.insert(
-        id = record.id,
-        character_id = record.character_id,
-        name = record.name,
-        dice_count = record.dice_count,
-        die_size = record.die_size,
-        damage_type = record.damage_type,
-        ability = record.ability,
-        magic_bonus = record.magic_bonus,
-        proficient = record.proficient,
-    )
-
-    private fun insertItem(record: Item_record) = items.insert(
-        id = record.id,
-        character_id = record.character_id,
-        name = record.name,
-        count = record.count,
-        action_cost = record.action_cost,
-        healing_dice_count = record.healing_dice_count,
-        healing_die_size = record.healing_die_size,
-        healing_bonus = record.healing_bonus,
-    )
-
-    private fun insertFeature(record: Feature_record) = features.insert(
-        id = record.id,
-        character_id = record.character_id,
-        name = record.name,
-        action_cost = record.action_cost,
-        uses_kind = record.uses_kind,
-        fixed_uses = record.fixed_uses,
-        ability = record.ability,
-        recharge = record.recharge,
-        uses_spent = record.uses_spent,
-    )
 
     private fun foreignKeysEnabled(driver: SqlDriver): Boolean =
         driver.executeQuery(
@@ -234,6 +177,41 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
             parameters = 0,
         ).value
 }
+
+private fun WeaponRecordQueries.insertRecord(record: Weapon_record) = insert(
+    id = record.id,
+    character_id = record.character_id,
+    name = record.name,
+    dice_count = record.dice_count,
+    die_size = record.die_size,
+    damage_type = record.damage_type,
+    ability = record.ability,
+    magic_bonus = record.magic_bonus,
+    proficient = record.proficient,
+)
+
+private fun ItemRecordQueries.insertRecord(record: Item_record) = insert(
+    id = record.id,
+    character_id = record.character_id,
+    name = record.name,
+    count = record.count,
+    action_cost = record.action_cost,
+    healing_dice_count = record.healing_dice_count,
+    healing_die_size = record.healing_die_size,
+    healing_bonus = record.healing_bonus,
+)
+
+private fun FeatureRecordQueries.insertRecord(record: Feature_record) = insert(
+    id = record.id,
+    character_id = record.character_id,
+    name = record.name,
+    action_cost = record.action_cost,
+    uses_kind = record.uses_kind,
+    fixed_uses = record.fixed_uses,
+    ability = record.ability,
+    recharge = record.recharge,
+    uses_spent = record.uses_spent,
+)
 
 internal class ChildRecords(
     val weapons: List<Weapon_record>,

@@ -30,15 +30,10 @@ CREATE TABLE character_record (
     session INTEGER NOT NULL DEFAULT 1
 );
 
-insert:
+insertPlaceholder:
 INSERT INTO character_record (
-    id, name, species, character_class, level,
-    strength, dexterity, constitution, intelligence, wisdom, charisma,
-    armour_class_override, equipped_weapon_id, damage_taken, temporary_hit_points,
-    exhaustion_level, concentrating, concentration_label, speed,
-    in_combat, combat_round, action_used, bonus_used, reaction_used, feet_moved, spent_hit_dice,
-    build_version, session
-) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+    id, name, species, character_class, level, strength, dexterity, constitution, intelligence, wisdom, charisma
+) VALUES (?, '', '', '', 0, 0, 0, 0, 0, 0, 0);
 
 selectById:
 SELECT * FROM character_record WHERE id = ?;
