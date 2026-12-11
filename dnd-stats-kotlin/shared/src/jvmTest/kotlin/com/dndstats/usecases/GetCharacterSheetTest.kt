@@ -17,7 +17,6 @@ import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
 import com.dndstats.domain.withPlayState
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.test.assertIs
@@ -25,7 +24,7 @@ import kotlin.uuid.Uuid
 
 class GetCharacterSheetTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val getCharacterSheet = GetCharacterSheet(store)
     private val mockCharacter = Character(
         CharacterDetails("test", "human", CharacterClass.PALADIN, 1, AbilityScores.default())

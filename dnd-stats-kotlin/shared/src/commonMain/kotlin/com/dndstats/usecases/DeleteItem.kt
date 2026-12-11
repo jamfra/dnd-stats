@@ -15,7 +15,9 @@ class DeleteItem(private val store: CharacterStore) {
         data object ItemNotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.characterId) ?: return Output.CharacterNotFound
         if (character.item(input.itemId) == null) return Output.ItemNotFound
         val updated = store.update(input.characterId, character.removeItem(input.itemId))

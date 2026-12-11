@@ -15,7 +15,9 @@ class AddWeapon(private val store: CharacterStore) {
         data object CharacterNotFound : Output
     }
 
-    fun execute(input: Input): Output = when (val weapon = input.weapon.toWeapon(Uuid.random())) {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output = when (val weapon = input.weapon.toWeapon(Uuid.random())) {
         is Validated.Invalid -> Output.Invalid(weapon.errors)
         is Validated.Valid -> add(input.characterId, weapon.value)
     }

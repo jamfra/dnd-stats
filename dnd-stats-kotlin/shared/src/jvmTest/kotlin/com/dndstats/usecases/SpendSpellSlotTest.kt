@@ -7,7 +7,6 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -15,7 +14,7 @@ import kotlin.uuid.Uuid
 
 class SpendSpellSlotTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val spendSpellSlot = SpendSpellSlot(store, fixedClock)
     private val id = Uuid.random()
     private val wizard = Character(CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 1))

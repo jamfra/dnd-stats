@@ -15,7 +15,9 @@ class UndoLastEntry(private val store: CharacterStore) {
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val entry = store.log(input.id).undoable(character) ?: return Output.NothingToUndo
         val restored = character.restore(checkNotNull(entry.snapshot))

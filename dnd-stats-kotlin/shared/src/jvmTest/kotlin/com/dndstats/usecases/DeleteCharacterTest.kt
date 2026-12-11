@@ -1,14 +1,13 @@
 package com.dndstats.usecases
 
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class DeleteCharacterTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val deleteCharacter = DeleteCharacter(store)
 
     @Test

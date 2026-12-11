@@ -10,42 +10,47 @@ class InMemoryCharacterStore : CharacterStore {
     private val characters: MutableMap<Uuid, Character> = LinkedHashMap()
     private val logs: MutableMap<Uuid, List<LogEntry>> = HashMap()
 
-    override fun save(character: Character): Uuid {
+    override fun save(character: Character): Uuid = atomically {
         val id = Uuid.random()
         characters[id] = character
-        return id
+        id
     }
 
-    override fun get(id: Uuid): Character? = characters[id]
+    override fun get(id: Uuid): Character? = atomically { characters[id] }
 
-    override fun getAll(): List<StoredCharacter> {
-        return characters.map { (id, character) -> StoredCharacter(id, character) }
+    override fun getAll(): List<StoredCharacter> = atomically {
+        characters.map { (id, character) -> StoredCharacter(id, character) }
     }
 
-    override fun delete(id: Uuid): Boolean {
+    override fun delete(id: Uuid): Boolean = atomically {
         logs.remove(id)
-        return characters.remove(id) != null
+        characters.remove(id) != null
     }
 
-    override fun update(id: Uuid, character: Character): Boolean {
-        if (!characters.containsKey(id)) return false
-        characters[id] = character
-        return true
+    override fun update(id: Uuid, character: Character): Boolean = atomically {
+        if (characters.containsKey(id)) {
+            characters[id] = character
+            true
+        } else {
+            false
+        }
     }
 
-    override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean {
-        if (!update(id, character)) return false
-        logs[id] = log(id).map { it.sealedBefore(entry) } + entry
-        return true
+    override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean = atomically {
+        val updated = update(id, character)
+        if (updated) logs[id] = log(id).map { it.sealedBefore(entry) } + entry
+        updated
     }
 
-    override fun log(id: Uuid): List<LogEntry> = logs[id].orEmpty()
+    override fun log(id: Uuid): List<LogEntry> = atomically { logs[id].orEmpty() }
 
-    override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean {
-        if (log(id).none { it.id == entryId } || !update(id, character)) return false
-        logs[id] = log(id).filterNot { it.id == entryId }
-        return true
+    override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean = atomically {
+        val updated = log(id).any { it.id == entryId } && update(id, character)
+        if (updated) logs[id] = log(id).filterNot { it.id == entryId }
+        updated
     }
+
+    override fun <R> atomically(block: () -> R): R = locked(this, block)
 }
 
 internal fun LogEntry.sealedBefore(next: LogEntry): LogEntry =

@@ -13,7 +13,9 @@ class LongRest(private val store: CharacterStore, private val clock: Clock = sys
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val rest = character.longRest()
         val played = Played(rest.character, PlayEvent.LongRested)

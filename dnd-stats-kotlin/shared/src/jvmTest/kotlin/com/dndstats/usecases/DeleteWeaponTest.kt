@@ -2,7 +2,6 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Character
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -11,7 +10,7 @@ import kotlin.uuid.Uuid
 
 class DeleteWeaponTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val deleteWeapon = DeleteWeapon(store)
     private val characterId = Uuid.random()
     private val sword = weaponWithId(Uuid.random(), "Sword")

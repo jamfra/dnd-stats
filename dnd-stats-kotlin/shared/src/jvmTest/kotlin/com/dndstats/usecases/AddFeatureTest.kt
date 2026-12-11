@@ -1,7 +1,6 @@
 package com.dndstats.usecases
 
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -10,7 +9,7 @@ import kotlin.uuid.Uuid
 
 class AddFeatureTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val addFeature = AddFeature(store)
     private val id = Uuid.random()
 

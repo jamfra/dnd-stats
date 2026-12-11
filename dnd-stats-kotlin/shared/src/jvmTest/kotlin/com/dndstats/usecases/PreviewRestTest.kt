@@ -3,7 +3,6 @@ package com.dndstats.usecases
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.takeDamage
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -12,7 +11,7 @@ import kotlin.uuid.Uuid
 
 class PreviewRestTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val previewRest = PreviewRest(store)
     private val id = Uuid.random()
 

@@ -26,7 +26,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     private val items by lazy { database.itemRecordQueries }
     private val logEntries by lazy { database.logEntryQueries }
 
-    override fun save(character: Character): Uuid = database.transactionWithResult {
+    override fun save(character: Character): Uuid = atomically {
         val id = Uuid.random()
         val row = character.toRow()
         characters.insert(
@@ -63,7 +63,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         id
     }
 
-    override fun get(id: Uuid): Character? = database.transactionWithResult {
+    override fun get(id: Uuid): Character? = atomically {
         characters.selectById(id.toString()).executeAsOneOrNull()?.let { record ->
             record.toDomain(
                 ChildRecords(
@@ -77,7 +77,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         }
     }
 
-    override fun getAll(): List<StoredCharacter> = database.transactionWithResult {
+    override fun getAll(): List<StoredCharacter> = atomically {
         val weaponsByCharacter = weapons.selectAll().executeAsList().groupBy { it.character_id }
         val conditionsByCharacter = conditions.selectAll().executeAsList().groupBy({ it.character_id }, { it.condition })
         val featuresByCharacter = features.selectAll().executeAsList().groupBy { it.character_id }
@@ -95,12 +95,12 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         }
     }
 
-    override fun delete(id: Uuid): Boolean = database.transactionWithResult {
+    override fun delete(id: Uuid): Boolean = atomically {
         characters.deleteById(id.toString())
         characters.changes().executeAsOne() > 0
     }
 
-    override fun update(id: Uuid, character: Character): Boolean = database.transactionWithResult {
+    override fun update(id: Uuid, character: Character): Boolean = atomically {
         val row = character.toRow()
         characters.update(
             name = row.name,
@@ -144,7 +144,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         updated
     }
 
-    override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean = database.transactionWithResult {
+    override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean = atomically {
         val updated = update(id, character)
         if (updated) {
             logEntries.seal(id.toString(), entry.session.toLong(), entry.buildVersion.toLong())
@@ -163,16 +163,18 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         updated
     }
 
-    override fun log(id: Uuid): List<LogEntry> = database.transactionWithResult {
+    override fun log(id: Uuid): List<LogEntry> = atomically {
         logEntries.selectByCharacter(id.toString()).executeAsList().map { it.toDomain() }
     }
 
-    override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean = database.transactionWithResult {
+    override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean = atomically {
         val exists = logEntries.exists(entryId.toString(), id.toString()).executeAsOne() > 0
         val updated = exists && update(id, character)
         if (updated) logEntries.deleteById(entryId.toString(), id.toString())
         updated
     }
+
+    override fun <R> atomically(block: () -> R): R = locked(this) { database.transactionWithResult { block() } }
 
     private fun insertChildren(characterId: Uuid, character: Character) {
         val owner = characterId.toString()

@@ -7,7 +7,6 @@ import com.dndstats.domain.snapshot
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -15,7 +14,7 @@ import kotlin.uuid.Uuid
 
 class StartTurnTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val startTurn = StartTurn(store, fixedClock)
     private val id = Uuid.random()
 

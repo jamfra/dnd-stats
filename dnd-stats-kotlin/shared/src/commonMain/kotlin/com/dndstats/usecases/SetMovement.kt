@@ -19,7 +19,9 @@ class SetMovement(private val store: CharacterStore) {
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val moved = character.withMovement(input.feet) ?: return Output.NotInCombat
         return save(input.id, moved)

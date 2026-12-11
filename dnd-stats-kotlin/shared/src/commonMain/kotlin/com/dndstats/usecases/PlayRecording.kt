@@ -19,7 +19,7 @@ internal fun CharacterStore.recordPlay(id: Uuid, before: Character, played: Play
     return record(id, after, entry)
 }
 
-internal fun CharacterStore.play(id: Uuid, clock: Clock, change: (Character) -> Played): Boolean {
-    val before = get(id) ?: return false
-    return recordPlay(id, before, change(before), clock)
+internal fun CharacterStore.play(id: Uuid, clock: Clock, change: (Character) -> Played): Boolean = atomically {
+    val before = get(id)
+    before != null && recordPlay(id, before, change(before), clock)
 }

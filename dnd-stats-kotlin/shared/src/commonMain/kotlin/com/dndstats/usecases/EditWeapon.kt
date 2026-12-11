@@ -17,7 +17,9 @@ class EditWeapon(private val store: CharacterStore) {
         data object WeaponNotFound : Output
     }
 
-    fun execute(input: Input): Output = when (val weapon = input.weapon.toWeapon(input.weaponId)) {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output = when (val weapon = input.weapon.toWeapon(input.weaponId)) {
         is Validated.Invalid -> Output.Invalid(weapon.errors)
         is Validated.Valid -> replace(input.characterId, weapon.value)
     }

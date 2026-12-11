@@ -2,14 +2,13 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.startCombat
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class SetMovementTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val setMovement = SetMovement(store)
     private val id = Uuid.random()
 

@@ -3,14 +3,13 @@ package com.dndstats.usecases
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class SetExhaustionLevelTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val setExhaustionLevel = SetExhaustionLevel(store, fixedClock)
     private val id = Uuid.random()
 

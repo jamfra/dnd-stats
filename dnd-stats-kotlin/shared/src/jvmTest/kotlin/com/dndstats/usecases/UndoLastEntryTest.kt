@@ -6,7 +6,6 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.longRest
 import com.dndstats.domain.takeDamage
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -15,7 +14,7 @@ import kotlin.uuid.Uuid
 
 class UndoLastEntryTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val undoLastEntry = UndoLastEntry(store)
     private val id = Uuid.random()
     private val once = ariaForPlay.takeDamage(HitPointAmount(3))

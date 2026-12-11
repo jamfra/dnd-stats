@@ -7,7 +7,6 @@ import com.dndstats.domain.Condition
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.withPlayState
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -15,7 +14,7 @@ import kotlin.uuid.Uuid
 
 class ListCharactersTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val listCharacters = ListCharacters(store)
 
     @Test

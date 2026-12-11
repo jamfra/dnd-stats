@@ -8,7 +8,6 @@ import com.dndstats.domain.longRest
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.takeDamage
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -17,7 +16,7 @@ import kotlin.uuid.Uuid
 
 class GetLogTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val getLog = GetLog(store)
     private val id = Uuid.random()
 

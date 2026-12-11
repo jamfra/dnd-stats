@@ -4,6 +4,8 @@ import com.dndstats.domain.Character
 import kotlin.uuid.Uuid
 
 internal fun CharacterStore.change(id: Uuid, transform: (Character) -> Character): Boolean {
-    val character = get(id) ?: return false
-    return update(id, transform(character))
+    return atomically {
+        val character = get(id)
+        character != null && update(id, transform(character))
+    }
 }

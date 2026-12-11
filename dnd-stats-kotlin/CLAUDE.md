@@ -32,6 +32,7 @@ Konsist tests enforce these rules (`*ArchitectureTest`, `SharedConventionsTest`,
 ## Use cases
 
 - One class per workflow with a single public `execute`. It takes a nested `Input` (or nothing) and returns a nested `Output` sealed interface (or nothing).
+- A use case that reads then writes runs inside `store.atomically { }` (the `change` and `play` helpers already do).
 - Use cases never `throw` and define no exception types. Outcomes such as not found or invalid are `Output` cases.
 - Map domain errors to use case error types (`CharacterError` → `CharacterInputError`) so presentation never sees the domain.
 - Outputs expose ids as `Uuid`, not `String`.

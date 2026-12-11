@@ -15,7 +15,9 @@ class EditCharacter(private val store: CharacterStore) {
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output = when (val details = input.character.toDetails()) {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output = when (val details = input.character.toDetails()) {
         is Validated.Invalid -> Output.Invalid(details.errors)
         is Validated.Valid -> update(input.id, details.value)
     }

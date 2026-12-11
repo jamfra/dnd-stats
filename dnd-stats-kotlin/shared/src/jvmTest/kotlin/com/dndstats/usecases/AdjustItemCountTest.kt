@@ -4,14 +4,13 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addItem
 import com.dndstats.domain.snapshot
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class AdjustItemCountTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val adjustItemCount = AdjustItemCount(store, fixedClock)
     private val id = Uuid.random()
 

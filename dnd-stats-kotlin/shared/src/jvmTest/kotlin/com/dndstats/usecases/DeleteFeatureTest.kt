@@ -3,7 +3,6 @@ package com.dndstats.usecases
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -11,7 +10,7 @@ import kotlin.uuid.Uuid
 
 class DeleteFeatureTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val deleteFeature = DeleteFeature(store)
     private val id = Uuid.random()
 

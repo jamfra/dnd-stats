@@ -19,7 +19,9 @@ class EditFeature(private val store: CharacterStore) {
         data object FeatureNotFound : Output
     }
 
-    fun execute(input: Input): Output = when (val feature = input.feature.toFeature(input.featureId)) {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output = when (val feature = input.feature.toFeature(input.featureId)) {
         is Validated.Invalid -> Output.Invalid(feature.errors)
         is Validated.Valid -> replace(input.characterId, feature.value)
     }

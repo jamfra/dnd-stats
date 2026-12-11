@@ -14,7 +14,9 @@ class AdjustItemCount(private val store: CharacterStore, private val clock: Cloc
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.characterId)
         val item = character?.item(input.itemId) ?: return Output.NotFound
         val adjusted = character.adjustItemCount(item, input.delta)

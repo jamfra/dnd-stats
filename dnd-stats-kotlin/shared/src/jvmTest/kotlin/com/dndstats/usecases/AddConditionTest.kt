@@ -5,7 +5,6 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addCondition
 import com.dndstats.domain.snapshot
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -13,7 +12,7 @@ import kotlin.uuid.Uuid
 
 class AddConditionTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val addCondition = AddCondition(store, fixedClock)
     private val id = Uuid.random()
 

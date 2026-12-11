@@ -2,14 +2,13 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.addItem
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class EditItemTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val editItem = EditItem(store)
     private val id = Uuid.random()
 

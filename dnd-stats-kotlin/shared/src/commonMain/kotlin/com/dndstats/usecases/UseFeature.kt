@@ -22,7 +22,9 @@ class UseFeature(private val store: CharacterStore, private val clock: Clock = s
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.characterId)
         val feature = character?.feature(input.featureId) ?: return Output.NotFound
         return spend(input.characterId, character, feature)

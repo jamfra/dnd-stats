@@ -451,6 +451,29 @@ abstract class CharacterStoreContractTest {
 
         assertEquals(PlayState(), assertNotNull(store.get(id)).playState)
     }
+
+    @Test
+    fun `atomically returns the block result and keeps writes made inside it`() {
+        val store = createStore()
+        val id = store.save(createCharacter("Aria"))
+
+        val result = store.atomically {
+            val character = assertNotNull(store.get(id))
+            store.update(id, character.withDetails(character.details().copy(name = "Aria the Bold")))
+        }
+
+        assertTrue(result)
+        assertEquals("Aria the Bold", assertNotNull(store.get(id)).details().name)
+    }
+
+    @Test
+    fun `atomically can be nested`() {
+        val store = createStore()
+
+        val id = store.atomically { store.atomically { store.save(createCharacter("Aria")) } }
+
+        assertEquals("Aria", assertNotNull(store.get(id)).details().name)
+    }
 }
 
 class InMemoryCharacterStoreTest : CharacterStoreContractTest() {

@@ -14,7 +14,9 @@ class RestoreFeatureUse(private val store: CharacterStore, private val clock: Cl
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.characterId)
         val feature = character?.feature(input.featureId) ?: return Output.NotFound
         val played = Played(character.restoreUse(feature), PlayEvent.FeatureRestored(feature.name))

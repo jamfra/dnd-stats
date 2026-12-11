@@ -19,7 +19,9 @@ class EditItem(private val store: CharacterStore) {
         data object ItemNotFound : Output
     }
 
-    fun execute(input: Input): Output = when (val item = input.item.toItem(input.itemId)) {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output = when (val item = input.item.toItem(input.itemId)) {
         is Validated.Invalid -> Output.Invalid(item.errors)
         is Validated.Valid -> replace(input.characterId, item.value)
     }

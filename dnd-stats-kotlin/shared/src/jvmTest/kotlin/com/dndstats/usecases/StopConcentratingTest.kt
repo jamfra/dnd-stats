@@ -5,7 +5,6 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.startConcentrating
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
@@ -13,7 +12,7 @@ import kotlin.uuid.Uuid
 
 class StopConcentratingTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val stopConcentrating = StopConcentrating(store, fixedClock)
     private val id = Uuid.random()
 

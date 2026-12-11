@@ -11,7 +11,6 @@ import com.dndstats.domain.startCombat
 import com.dndstats.domain.takeDamage
 import com.dndstats.domain.withSlot
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -19,7 +18,7 @@ import kotlin.uuid.Uuid
 
 class UseItemTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val useItem = UseItem(store, fixedClock)
     private val id = Uuid.random()
     private val hurt = ariaForPlay.addItem(potion).takeDamage(HitPointAmount(8))

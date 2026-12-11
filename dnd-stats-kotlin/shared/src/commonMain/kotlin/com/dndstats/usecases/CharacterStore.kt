@@ -18,4 +18,5 @@ interface CharacterStore {
     fun record(id: Uuid, character: Character, entry: LogEntry): Boolean
     fun log(id: Uuid): List<LogEntry>
     fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean
+    fun <R> atomically(block: () -> R): R
 }

@@ -9,7 +9,6 @@ import com.dndstats.domain.spendUse
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -17,7 +16,7 @@ import kotlin.uuid.Uuid
 
 class UseFeatureTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val useFeature = UseFeature(store, fixedClock)
     private val id = Uuid.random()
 

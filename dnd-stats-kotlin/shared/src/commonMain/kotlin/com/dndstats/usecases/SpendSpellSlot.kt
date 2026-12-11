@@ -18,7 +18,9 @@ class SpendSpellSlot(private val store: CharacterStore, private val clock: Clock
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         if (input.level !in character.maxSlots()) return Output.NoSuchSlotLevel
         val spent = character.spendSlot(input.level) ?: return Output.NoSlotsLeft

@@ -5,7 +5,6 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -14,7 +13,7 @@ import kotlin.uuid.Uuid
 
 class CreateCharacterTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val createCharacter = CreateCharacter(store)
 
     @Test

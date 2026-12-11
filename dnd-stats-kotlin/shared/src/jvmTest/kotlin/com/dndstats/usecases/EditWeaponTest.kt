@@ -5,7 +5,6 @@ import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.WeaponAbility
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -15,7 +14,7 @@ import kotlin.uuid.Uuid
 
 class EditWeaponTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val editWeapon = EditWeapon(store)
     private val characterId = Uuid.random()
     private val swordId = Uuid.random()

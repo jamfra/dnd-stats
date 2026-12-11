@@ -5,14 +5,13 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.startCombat
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class StartCombatTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val useCase = StartCombat(store, fixedClock)
     private val id = Uuid.random()
 

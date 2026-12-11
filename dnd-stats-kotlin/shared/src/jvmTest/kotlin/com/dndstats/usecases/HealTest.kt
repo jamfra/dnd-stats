@@ -9,7 +9,6 @@ import com.dndstats.domain.PlayState
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.withPlayState
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -17,7 +16,7 @@ import kotlin.uuid.Uuid
 
 class HealTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val useCase = Heal(store, fixedClock)
     private val id = Uuid.random()
     private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))

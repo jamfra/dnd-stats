@@ -5,7 +5,6 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.takeDamage
 import io.mockk.every
-import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -14,7 +13,7 @@ import kotlin.uuid.Uuid
 
 class ShortRestTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val shortRest = ShortRest(store, fixedClock)
     private val id = Uuid.random()
 

@@ -33,8 +33,14 @@ fun CharacterStore.capturingUpdates(id: Uuid, character: Character): Saved {
     val saved = slot<Character>()
     val entry = slot<LogEntry>()
     every { get(id) } returns character
-    every { update(id, capture(saved)) } returns true
-    every { record(id, capture(saved), capture(entry)) } returns true
+    every { update(id, capture(saved)) } answers {
+        assertInTransaction("update")
+        true
+    }
+    every { record(id, capture(saved), capture(entry)) } answers {
+        assertInTransaction("record")
+        true
+    }
     return Saved(saved, entry)
 }
 

@@ -4,14 +4,13 @@ import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
 import io.mockk.every
-import io.mockk.mockk
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
 class EditFeatureTest {
 
-    private val store = mockk<CharacterStore>()
+    private val store = mockStore()
     private val editFeature = EditFeature(store)
     private val id = Uuid.random()
 

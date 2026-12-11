@@ -40,6 +40,7 @@ class IoDispatcherGuard(delegate: CoroutineDispatcher) {
         override fun log(id: Uuid): List<LogEntry> = check("log") { store.log(id) }
         override fun undo(id: Uuid, character: Character, entryId: Uuid): Boolean =
             check("undo") { store.undo(id, character, entryId) }
+        override fun <R> atomically(block: () -> R): R = check("atomically") { store.atomically(block) }
     }
 
     private fun <T> check(operation: String, block: () -> T): T {

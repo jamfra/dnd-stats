@@ -28,7 +28,9 @@ class UseItem(private val store: CharacterStore, private val clock: Clock = syst
         data object NotFound : Output
     }
 
-    fun execute(input: Input): Output = when (val amount = healAmount(input.healAmount)) {
+    fun execute(input: Input): Output = store.atomically { attempt(input) }
+
+    private fun attempt(input: Input): Output = when (val amount = healAmount(input.healAmount)) {
         is Validated.Invalid -> Output.Invalid(amount.errors)
         is Validated.Valid -> find(input, amount.value)
     }
