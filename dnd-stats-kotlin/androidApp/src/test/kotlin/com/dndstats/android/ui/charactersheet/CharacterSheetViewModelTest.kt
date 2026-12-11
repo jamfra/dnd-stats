@@ -1,6 +1,7 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.IoDispatcherGuard
+import com.dndstats.android.ui.NO_SLOTS_LEFT
 import com.dndstats.android.ui.id
 import com.dndstats.android.ui.weaponId
 import com.dndstats.gateways.InMemoryCharacterStore
@@ -283,7 +284,7 @@ class CharacterSheetViewModelTest {
         viewModel.equip(Uuid.random())
         advanceUntilIdle()
 
-        assertEquals(CharacterSheetUiState.Error("Weapon not found"), viewModel.uiState.value)
+        assertEquals("Weapon not found", viewModel.success().message)
     }
 
     private fun TestScope.conditionsOf(viewModel: CharacterSheetViewModel): ActiveConditions {
@@ -447,7 +448,7 @@ class CharacterSheetViewModelTest {
         viewModel.resources.useFeature(Uuid.random())
         advanceUntilIdle()
 
-        assertEquals(CharacterSheetUiState.Error("Feature not found"), viewModel.uiState.value)
+        assertEquals("Feature not found", viewModel.success().message)
     }
 
     private fun addFeature(id: Uuid, name: String, cost: String) {
@@ -580,7 +581,7 @@ class CharacterSheetViewModelTest {
     }
 
     @Test
-    fun `movement past speed is reported`() = runTest {
+    fun `movement past speed is reported without leaving the sheet`() = runTest {
         val viewModel = sheetViewModel(newCharacterId())
         viewModel.combat.startCombat()
         advanceUntilIdle()
@@ -588,7 +589,7 @@ class CharacterSheetViewModelTest {
         viewModel.combat.setMovement(35)
         advanceUntilIdle()
 
-        assertEquals(CharacterSheetUiState.Error("Movement must be a multiple of 5 between 0 and 30 ft"), viewModel.uiState.value)
+        assertEquals("Movement must be a multiple of 5 between 0 and 30 ft", viewModel.success().message)
     }
 
     private fun newWizardId() = createCharacter.execute(
@@ -742,4 +743,26 @@ class CharacterSheetViewModelTest {
 
         assertNull(logOf(viewModel).undoableEntryId)
     }
+
+    @Test
+    fun `spending a slot with none left says so`() = runTest {
+        val id = createCharacter.execute(
+            CreateCharacter.Input(CharacterInput("Ilse", "Human", "Wizard", 1, defaultScores()))
+        ).id
+        val viewModel = sheetViewModel(id)
+        advanceUntilIdle()
+        repeat(3) {
+            viewModel.resources.spendSlot(1)
+            advanceUntilIdle()
+        }
+        advanceUntilIdle()
+
+        assertEquals(NO_SLOTS_LEFT, viewModel.success().message)
+        assertEquals(0, viewModel.success().sheet.spellcasting?.slots?.first()?.remaining)
+
+        viewModel.clearMessage()
+        assertNull(viewModel.success().message)
+    }
+
+    private fun CharacterSheetViewModel.success() = uiState.value as CharacterSheetUiState.Success
 }

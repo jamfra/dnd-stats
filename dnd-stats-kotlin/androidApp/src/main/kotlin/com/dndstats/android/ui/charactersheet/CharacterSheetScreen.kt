@@ -97,7 +97,7 @@ fun CharacterSheetScreen(
             combat = viewModel.combat,
             onRest = openForms::openRest,
             onUndo = viewModel::undoLast,
-            onUndoShown = viewModel::clearUndone,
+            notices = NoticeActions(onUndoShown = viewModel::clearUndone, onMessageShown = viewModel::clearMessage),
         ),
         weapons = WeaponActions(
             onAdd = { openForms.openWeapon(null) },
@@ -227,7 +227,8 @@ fun CharacterSheetContent(
     val snackbar = remember { SnackbarHostState() }
     val success = uiState as? CharacterSheetUiState.Success
     UndoRemovedCondition(success?.conditions?.removed, snackbar, actions.play.conditions)
-    UndoneMessage(success?.undone, snackbar, actions.play.onUndoShown)
+    UndoneMessage(success?.undone, snackbar, actions.play.notices.onUndoShown)
+    ActionMessage(success?.message, snackbar, actions.play.notices.onMessageShown)
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -262,6 +263,15 @@ private fun UndoneMessage(undone: LogEvent?, snackbar: SnackbarHostState, onShow
     LaunchedEffect(undone) {
         if (undone == null) return@LaunchedEffect
         snackbar.showSnackbar("Undid: ${undone.text()}", duration = SnackbarDuration.Short)
+        onShown()
+    }
+}
+
+@Composable
+private fun ActionMessage(message: String?, snackbar: SnackbarHostState, onShown: () -> Unit) {
+    LaunchedEffect(message) {
+        if (message == null) return@LaunchedEffect
+        snackbar.showSnackbar(message, duration = SnackbarDuration.Short)
         onShown()
     }
 }

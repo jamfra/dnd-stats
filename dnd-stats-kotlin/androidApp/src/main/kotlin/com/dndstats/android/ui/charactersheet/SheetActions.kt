@@ -34,8 +34,10 @@ class PlayActions(
     val combat: CombatActions,
     val onRest: () -> Unit,
     val onUndo: () -> Unit,
-    val onUndoShown: () -> Unit,
+    val notices: NoticeActions,
 )
+
+class NoticeActions(val onUndoShown: () -> Unit, val onMessageShown: () -> Unit)
 
 class SheetActions(
     val play: PlayActions,

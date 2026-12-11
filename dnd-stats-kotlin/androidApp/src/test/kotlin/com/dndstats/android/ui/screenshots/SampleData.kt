@@ -10,6 +10,7 @@ import com.dndstats.android.ui.charactersheet.ConditionChip
 import com.dndstats.android.ui.charactersheet.FeatureActions
 import com.dndstats.android.ui.charactersheet.HitPointActions
 import com.dndstats.android.ui.charactersheet.ItemActions
+import com.dndstats.android.ui.charactersheet.NoticeActions
 import com.dndstats.android.ui.charactersheet.PlayActions
 import com.dndstats.android.ui.charactersheet.SheetActions
 import com.dndstats.android.ui.charactersheet.SpellActions
@@ -219,7 +220,7 @@ object SampleData {
             combatActions,
             onRest = {},
             onUndo = {},
-            onUndoShown = {}
+            notices = NoticeActions({}, {}),
         ),
         weapons = WeaponActions({}, {}, {}, {}),
         features = FeatureActions({}, {}, {}, {}),

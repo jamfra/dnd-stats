@@ -21,6 +21,10 @@ const val SLOT_NOT_FOUND = "No spell slots at that level"
 const val ITEM_NOT_FOUND = "Item not found"
 const val SLOT_ALREADY_USED = "That action is already used this turn"
 const val NO_HIT_DICE_LEFT = "Not enough hit dice left"
+const val NO_USES_LEFT = "No uses left"
+const val NO_SLOTS_LEFT = "No spell slots left at that level"
+const val NONE_LEFT = "None left"
+const val ITEM_NOT_USABLE = "This item can't be used"
 
 fun noneLeft(item: String) = "No $item left"
 

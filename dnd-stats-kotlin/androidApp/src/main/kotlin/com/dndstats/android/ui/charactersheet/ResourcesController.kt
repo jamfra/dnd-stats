@@ -1,6 +1,9 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.FEATURE_NOT_FOUND
+import com.dndstats.android.ui.NO_SLOTS_LEFT
+import com.dndstats.android.ui.NO_USES_LEFT
+import com.dndstats.android.ui.SLOT_ALREADY_USED
 import com.dndstats.android.ui.SLOT_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
 import com.dndstats.usecases.RestoreFeatureUse
@@ -24,7 +27,9 @@ class ResourcesController(
 
     override fun useFeature(featureId: Uuid) = runThenReload {
         when (useCases.useFeature.execute(UseFeature.Input(characterId, featureId))) {
-            UseFeature.Output.Used, UseFeature.Output.NoUsesLeft, UseFeature.Output.SlotSpent -> null
+            UseFeature.Output.Used -> null
+            UseFeature.Output.NoUsesLeft -> NO_USES_LEFT
+            UseFeature.Output.SlotSpent -> SLOT_ALREADY_USED
             UseFeature.Output.NotFound -> FEATURE_NOT_FOUND
         }
     }
@@ -38,7 +43,8 @@ class ResourcesController(
 
     override fun spendSlot(level: Int) = runThenReload {
         when (useCases.spendSpellSlot.execute(SpendSpellSlot.Input(characterId, level))) {
-            SpendSpellSlot.Output.Spent, SpendSpellSlot.Output.NoSlotsLeft -> null
+            SpendSpellSlot.Output.Spent -> null
+            SpendSpellSlot.Output.NoSlotsLeft -> NO_SLOTS_LEFT
             SpendSpellSlot.Output.NoSuchSlotLevel -> SLOT_NOT_FOUND
             SpendSpellSlot.Output.NotFound -> characterNotFound(characterId)
         }

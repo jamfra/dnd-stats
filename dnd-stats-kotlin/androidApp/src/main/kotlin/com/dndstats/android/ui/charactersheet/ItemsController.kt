@@ -1,6 +1,10 @@
 package com.dndstats.android.ui.charactersheet
 
 import com.dndstats.android.ui.ITEM_NOT_FOUND
+import com.dndstats.android.ui.ITEM_NOT_USABLE
+import com.dndstats.android.ui.NONE_LEFT
+import com.dndstats.android.ui.SLOT_ALREADY_USED
+import com.dndstats.android.ui.message
 import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.UseItem
 import kotlin.uuid.Uuid
@@ -17,9 +21,13 @@ class ItemsController(
 ) : ItemCommands {
 
     override fun use(itemId: Uuid) = runThenReload {
-        when (useCases.useItem.execute(UseItem.Input(characterId, itemId))) {
-            UseItem.Output.Used, UseItem.Output.NoneLeft, UseItem.Output.NotUsable, UseItem.Output.SlotSpent -> null
-            is UseItem.Output.Invalid, UseItem.Output.NotFound -> ITEM_NOT_FOUND
+        when (val output = useCases.useItem.execute(UseItem.Input(characterId, itemId))) {
+            UseItem.Output.Used -> null
+            UseItem.Output.NoneLeft -> NONE_LEFT
+            UseItem.Output.NotUsable -> ITEM_NOT_USABLE
+            UseItem.Output.SlotSpent -> SLOT_ALREADY_USED
+            is UseItem.Output.Invalid -> output.errors.first().message()
+            UseItem.Output.NotFound -> ITEM_NOT_FOUND
         }
     }
 

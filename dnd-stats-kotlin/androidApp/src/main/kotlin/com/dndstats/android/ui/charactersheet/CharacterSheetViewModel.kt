@@ -32,6 +32,7 @@ sealed interface CharacterSheetUiState {
         val selectedTab: SheetTab = SheetTab.ACTIONS,
         val log: GetLog.Output.Found = GetLog.Output.Found(emptyList(), null),
         val undone: LogEvent? = null,
+        val message: String? = null,
     ) : CharacterSheetUiState {
         val actionSections: List<ActionSection> get() = sheet.actionSections()
         val tabs: List<SheetTab> get() = SheetTab.entries.filter { it != SheetTab.SPELLS || sheet.spellcasting != null }
@@ -73,12 +74,12 @@ class CharacterSheetViewModel(
             if (_uiState.value !is CharacterSheetUiState.Success) {
                 _uiState.update { CharacterSheetUiState.Loading }
             }
-            val (output, log) = runCatching {
-                withContext(ioDispatcher) {
-                    val sheet = useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId))
-                    sheet to useCases.log.getLog.execute(GetLog.Input(characterId)) as? GetLog.Output.Found
-                }
-            }.getOrNull() ?: (null to null)
+            val output = runCatching {
+                withContext(ioDispatcher) { useCases.getCharacterSheet.execute(GetCharacterSheet.Input(characterId)) }
+            }.getOrNull()
+            val log = runCatching {
+                withContext(ioDispatcher) { useCases.log.getLog.execute(GetLog.Input(characterId)) as? GetLog.Output.Found }
+            }.getOrNull()
             _uiState.update { state ->
                 when (output) {
                     is GetCharacterSheet.Output.Found -> {
@@ -106,6 +107,8 @@ class CharacterSheetViewModel(
     }
 
     fun clearUndone() = updateSuccess { it.copy(undone = null) }
+
+    fun clearMessage() = updateSuccess { it.copy(message = null) }
 
     fun requestDeleteWeapon(weaponId: Uuid) = updateSuccess { state ->
         state.copy(pendingDeleteWeapon = state.sheet.weapons.firstOrNull { it.id == weaponId })
@@ -143,7 +146,8 @@ class CharacterSheetViewModel(
     private fun runThenReload(action: () -> String?) {
         viewModelScope.launch {
             val error = runCatching { withContext(ioDispatcher) { action() } }.getOrElse { UNEXPECTED_ERROR }
-            if (error == null) loadSheet() else _uiState.update { CharacterSheetUiState.Error(error) }
+            if (error != null) updateSuccess { it.copy(message = error) }
+            loadSheet()
         }
     }
 
