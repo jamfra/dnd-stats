@@ -27,8 +27,11 @@ SELECT COUNT(*) FROM log_entry WHERE id = ? AND character_id = ?;
 deleteById:
 DELETE FROM log_entry WHERE id = ? AND character_id = ?;
 
+selectUnsealed:
+SELECT id, session, build_version FROM log_entry WHERE character_id = ? AND snapshot_json IS NOT NULL;
+
 seal:
-UPDATE log_entry SET snapshot_json = NULL WHERE character_id = ? AND (session < ? OR build_version < ?);
+UPDATE log_entry SET snapshot_json = NULL WHERE id = ?;
 
 count:
 SELECT COUNT(*) FROM log_entry;

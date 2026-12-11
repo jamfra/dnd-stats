@@ -66,6 +66,9 @@ fun Character.restore(snapshot: PlaySnapshot): Character {
     return counted.withPlayState(snapshot.playState)
 }
 
+fun LogEntry.seals(session: Int, buildVersion: Int): Boolean =
+    session < this.session || buildVersion < this.buildVersion
+
 fun List<LogEntry>.undoable(character: Character): LogEntry? = lastOrNull()?.takeIf {
     it.snapshot != null && it.session == character.playState.session && it.buildVersion == character.buildVersion
 }

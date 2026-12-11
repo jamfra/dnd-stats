@@ -2,6 +2,7 @@ package com.dndstats.gateways
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.LogEntry
+import com.dndstats.domain.seals
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
 import kotlin.uuid.Uuid
@@ -38,7 +39,7 @@ class InMemoryCharacterStore : CharacterStore {
 
     override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean = atomically {
         val updated = update(id, character)
-        if (updated) logs[id] = log(id).map { it.sealedBefore(entry) } + entry
+        if (updated) logs[id] = log(id).map { it.sealedBy(entry) } + entry
         updated
     }
 
@@ -53,5 +54,4 @@ class InMemoryCharacterStore : CharacterStore {
     override fun <R> atomically(block: () -> R): R = locked(this, block)
 }
 
-internal fun LogEntry.sealedBefore(next: LogEntry): LogEntry =
-    if (session < next.session || buildVersion < next.buildVersion) copy(snapshot = null) else this
+private fun LogEntry.sealedBy(next: LogEntry): LogEntry = if (next.seals(session, buildVersion)) copy(snapshot = null) else this

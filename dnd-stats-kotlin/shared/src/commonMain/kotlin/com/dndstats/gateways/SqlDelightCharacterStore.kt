@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import com.dndstats.domain.Character
 import com.dndstats.domain.LogEntry
+import com.dndstats.domain.seals
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.gateways.db.Feature_record
 import com.dndstats.gateways.db.Item_record
@@ -147,7 +148,9 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
     override fun record(id: Uuid, character: Character, entry: LogEntry): Boolean = atomically {
         val updated = update(id, character)
         if (updated) {
-            logEntries.seal(id.toString(), entry.session.toLong(), entry.buildVersion.toLong())
+            logEntries.selectUnsealed(id.toString()).executeAsList()
+                .filter { entry.seals(it.session.toInt(), it.build_version.toInt()) }
+                .forEach { logEntries.seal(it.id) }
             val event = entry.event.encode()
             logEntries.insert(
                 id = entry.id.toString(),
