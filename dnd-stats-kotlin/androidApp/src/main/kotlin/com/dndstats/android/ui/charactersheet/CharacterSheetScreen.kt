@@ -102,8 +102,8 @@ fun CharacterSheetScreen(
         weapons = WeaponActions(
             onAdd = { openForms.openWeapon(null) },
             onEdit = { openForms.openWeapon(it) },
-            onEquip = viewModel::equip,
-            onUnequip = viewModel::unequip,
+            onEquip = viewModel.weapons::equip,
+            onUnequip = viewModel.weapons::unequip,
         ),
         features = FeatureActions(
             onAdd = { openForms.openFeature(null) },

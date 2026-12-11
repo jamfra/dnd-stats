@@ -247,7 +247,7 @@ class CharacterSheetViewModelTest {
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()
 
-        viewModel.equip(axeId)
+        viewModel.weapons.equip(axeId)
         advanceUntilIdle()
 
         val equipped = assertNotNull(assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.equipped)
@@ -264,10 +264,10 @@ class CharacterSheetViewModelTest {
         val axeId = addWeapon(id, "Axe")
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()
-        viewModel.equip(axeId)
+        viewModel.weapons.equip(axeId)
         advanceUntilIdle()
 
-        viewModel.unequip()
+        viewModel.weapons.unequip()
         advanceUntilIdle()
 
         assertNull(assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).sheet.equipped)
@@ -281,7 +281,7 @@ class CharacterSheetViewModelTest {
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()
 
-        viewModel.equip(Uuid.random())
+        viewModel.weapons.equip(Uuid.random())
         advanceUntilIdle()
 
         assertEquals("Weapon not found", viewModel.success().message)
@@ -507,7 +507,7 @@ class CharacterSheetViewModelTest {
         assertEquals(listOf(ActionEconomy.ACTION), sectionsOf(viewModel).map { it.economy })
         assertEquals(1, sectionsOf(viewModel).single().rows.size)
 
-        viewModel.equip(weaponId)
+        viewModel.weapons.equip(weaponId)
         val sections = sectionsOf(viewModel)
 
         assertEquals(listOf(ActionEconomy.ACTION, ActionEconomy.REACTION), sections.map { it.economy })

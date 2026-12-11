@@ -57,11 +57,6 @@ import com.dndstats.usecases.UnequipWeapon
 import com.dndstats.usecases.UseFeature
 import com.dndstats.usecases.UseItem
 
-/**
- * Manual dependency container following hexagonal architecture:
- * the presentation layer depends only on shared use cases.
- * Lives at application scope so all ViewModels share the same store.
- */
 class AppContainer(store: CharacterStore) {
     val listCharacters = ListCharacters(store)
     val createCharacter = CreateCharacter(store)
@@ -70,15 +65,14 @@ class AppContainer(store: CharacterStore) {
     val deleteCharacter = DeleteCharacter(store)
     val addWeapon = AddWeapon(store)
     val editWeapon = EditWeapon(store)
-    val deleteWeapon = DeleteWeapon(store)
-    val equipWeapon = EquipWeapon(store)
-    val unequipWeapon = UnequipWeapon(store)
     val previewAttack = PreviewAttack(store)
     val previewCharacter = PreviewCharacter()
+    private val useItem = UseItem(store)
+
     val sheet = SheetUseCases(
         getCharacterSheet,
         LogUseCases(GetLog(store), UndoLastEntry(store)),
-        GearUseCases(deleteWeapon, equipWeapon, unequipWeapon, UseItem(store), AdjustItemCount(store)),
+        GearUseCases(DeleteWeapon(store), EquipWeapon(store), UnequipWeapon(store), useItem, AdjustItemCount(store)),
         ConditionUseCases(
             AddCondition(store),
             RemoveCondition(store),
@@ -101,7 +95,7 @@ class AppContainer(store: CharacterStore) {
         Heal(store),
         GainTemporaryHitPoints(store),
         PreviewHitPoints(store),
-        UseItem(store),
+        useItem,
     )
     val itemForm =
         ItemFormUseCases(AddItem(store), EditItem(store), DeleteItem(store), PreviewItem(), getCharacterSheet)

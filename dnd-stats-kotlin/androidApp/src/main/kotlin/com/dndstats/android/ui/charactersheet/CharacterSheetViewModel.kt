@@ -4,15 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.dndstats.android.ui.UNEXPECTED_ERROR
-import com.dndstats.android.ui.WEAPON_NOT_FOUND
 import com.dndstats.android.ui.characterNotFound
-import com.dndstats.usecases.DeleteWeapon
-import com.dndstats.usecases.EquipWeapon
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetLog
 import com.dndstats.usecases.LogEvent
 import com.dndstats.usecases.UndoLastEntry
-import com.dndstats.usecases.UnequipWeapon
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -60,6 +56,8 @@ class CharacterSheetViewModel(
     )
 
     val combat: CombatActions = CombatController(useCases.combat, characterId, ::runThenReload)
+
+    val weapons: WeaponCommands = WeaponsController(useCases.gear, characterId, ::runThenReload)
 
     val items: ItemCommands = ItemsController(useCases.gear, characterId, ::runThenReload)
 
@@ -119,28 +117,7 @@ class CharacterSheetViewModel(
     fun confirmDeleteWeapon() {
         val weapon = (_uiState.value as? CharacterSheetUiState.Success)?.pendingDeleteWeapon ?: return
         updateSuccess { it.copy(pendingDeleteWeapon = null) }
-        runThenReload {
-            when (useCases.gear.deleteWeapon.execute(DeleteWeapon.Input(characterId, weapon.id))) {
-                DeleteWeapon.Output.Deleted -> null
-                DeleteWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
-                DeleteWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
-            }
-        }
-    }
-
-    fun equip(weaponId: Uuid) = runThenReload {
-        when (useCases.gear.equipWeapon.execute(EquipWeapon.Input(characterId, weaponId))) {
-            EquipWeapon.Output.Equipped -> null
-            EquipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
-            EquipWeapon.Output.WeaponNotFound -> WEAPON_NOT_FOUND
-        }
-    }
-
-    fun unequip() = runThenReload {
-        when (useCases.gear.unequipWeapon.execute(UnequipWeapon.Input(characterId))) {
-            UnequipWeapon.Output.Unequipped -> null
-            UnequipWeapon.Output.CharacterNotFound -> characterNotFound(characterId)
-        }
+        weapons.delete(weapon.id)
     }
 
     private fun runThenReload(action: () -> String?) {

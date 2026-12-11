@@ -101,8 +101,6 @@ class CharacterFormViewModel(
         }
     }
 
-    // ── Field updates ────────────────────────────────────────────────────────
-
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
     override fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
     override fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
@@ -129,8 +127,6 @@ class CharacterFormViewModel(
             _uiState.update { it.copy(preview = output) }
         }
     }
-
-    // ── Submit ───────────────────────────────────────────────────────────────
 
     override fun submit() {
         if (_uiState.value.isLoading) return
