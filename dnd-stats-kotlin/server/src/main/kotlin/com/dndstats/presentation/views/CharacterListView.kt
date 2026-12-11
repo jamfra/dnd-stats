@@ -1,5 +1,6 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.label
 import com.dndstats.usecases.ListCharacters
 import kotlinx.html.*
 
@@ -27,7 +28,7 @@ fun HTML.characterListPage(characters: List<ListCharacters.CharacterSummary>) {
 private fun UL.characterRow(character: ListCharacters.CharacterSummary) = li(classes = "row") {
     attributes["data-character-id"] = "${character.id}"
     a(href = "/character/${character.id}", classes = "name") { +character.name }
-    span(classes = "detail") { +"${character.species} ${character.characterClass} · Level ${character.level}" }
+    span(classes = "detail") { +"${character.species} ${character.characterClass.label()} · Level ${character.level}" }
     div(classes = "trailing") {
         span(classes = "num armour-class") { +"AC ${character.armourClass}" }
         span(classes = "num hit-points") { +"HP ${character.hitpoints}" }

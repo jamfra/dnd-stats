@@ -1,6 +1,7 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.ActionCost
+import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
@@ -20,6 +21,8 @@ enum class DamageTypeOption {
 }
 
 enum class WeaponAbilityOption { STRENGTH, DEXTERITY }
+
+enum class ClassOption { BARBARIAN, BARD, CLERIC, DRUID, FIGHTER, MONK, PALADIN, RANGER, ROGUE, SORCERER, WARLOCK, WIZARD }
 
 internal fun ActionCostOption.toDomain(): ActionCost = ActionCost.valueOf(name)
 
@@ -44,3 +47,7 @@ internal fun DamageType.toOption(): DamageTypeOption = DamageTypeOption.valueOf(
 internal fun WeaponAbilityOption.toDomain(): WeaponAbility = WeaponAbility.valueOf(name)
 
 internal fun WeaponAbility.toOption(): WeaponAbilityOption = WeaponAbilityOption.valueOf(name)
+
+internal fun ClassOption.toDomain(): CharacterClass = CharacterClass.valueOf(name)
+
+internal fun CharacterClass.toOption(): ClassOption = ClassOption.valueOf(name)

@@ -12,7 +12,7 @@ class CharacterDetailsTest {
     private fun validate(
         name: String = "Aria",
         species: String = "Elf",
-        characterClass: String = "Paladin",
+        characterClass: CharacterClass? = CharacterClass.PALADIN,
         level: Int = 1,
         abilityScores: Validated<AbilityScores, CharacterError> = validScores,
         armourClassOverride: Int? = null,
@@ -23,13 +23,8 @@ class CharacterDetailsTest {
         assertIs<Validated.Invalid<CharacterError>>(result).errors
 
     @Test
-    fun `valid input produces trimmed details with a parsed class`() {
-        val result = validate(
-            name = "  Aria ",
-            species = " Elf ",
-            characterClass = " paladin ",
-            armourClassOverride = 16
-        )
+    fun `valid input produces trimmed details`() {
+        val result = validate(name = "  Aria ", species = " Elf ", armourClassOverride = 16)
 
         assertEquals(
             CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, AbilityScores.default(), 16),
@@ -49,9 +44,9 @@ class CharacterDetailsTest {
         assertEquals(listOf(CharacterError.SpeciesTooLong(50)), errorsOf(validate(species = "a".repeat(51))))
 
     @Test
-    fun `rejects unknown class`() = assertEquals(
+    fun `requires a class`() = assertEquals(
         listOf(CharacterError.UnknownClass),
-        errorsOf(validate(characterClass = "Pirate"))
+        errorsOf(validate(characterClass = null))
     )
 
     @Test
@@ -79,7 +74,7 @@ class CharacterDetailsTest {
         val result = validate(
             name = "",
             species = "a".repeat(51),
-            characterClass = "",
+            characterClass = null,
             level = 25,
             abilityScores = Validated.Invalid(listOf(scoreError)),
             armourClassOverride = 35,

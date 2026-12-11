@@ -33,7 +33,7 @@ internal fun Character.toSheet(): CharacterSheet {
         name = info.name,
         species = info.species,
         level = info.level,
-        characterClass = info.characterClass.displayName,
+        characterClass = info.characterClass.toOption(),
         proficiencyBonus = proficiencyBonus(),
         abilityScores = abilityScores,
         hitpoints = hitpoints(),

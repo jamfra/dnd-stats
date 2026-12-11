@@ -5,6 +5,7 @@ import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.AddCondition
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.ListCharacters
@@ -57,7 +58,7 @@ class CharacterListViewModelTest {
                 CharacterInput(
                     name = name,
                     species = "Human",
-                    characterClass = "Fighter",
+                    characterClass = ClassOption.FIGHTER,
                     level = 5,
                     abilityScores = defaultScores()
                 )

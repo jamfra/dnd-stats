@@ -30,6 +30,7 @@ import com.dndstats.usecases.AbilityStat
 import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.ActiveConditions
 import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.EquippedWeapon
@@ -71,9 +72,9 @@ object SampleData {
     private val longswordId = id(11)
 
     val characters = listOf(
-        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", "Fighter", 5, 18, 44, 31, listOf("Poisoned")),
-        CharacterSummary(id(2), "Ilse Vantor", "Human", "Wizard", 3, 12, 14, 14),
-        CharacterSummary(id(3), "Pip Underbough", "Halfling", "Rogue", 4, 14, 27, 9),
+        CharacterSummary(id(1), "Brakka Stonehelm", "Dwarf", ClassOption.FIGHTER, 5, 18, 44, 31, listOf("Poisoned")),
+        CharacterSummary(id(2), "Ilse Vantor", "Human", ClassOption.WIZARD, 3, 12, 14, 14),
+        CharacterSummary(id(3), "Pip Underbough", "Halfling", ClassOption.ROGUE, 4, 14, 27, 9),
     )
 
     private val weapons = listOf(
@@ -86,7 +87,7 @@ object SampleData {
         name = "Brakka Stonehelm",
         species = "Dwarf",
         level = 5,
-        characterClass = "Fighter",
+        characterClass = ClassOption.FIGHTER,
         proficiencyBonus = 3,
         abilityScores = mapOf(
             "strength" to AbilityStat(16, 3, 6, true),
@@ -135,14 +136,14 @@ object SampleData {
         hitpoints = 44,
         proficiencyBonus = 3,
         hitDie = 10,
-        savingThrowProficiencies = listOf("Strength", "Constitution"),
+        savingThrowProficiencies = listOf(AbilityOption.STRENGTH, AbilityOption.CONSTITUTION),
         errors = emptyList(),
     )
 
     val characterFormOverrideOn = CharacterFormUiState(
         name = "Brakka Stonehelm",
         species = "Dwarf",
-        characterClass = "Fighter",
+        characterClass = ClassOption.FIGHTER,
         level = "5",
         abilityScores = mapOf(
             Ability.STRENGTH to "16",
@@ -248,7 +249,7 @@ object SampleData {
         name = "Ilse Vantor",
         species = "Human",
         level = 3,
-        characterClass = "Wizard",
+        characterClass = ClassOption.WIZARD,
         proficiencyBonus = 2,
         abilityScores = brakka.abilityScores,
         hitpoints = 14,
@@ -338,7 +339,7 @@ object SampleData {
     val characterFormActions = object : CharacterFormActions {
         override fun onNameChange(value: String) = Unit
         override fun onSpeciesChange(value: String) = Unit
-        override fun onClassChange(value: String) = Unit
+        override fun onClassChange(value: ClassOption) = Unit
         override fun onLevelChange(value: String) = Unit
         override fun onSpeedChange(value: String) = Unit
         override fun incrementLevel() = Unit

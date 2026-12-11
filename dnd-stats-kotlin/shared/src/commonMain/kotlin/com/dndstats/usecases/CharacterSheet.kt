@@ -6,7 +6,7 @@ data class CharacterSheet(
     val name: String,
     val species: String,
     val level: Int,
-    val characterClass: String,
+    val characterClass: ClassOption,
     val proficiencyBonus: Int,
     val abilityScores: Map<String, AbilityStat>,
     val hitpoints: Int,

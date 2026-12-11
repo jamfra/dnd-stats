@@ -2,6 +2,7 @@ package com.dndstats.integration
 
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.SetMovement
@@ -19,7 +20,7 @@ class PlayUndoIntegrationTest {
     private val store = InMemoryCharacterStore()
     private val scores = CharacterInput.AbilityScoreInput(15, 13, 14, 10, 12, 8)
     private val id = assertIs<CreateCharacter.Output.Created>(
-        CreateCharacter(store).execute(CreateCharacter.Input(CharacterInput("Aria", "Human", "Paladin", 1, scores))),
+        CreateCharacter(store).execute(CreateCharacter.Input(CharacterInput("Aria", "Human", ClassOption.PALADIN, 1, scores))),
     ).id
 
     private fun sheet() = assertIs<GetCharacterSheet.Output.Found>(GetCharacterSheet(store).execute(GetCharacterSheet.Input(id))).sheet

@@ -41,7 +41,7 @@ class EditCharacterTest {
         character = CharacterInput(
             name = "Aria the Valiant",
             species = "Elf",
-            characterClass = "Paladin",
+            characterClass = ClassOption.PALADIN,
             level = 5,
             abilityScores = CharacterInput.AbilityScoreInput(16, 14, 14, 10, 12, 16),
             armourClassOverride = 18,

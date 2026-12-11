@@ -1,13 +1,6 @@
 package com.dndstats.domain
 
-enum class ScoreName(val displayName: String) {
-    STRENGTH("Strength"),
-    DEXTERITY("Dexterity"),
-    CONSTITUTION("Constitution"),
-    INTELLIGENCE("Intelligence"),
-    WISDOM("Wisdom"),
-    CHARISMA("Charisma"),
-}
+enum class ScoreName { STRENGTH, DEXTERITY, CONSTITUTION, INTELLIGENCE, WISDOM, CHARISMA }
 
 data class ScoreResult(val score: Int, val modifier: Int)
 

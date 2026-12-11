@@ -1,6 +1,7 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.ActionCost
+import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
@@ -19,6 +20,7 @@ class OptionsTest {
         assertEquals(ScoreName.entries.map { it.name }, AbilityOption.entries.map { it.name })
         assertEquals(DamageType.entries.map { it.name }, DamageTypeOption.entries.map { it.name })
         assertEquals(WeaponAbility.entries.map { it.name }, WeaponAbilityOption.entries.map { it.name })
+        assertEquals(CharacterClass.entries.map { it.name }, ClassOption.entries.map { it.name })
     }
 
     @Test
@@ -29,5 +31,6 @@ class OptionsTest {
         AbilityOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         DamageTypeOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         WeaponAbilityOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
+        ClassOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
     }
 }

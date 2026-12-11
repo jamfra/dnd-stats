@@ -2,6 +2,7 @@ package com.dndstats.android.ui
 
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.RechargeOption
 import com.dndstats.usecases.UsesOption
@@ -40,3 +41,5 @@ fun WeaponAbilityOption.label(): String = when (this) {
     WeaponAbilityOption.STRENGTH -> "Strength"
     WeaponAbilityOption.DEXTERITY -> "Dexterity"
 }
+
+fun ClassOption.label(): String = name.lowercase().replaceFirstChar { it.uppercase() }

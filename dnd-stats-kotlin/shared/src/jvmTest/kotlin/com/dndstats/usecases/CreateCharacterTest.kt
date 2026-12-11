@@ -46,7 +46,7 @@ class CreateCharacterTest {
     @Test
     fun `reports invalid input without saving`() {
         val result = createCharacter.execute(
-            CreateCharacter.Input(validCharacterInput.copy(name = "", characterClass = "None"))
+            CreateCharacter.Input(validCharacterInput.copy(name = "", characterClass = null))
         )
 
         assertEquals(

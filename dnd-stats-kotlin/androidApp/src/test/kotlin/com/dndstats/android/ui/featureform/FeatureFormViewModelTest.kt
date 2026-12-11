@@ -8,6 +8,7 @@ import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddFeature
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteFeature
 import com.dndstats.usecases.EditFeature
@@ -45,7 +46,7 @@ class FeatureFormViewModelTest {
         Dispatchers.setMain(testDispatcher)
         store = InMemoryCharacterStore()
         characterId = CreateCharacter(store).execute(
-            CreateCharacter.Input(CharacterInput("Brakka", "Dwarf", "Fighter", 5, CharacterInput.AbilityScoreInput(16, 12, 15, 10, 13, 8)))
+            CreateCharacter.Input(CharacterInput("Brakka", "Dwarf", ClassOption.FIGHTER, 5, CharacterInput.AbilityScoreInput(16, 12, 15, 10, 13, 8)))
         ).id
     }
 

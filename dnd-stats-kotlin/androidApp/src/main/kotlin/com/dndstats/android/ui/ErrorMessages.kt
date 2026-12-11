@@ -1,7 +1,7 @@
 package com.dndstats.android.ui
 
-import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterInputError
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.ConditionInputError
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.FeatureInputError
@@ -33,7 +33,7 @@ fun CharacterInputError.message(): String = when (this) {
     CharacterInputError.NameRequired -> "Name is required"
     is CharacterInputError.NameTooLong -> "Name must be $max characters or fewer"
     is CharacterInputError.SpeciesTooLong -> "Species must be $max characters or fewer"
-    CharacterInputError.UnknownClass -> "Class must be one of the ${CharacterInput.AVAILABLE_CLASSES.size} classes"
+    CharacterInputError.UnknownClass -> "Class must be one of the ${ClassOption.entries.size} classes"
     is CharacterInputError.LevelOutOfRange -> "Level must be between ${range.first} and ${range.last}"
     is CharacterInputError.AbilityScoreOutOfRange ->
         "${ability.replaceFirstChar { it.uppercase() }} must be between ${range.first} and ${range.last}"

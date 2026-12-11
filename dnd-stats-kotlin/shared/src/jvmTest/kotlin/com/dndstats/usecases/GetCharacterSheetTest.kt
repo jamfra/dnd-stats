@@ -41,7 +41,7 @@ class GetCharacterSheetTest {
                 name = "test",
                 species = "human",
                 level = 1,
-                characterClass = "Paladin",
+                characterClass = ClassOption.PALADIN,
                 proficiencyBonus = 2,
                 abilityScores = mapOf(
                     "strength" to AbilityStat(15, 2, 2, false),

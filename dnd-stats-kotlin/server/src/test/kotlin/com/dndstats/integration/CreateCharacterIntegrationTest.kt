@@ -6,6 +6,7 @@ import com.dndstats.presentation.configureRouting
 import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import io.ktor.client.request.*
 import io.ktor.client.statement.*
@@ -156,7 +157,7 @@ class CreateCharacterIntegrationTest {
                 CharacterInput(
                     name = "test",
                     species = "human",
-                    characterClass = "paladin",
+                    characterClass = ClassOption.PALADIN,
                     level = 1,
                     abilityScores = CharacterInput.AbilityScoreInput(15, 8, 13, 10, 12, 14),
                 ),

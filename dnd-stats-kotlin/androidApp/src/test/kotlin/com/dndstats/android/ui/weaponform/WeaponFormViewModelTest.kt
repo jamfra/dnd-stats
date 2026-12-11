@@ -6,6 +6,7 @@ import com.dndstats.android.ui.weaponId
 import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.EditWeapon
@@ -44,7 +45,7 @@ class WeaponFormViewModelTest {
         Dispatchers.setMain(testDispatcher)
         store = InMemoryCharacterStore()
         characterId = CreateCharacter(store).execute(
-            CreateCharacter.Input(CharacterInput("Aria", "Elf", "Ranger", 2, CharacterInput.AbilityScoreInput(10, 16, 12, 10, 14, 8)))
+            CreateCharacter.Input(CharacterInput("Aria", "Elf", ClassOption.RANGER, 2, CharacterInput.AbilityScoreInput(10, 16, 12, 10, 14, 8)))
         ).id
     }
 

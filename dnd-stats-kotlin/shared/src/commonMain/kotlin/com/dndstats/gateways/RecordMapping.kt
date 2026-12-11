@@ -36,7 +36,7 @@ internal fun Character.toRow(): Character_record {
         id = "",
         name = info.name,
         species = info.species,
-        character_class = info.characterClass.displayName,
+        character_class = info.characterClass.toRecord(),
         level = info.level.toLong(),
         strength = info.abilityScores.strength.toLong(),
         dexterity = info.abilityScores.dexterity.toLong(),
@@ -100,7 +100,7 @@ private fun Character_record.combat(): Combat? =
 private fun Character_record.details() = CharacterDetails(
     name = name,
     species = species,
-    characterClass = CharacterClass.from(character_class) ?: error("Unknown character class in database: $character_class"),
+    characterClass = characterClass(character_class),
     level = level.toInt(),
     abilityScores = AbilityScores(
         strength = strength.toInt(),
@@ -188,3 +188,8 @@ private fun Item_record.toDomain() = Item(
         Healing(it.toInt(), checkNotNull(healing_die_size).toInt(), checkNotNull(healing_bonus).toInt())
     },
 )
+
+private fun CharacterClass.toRecord(): String = name.lowercase().replaceFirstChar { it.uppercase() }
+
+private fun characterClass(record: String): CharacterClass =
+    CharacterClass.entries.firstOrNull { it.toRecord() == record } ?: error("Unknown character class in database: $record")

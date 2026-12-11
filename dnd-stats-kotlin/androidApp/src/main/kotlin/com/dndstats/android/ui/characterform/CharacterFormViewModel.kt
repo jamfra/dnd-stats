@@ -8,6 +8,7 @@ import com.dndstats.android.ui.characterNotFound
 import com.dndstats.android.ui.message
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterSheet
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
@@ -47,7 +48,7 @@ private val DEFAULT_ABILITY_SCORES = mapOf(
 data class CharacterFormUiState(
     val name: String = "",
     val species: String = "",
-    val characterClass: String = "",
+    val characterClass: ClassOption? = null,
     val level: String = "1",
     val abilityScores: Map<Ability, String> = DEFAULT_ABILITY_SCORES,
     val armourClassOverride: String = "",
@@ -104,7 +105,7 @@ class CharacterFormViewModel(
 
     override fun onNameChange(value: String) = edit { it.copy(name = value) }
     override fun onSpeciesChange(value: String) = edit { it.copy(species = value) }
-    override fun onClassChange(value: String) = edit { it.copy(characterClass = value) }
+    override fun onClassChange(value: ClassOption) = edit { it.copy(characterClass = value) }
     override fun onLevelChange(value: String) = edit { it.copy(level = value) }
     override fun onSpeedChange(value: String) = edit { it.copy(speed = value) }
     override fun incrementLevel() = edit { it.copy(level = it.steppedLevel(1)) }

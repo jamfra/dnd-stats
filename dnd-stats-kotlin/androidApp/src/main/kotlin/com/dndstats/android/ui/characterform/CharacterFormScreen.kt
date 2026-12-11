@@ -30,7 +30,9 @@ import com.dndstats.android.ui.components.SectionHeader
 import com.dndstats.android.ui.components.Stepper
 import com.dndstats.android.ui.components.ValidationErrors
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.label
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.PreviewCharacter
 import kotlin.uuid.Uuid
 
@@ -100,7 +102,12 @@ private fun CharacterDetailsFields(uiState: CharacterFormUiState, actions: Chara
         )
     }
     Column {
-        OptionDropdown("Class", uiState.characterClass, CharacterInput.AVAILABLE_CLASSES, actions::onClassChange)
+        OptionDropdown(
+            "Class",
+            uiState.characterClass?.label().orEmpty(),
+            ClassOption.entries.map { it.label() },
+            { label -> actions.onClassChange(ClassOption.entries.first { it.label() == label }) },
+        )
         uiState.preview?.classHint()?.let { Hint(it) }
     }
 }
@@ -162,6 +169,6 @@ private fun Hint(text: String) {
 
 private fun PreviewCharacter.Output.classHint(): String? {
     val die = hitDie ?: return null
-    val saves = savingThrowProficiencies.joinToString(" and ") { it.take(ABILITY_ABBREVIATION).uppercase() }
+    val saves = savingThrowProficiencies.joinToString(" and ") { it.label().take(ABILITY_ABBREVIATION).uppercase() }
     return "d$die hit die · $saves saves"
 }

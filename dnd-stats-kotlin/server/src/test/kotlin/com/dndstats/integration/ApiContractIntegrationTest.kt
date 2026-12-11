@@ -7,6 +7,7 @@ import com.dndstats.presentation.configureSerialization
 import com.dndstats.presentation.configureStatusPages
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.WeaponAbilityOption
@@ -28,7 +29,7 @@ class ApiContractIntegrationTest {
     private val characterId = (
         useCases.createCharacter.execute(
             CreateCharacter.Input(
-                CharacterInput("Aria", "Elf", "Paladin", 3, CharacterInput.AbilityScoreInput(16, 12, 14, 8, 10, 15), 18),
+                CharacterInput("Aria", "Elf", ClassOption.PALADIN, 3, CharacterInput.AbilityScoreInput(16, 12, 14, 8, 10, 15), 18),
             ),
         ) as CreateCharacter.Output.Created
         ).id

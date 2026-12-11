@@ -24,6 +24,7 @@ import com.dndstats.android.ui.components.LedgerOutlinedButton
 import com.dndstats.android.ui.components.Vital
 import com.dndstats.android.ui.components.ruleBelow
 import com.dndstats.android.ui.components.signed
+import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.CharacterSheet
 
@@ -33,7 +34,7 @@ fun SheetHeader(sheet: CharacterSheet, actions: SheetActions, modifier: Modifier
         Column {
             Text(sheet.name, style = MaterialTheme.typography.headlineSmall)
             Text(
-                "${sheet.species} ${sheet.characterClass} · Level ${sheet.level}",
+                "${sheet.species} ${sheet.characterClass.label()} · Level ${sheet.level}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

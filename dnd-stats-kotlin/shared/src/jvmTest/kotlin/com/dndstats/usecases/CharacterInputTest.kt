@@ -12,7 +12,7 @@ class CharacterInputTest {
     @Test
     fun `maps each ability score to the matching score`() {
         val input = validCharacterInput.copy(
-            characterClass = "wizard",
+            characterClass = ClassOption.WIZARD,
             armourClassOverride = 17,
             speed = 25,
             abilityScores = CharacterInput.AbilityScoreInput(1, 2, 3, 4, 5, 6),
@@ -31,7 +31,7 @@ class CharacterInputTest {
         val input = CharacterInput(
             name = "",
             species = "a".repeat(51),
-            characterClass = "Pirate",
+            characterClass = null,
             level = 25,
             abilityScores = CharacterInput.AbilityScoreInput(0, 10, 10, 10, 10, 35),
             armourClassOverride = 31,
@@ -53,11 +53,5 @@ class CharacterInputTest {
             ),
             input.toDetails(),
         )
-    }
-
-    @Test
-    fun `lists the twelve classes by display name`() {
-        assertEquals(CharacterClass.entries.map { it.displayName }, CharacterInput.AVAILABLE_CLASSES)
-        assertEquals(12, CharacterInput.AVAILABLE_CLASSES.size)
     }
 }

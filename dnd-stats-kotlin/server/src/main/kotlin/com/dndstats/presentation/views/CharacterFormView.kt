@@ -1,6 +1,8 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.label
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.PreviewCharacter
 import kotlinx.html.*
 import kotlin.uuid.Uuid
@@ -41,6 +43,7 @@ fun HTML.characterEditFormPage(
 )
 
 private const val ABILITY_ABBREVIATION_LENGTH = 3
+private val CLASSES = ClassOption.entries.map { it.label() }
 
 private data class FormPage(val title: String, val backHref: String, val backText: String, val action: String, val submitLabel: String)
 
@@ -55,7 +58,7 @@ private fun HTML.characterPage(formPage: FormPage, values: CharacterFormValues, 
                 textField("species", "Species", values.species, CharacterInput.MAX_SPECIES_LENGTH)
             }
             div(classes = "field-row") {
-                selectField("characterClass", "Class", CharacterInput.AVAILABLE_CLASSES, values.characterClass, "Select a class") {
+                selectField("characterClass", "Class", CLASSES, values.characterClass, "Select a class") {
                     preview("class", preview?.classHint())
                 }
                 numberField("level", "Level", values.level, CharacterInput.LEVEL_RANGE)
@@ -111,6 +114,6 @@ private fun P.derivedValue(label: String, key: String, value: String) = span {
 
 private fun PreviewCharacter.Output.classHint(): String? {
     val die = hitDie ?: return null
-    val saves = savingThrowProficiencies.joinToString(" and ") { it.take(ABILITY_ABBREVIATION_LENGTH).uppercase() }
+    val saves = savingThrowProficiencies.joinToString(" and ") { it.label().take(ABILITY_ABBREVIATION_LENGTH).uppercase() }
     return "d$die hit die · $saves saves"
 }

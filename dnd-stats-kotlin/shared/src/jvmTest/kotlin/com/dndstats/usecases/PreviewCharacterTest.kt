@@ -11,7 +11,7 @@ class PreviewCharacterTest {
     private val brakka = CharacterInput(
         name = "Brakka",
         species = "Dwarf",
-        characterClass = "Fighter",
+        characterClass = ClassOption.FIGHTER,
         level = 5,
         abilityScores = CharacterInput.AbilityScoreInput(16, 12, 15, 10, 13, 8),
     )
@@ -40,7 +40,7 @@ class PreviewCharacterTest {
                 hitpoints = 44,
                 proficiencyBonus = 3,
                 hitDie = 10,
-                savingThrowProficiencies = listOf("Strength", "Constitution"),
+                savingThrowProficiencies = listOf(AbilityOption.STRENGTH, AbilityOption.CONSTITUTION),
                 errors = emptyList(),
             ),
             result,
@@ -65,11 +65,11 @@ class PreviewCharacterTest {
 
     @Test
     fun `leaves class-dependent values empty for an unknown class`() {
-        val result = preview(brakka.copy(characterClass = "Necromancer"))
+        val result = preview(brakka.copy(characterClass = null))
 
         assertNull(result.hitpoints)
         assertNull(result.hitDie)
-        assertEquals(emptyList<String>(), result.savingThrowProficiencies)
+        assertEquals(emptyList<AbilityOption>(), result.savingThrowProficiencies)
         assertEquals(3, result.proficiencyBonus)
         assertEquals(11, result.calculatedArmourClass)
         assertEquals(listOf(CharacterInputError.UnknownClass), result.errors)

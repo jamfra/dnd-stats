@@ -32,6 +32,7 @@ import com.dndstats.android.ui.components.Label
 import com.dndstats.android.ui.components.LedgerButton
 import com.dndstats.android.ui.components.LedgerChip
 import com.dndstats.android.ui.components.LedgerRow
+import com.dndstats.android.ui.label
 import com.dndstats.android.ui.theme.LedgerText
 import com.dndstats.usecases.ListCharacters
 import kotlin.uuid.Uuid
@@ -133,7 +134,7 @@ private fun CharacterList(
         items(characters, key = { it.id.toString() }) { character ->
             LedgerRow(
                 title = character.name,
-                detail = "${character.species} ${character.characterClass} · Lv ${character.level}",
+                detail = "${character.species} ${character.characterClass.label()} · Lv ${character.level}",
                 onClick = { onNavigateToSheet(character.id) },
                 onLongClick = { onDelete(character.id) },
                 onLongClickLabel = "Delete",

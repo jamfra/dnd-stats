@@ -3,7 +3,9 @@ package com.dndstats.android.ui.characterform
 import com.dndstats.android.ui.IoDispatcherGuard
 import com.dndstats.android.ui.id
 import com.dndstats.gateways.InMemoryCharacterStore
+import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.EditCharacter
 import com.dndstats.usecases.GetCharacterSheet
@@ -61,12 +63,12 @@ class CharacterFormViewModelTest {
     private fun CharacterFormViewModel.fillValidForm(
         name: String = "Bilbo",
         species: String = "Hobbit",
-        characterClass: String = "Rogue",
+        characterClass: ClassOption? = ClassOption.ROGUE,
         level: String = "4",
     ) {
         onNameChange(name)
         onSpeciesChange(species)
-        onClassChange(characterClass)
+        characterClass?.let(::onClassChange)
         onLevelChange(level)
         onAbilityScoreChange(Ability.STRENGTH, "10")
         onAbilityScoreChange(Ability.DEXTERITY, "16")
@@ -84,7 +86,7 @@ class CharacterFormViewModelTest {
 
         val preview = assertNotNull(viewModel.uiState.value.preview)
         assertEquals(8, preview.hitDie)
-        assertEquals(listOf("Dexterity", "Intelligence"), preview.savingThrowProficiencies)
+        assertEquals(listOf(AbilityOption.DEXTERITY, AbilityOption.INTELLIGENCE), preview.savingThrowProficiencies)
         assertEquals(3, preview.modifiers["dexterity"])
         assertEquals(13, preview.calculatedArmourClass)
         assertEquals(27, preview.hitpoints)
@@ -100,8 +102,7 @@ class CharacterFormViewModelTest {
     @Test
     fun `hints keep the valid parts while other input is invalid`() = runTest {
         val viewModel = buildViewModel()
-        viewModel.fillValidForm()
-        viewModel.onClassChange("")
+        viewModel.fillValidForm(characterClass = null)
         advanceUntilIdle()
 
         val preview = assertNotNull(viewModel.uiState.value.preview)
@@ -181,7 +182,7 @@ class CharacterFormViewModelTest {
     @Test
     fun `submit with invalid class produces validation error`() = runTest {
         val viewModel = buildViewModel()
-        viewModel.fillValidForm(characterClass = "Jedi")
+        viewModel.fillValidForm(characterClass = null)
         viewModel.submit()
         advanceUntilIdle()
 
@@ -210,7 +211,7 @@ class CharacterFormViewModelTest {
                 CharacterInput(
                     name = "Sauron",
                     species = "Maia",
-                    characterClass = "Warlock",
+                    characterClass = ClassOption.WARLOCK,
                     level = 20,
                     abilityScores = CharacterInput.AbilityScoreInput(20, 14, 20, 20, 16, 20)
                 )
@@ -220,7 +221,7 @@ class CharacterFormViewModelTest {
 
         val viewModel = buildViewModel(editId = id)
         advanceUntilIdle()
-        viewModel.fillValidForm(name = "Reformed Sauron", characterClass = "Warlock", level = "19")
+        viewModel.fillValidForm(name = "Reformed Sauron", characterClass = ClassOption.WARLOCK, level = "19")
         viewModel.submit()
         advanceUntilIdle()
 
@@ -234,7 +235,7 @@ class CharacterFormViewModelTest {
         val viewModel = buildViewModel()
         viewModel.onNameChange("Gimli")
         viewModel.onSpeciesChange("Dwarf")
-        viewModel.onClassChange("Fighter")
+        viewModel.onClassChange(ClassOption.FIGHTER)
         viewModel.onLevelChange("7")
         viewModel.onAbilityScoreChange(Ability.STRENGTH, "18")
         viewModel.onArmourClassOverrideChange("15")
@@ -242,7 +243,7 @@ class CharacterFormViewModelTest {
         val state = viewModel.uiState.value
         assertEquals("Gimli", state.name)
         assertEquals("Dwarf", state.species)
-        assertEquals("Fighter", state.characterClass)
+        assertEquals(ClassOption.FIGHTER, state.characterClass)
         assertEquals("7", state.level)
         assertEquals("18", state.abilityScores[Ability.STRENGTH])
         assertEquals("15", state.armourClassOverride)
@@ -255,7 +256,7 @@ class CharacterFormViewModelTest {
                 CharacterInput(
                     name = "Legolas",
                     species = "Elf",
-                    characterClass = "Ranger",
+                    characterClass = ClassOption.RANGER,
                     level = 6,
                     abilityScores = CharacterInput.AbilityScoreInput(11, 18, 12, 13, 15, 9)
                 )
@@ -267,7 +268,7 @@ class CharacterFormViewModelTest {
                 character = CharacterInput(
                     name = "Legolas",
                     species = "Elf",
-                    characterClass = "Ranger",
+                    characterClass = ClassOption.RANGER,
                     level = 6,
                     abilityScores = CharacterInput.AbilityScoreInput(11, 18, 12, 13, 15, 9),
                     armourClassOverride = 17
@@ -283,7 +284,7 @@ class CharacterFormViewModelTest {
         assertFalse(state.isLoading)
         assertEquals("Legolas", state.name)
         assertEquals("Elf", state.species)
-        assertEquals("Ranger", state.characterClass)
+        assertEquals(ClassOption.RANGER, state.characterClass)
         assertEquals("6", state.level)
         assertEquals("11", state.abilityScores[Ability.STRENGTH])
         assertEquals("18", state.abilityScores[Ability.DEXTERITY])
@@ -315,7 +316,7 @@ class CharacterFormViewModelTest {
                 CharacterInput(
                     "Gandalf",
                     "Maia",
-                    "Wizard",
+                    ClassOption.WIZARD,
                     20,
                     CharacterInput.AbilityScoreInput(10, 12, 14, 20, 18, 16)
                 )
@@ -400,7 +401,7 @@ class CharacterFormViewModelTest {
     fun `edit mode pre-fills the speed`() = runTest {
         val id = createCharacter.execute(
             CreateCharacter.Input(
-                CharacterInput("Pip", "Halfling", "Rogue", 4, CharacterInput.AbilityScoreInput(8, 16, 12, 13, 10, 14), speed = 25)
+                CharacterInput("Pip", "Halfling", ClassOption.ROGUE, 4, CharacterInput.AbilityScoreInput(8, 16, 12, 13, 10, 14), speed = 25)
             )
         ).id
 

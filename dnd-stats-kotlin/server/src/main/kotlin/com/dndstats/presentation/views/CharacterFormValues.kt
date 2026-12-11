@@ -1,5 +1,7 @@
 package com.dndstats.presentation.views
 
+import com.dndstats.presentation.classOption
+import com.dndstats.presentation.label
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterSheet
 import io.ktor.http.*
@@ -26,7 +28,7 @@ data class CharacterFormValues(
         fun from(sheet: CharacterSheet) = CharacterFormValues(
             name = sheet.name,
             species = sheet.species,
-            characterClass = sheet.characterClass,
+            characterClass = sheet.characterClass.label(),
             level = sheet.level.toString(),
             abilityScores = ABILITY_SCORES.keys.associateWith { sheet.abilityScores[it]?.score?.toString().orEmpty() },
             armourClassOverride = sheet.armourClassOverride?.toString().orEmpty(),
@@ -49,7 +51,7 @@ data class CharacterFormValues(
         return CharacterInput(
             name = name,
             species = species,
-            characterClass = characterClass,
+            characterClass = classOption(characterClass),
             level = level.toIntOrNull() ?: 0,
             abilityScores = CharacterInput.AbilityScoreInput(
                 strength = score("strength"),

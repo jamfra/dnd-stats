@@ -6,6 +6,7 @@ import com.dndstats.gateways.InMemoryCharacterStore
 import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.GainTemporaryHitPoints
 import com.dndstats.usecases.GetCharacterSheet
@@ -46,7 +47,7 @@ class HitPointFormViewModelTest {
         Dispatchers.setMain(testDispatcher)
         store = InMemoryCharacterStore()
         characterId = CreateCharacter(store).execute(
-            CreateCharacter.Input(CharacterInput("Aria", "Human", "Paladin", 1, CharacterInput.AbilityScoreInput(15, 8, 13, 10, 12, 14)))
+            CreateCharacter.Input(CharacterInput("Aria", "Human", ClassOption.PALADIN, 1, CharacterInput.AbilityScoreInput(15, 8, 13, 10, 12, 14)))
         ).id
     }
 

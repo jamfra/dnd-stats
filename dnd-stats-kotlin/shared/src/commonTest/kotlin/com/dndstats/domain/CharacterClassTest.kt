@@ -2,17 +2,8 @@ package com.dndstats.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 
 class CharacterClassTest {
-
-    @Test
-    fun `resolves class case-insensitively`() {
-        assertEquals(CharacterClass.PALADIN, CharacterClass.from("paladin"))
-        assertEquals(CharacterClass.PALADIN, CharacterClass.from("Paladin"))
-        assertEquals(CharacterClass.PALADIN, CharacterClass.from("PALADIN"))
-        assertNull(CharacterClass.from("unknown"))
-    }
 
     @Test
     fun `has correct hit die and saving throws for all 12 classes`() {

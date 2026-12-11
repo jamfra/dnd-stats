@@ -1,7 +1,6 @@
 package com.dndstats.usecases
 
 import com.dndstats.domain.AbilityScores
-import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.Validated
@@ -10,7 +9,7 @@ import com.dndstats.domain.mapErrors
 data class CharacterInput(
     val name: String,
     val species: String,
-    val characterClass: String,
+    val characterClass: ClassOption?,
     val level: Int,
     val abilityScores: AbilityScoreInput,
     val armourClassOverride: Int? = null,
@@ -26,7 +25,6 @@ data class CharacterInput(
     )
 
     companion object {
-        val AVAILABLE_CLASSES: List<String> = CharacterClass.entries.map { it.displayName }
         val MAX_NAME_LENGTH: Int = CharacterDetails.MAX_NAME_LENGTH
         val MAX_SPECIES_LENGTH: Int = CharacterDetails.MAX_SPECIES_LENGTH
         val LEVEL_RANGE: IntRange = CharacterDetails.LEVEL_RANGE
@@ -48,7 +46,7 @@ data class CharacterInput(
 
     internal fun toDetails(): Validated<CharacterDetails, CharacterInputError> {
         val scores = AbilityScores.validate(scoresByName())
-        return CharacterDetails.validate(name, species, characterClass, level, scores, armourClassOverride, speed)
+        return CharacterDetails.validate(name, species, characterClass?.toDomain(), level, scores, armourClassOverride, speed)
             .mapErrors { it.toInputError() }
     }
 }

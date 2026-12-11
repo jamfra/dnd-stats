@@ -8,6 +8,7 @@ import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterStore
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.GetCharacterSheet
 import com.dndstats.usecases.GetLog
@@ -65,7 +66,7 @@ class ConcurrentPlayIntegrationTest {
 
     private fun characterWithEmptyItem(store: CharacterStore): Pair<Uuid, Uuid> {
         val scores = CharacterInput.AbilityScoreInput(15, 13, 14, 10, 12, 8)
-        val input = CharacterInput("Aria", "Human", "Paladin", 1, scores)
+        val input = CharacterInput("Aria", "Human", ClassOption.PALADIN, 1, scores)
         val characterId = assertIs<CreateCharacter.Output.Created>(CreateCharacter(store).execute(CreateCharacter.Input(input))).id
         val item = ItemInput("Arrow", 0, null, null, 4, 0)
         val itemId = assertIs<AddItem.Output.Added>(AddItem(store).execute(AddItem.Input(characterId, item))).itemId

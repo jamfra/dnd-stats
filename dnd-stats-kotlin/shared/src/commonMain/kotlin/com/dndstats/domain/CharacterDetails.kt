@@ -27,7 +27,7 @@ data class CharacterDetails(
         fun validate(
             name: String,
             species: String,
-            characterClass: String,
+            characterClass: CharacterClass?,
             level: Int,
             abilityScores: Validated<AbilityScores, CharacterError>,
             armourClassOverride: Int? = null,
@@ -35,7 +35,7 @@ data class CharacterDetails(
         ): Validated<CharacterDetails, CharacterError> {
             val trimmedName = name.trim()
             val trimmedSpecies = species.trim()
-            val parsedClass = CharacterClass.from(characterClass.trim())
+            val parsedClass = characterClass
             val errors = buildList {
                 addAll(nameErrors(trimmedName))
                 addAll(speciesErrors(trimmedSpecies))

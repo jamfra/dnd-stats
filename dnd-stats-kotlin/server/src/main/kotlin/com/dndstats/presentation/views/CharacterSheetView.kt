@@ -36,7 +36,7 @@ fun HTML.characterSheetPage(sheet: CharacterSheet) =
 private fun FlowContent.sheetHeader(sheet: CharacterSheet) = header(classes = "sheet-header") {
     div(classes = "ident") {
         h1 { +sheet.name }
-        p(classes = "subtitle") { +"${sheet.species} ${sheet.characterClass} · Level ${sheet.level}" }
+        p(classes = "subtitle") { +"${sheet.species} ${sheet.characterClass.label()} · Level ${sheet.level}" }
     }
     div(classes = "vitals") {
         vital("armour-class", "Armour class", "${sheet.armourClass}")

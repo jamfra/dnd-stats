@@ -14,6 +14,7 @@ import com.dndstats.usecases.AddItem
 import com.dndstats.usecases.AddWeapon
 import com.dndstats.usecases.AdjustItemCount
 import com.dndstats.usecases.CharacterInput
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CombatState
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DamageTypeOption
@@ -126,7 +127,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `loadSheet populates Success state for existing character`() = runTest {
         val output = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         )
         val viewModel =
             sheetViewModel(output.id)
@@ -136,7 +137,7 @@ class CharacterSheetViewModelTest {
         assertIs<CharacterSheetUiState.Success>(state)
         assertEquals("Thorin", state.sheet.name)
         assertEquals("Dwarf", state.sheet.species)
-        assertEquals("Fighter", state.sheet.characterClass)
+        assertEquals(ClassOption.FIGHTER, state.sheet.characterClass)
         assertEquals(3, state.sheet.level)
     }
 
@@ -156,7 +157,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `sheet lists the character's weapons`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         addWeapon(id, "Axe")
         addWeapon(id, "Hammer")
@@ -172,7 +173,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `sheet state carries each weapon's attack and damage bonus`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         addWeapon(id, "Axe")
 
@@ -187,7 +188,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `loadSheet picks up changes made elsewhere`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         val viewModel =
             sheetViewModel(id)
@@ -204,7 +205,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `confirming weapon delete removes it`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         val axeId = addWeapon(id, "Axe")
         addWeapon(id, "Hammer")
@@ -227,7 +228,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `cancelling weapon delete keeps it`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         val axeId = addWeapon(id, "Axe")
         val viewModel =
@@ -246,7 +247,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `equipping a weapon shows its attack and damage`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         val axeId = addWeapon(id, "Axe")
         val viewModel = sheetViewModel(id)
@@ -264,7 +265,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `unequipping clears the equipped weapon`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         val axeId = addWeapon(id, "Axe")
         val viewModel = sheetViewModel(id)
@@ -281,7 +282,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `equipping a weapon that no longer exists reports it`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
         ).id
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()
@@ -301,7 +302,7 @@ class CharacterSheetViewModelTest {
         assertIs<CharacterSheetUiState.Success>(uiState.value).conditions
 
     private fun newCharacterId() = createCharacter.execute(
-        CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", "Fighter", 3, defaultScores()))
+        CreateCharacter.Input(CharacterInput("Thorin", "Dwarf", ClassOption.FIGHTER, 3, defaultScores()))
     ).id
 
     @Test
@@ -598,7 +599,9 @@ class CharacterSheetViewModelTest {
     }
 
     private fun newWizardId() = createCharacter.execute(
-        CreateCharacter.Input(CharacterInput("Ilse", "Human", "Wizard", 3, CharacterInput.AbilityScoreInput(8, 14, 12, 16, 12, 10)))
+        CreateCharacter.Input(
+            CharacterInput("Ilse", "Human", ClassOption.WIZARD, 3, CharacterInput.AbilityScoreInput(8, 14, 12, 16, 12, 10)),
+        )
     ).id
 
     @Test
@@ -752,7 +755,7 @@ class CharacterSheetViewModelTest {
     @Test
     fun `spending a slot with none left says so`() = runTest {
         val id = createCharacter.execute(
-            CreateCharacter.Input(CharacterInput("Ilse", "Human", "Wizard", 1, defaultScores()))
+            CreateCharacter.Input(CharacterInput("Ilse", "Human", ClassOption.WIZARD, 1, defaultScores()))
         ).id
         val viewModel = sheetViewModel(id)
         advanceUntilIdle()

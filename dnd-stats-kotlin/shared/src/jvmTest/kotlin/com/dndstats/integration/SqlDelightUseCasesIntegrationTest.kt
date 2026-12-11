@@ -5,6 +5,7 @@ import com.dndstats.gateways.createJvmSqliteDriver
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterInput
 import com.dndstats.usecases.CharacterStore
+import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.CreateCharacter
 import com.dndstats.usecases.DeleteCharacter
 import com.dndstats.usecases.EditCharacter
@@ -42,10 +43,10 @@ class SqlDelightUseCasesIntegrationTest {
         val (keptId, deletedId) = withStore { store ->
             val create = CreateCharacter(store)
             val kept = assertIs<CreateCharacter.Output.Created>(
-                create.execute(CreateCharacter.Input(CharacterInput("Aria", "Elf", "Paladin", 1, scores)))
+                create.execute(CreateCharacter.Input(CharacterInput("Aria", "Elf", ClassOption.PALADIN, 1, scores)))
             ).id
             val deleted = assertIs<CreateCharacter.Output.Created>(
-                create.execute(CreateCharacter.Input(CharacterInput("Borin", "Dwarf", "Fighter", 2, scores))),
+                create.execute(CreateCharacter.Input(CharacterInput("Borin", "Dwarf", ClassOption.FIGHTER, 2, scores))),
             ).id
             kept to deleted
         }
@@ -57,7 +58,7 @@ class SqlDelightUseCasesIntegrationTest {
                     character = CharacterInput(
                         name = "Aria the Valiant",
                         species = "Elf",
-                        characterClass = "Paladin",
+                        characterClass = ClassOption.PALADIN,
                         level = 5,
                         abilityScores = CharacterInput.AbilityScoreInput(16, 14, 14, 10, 12, 16),
                         armourClassOverride = 18,
