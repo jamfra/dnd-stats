@@ -25,11 +25,11 @@ class AddConditionTest {
     }
 
     @Test
-    fun `adding an active condition still succeeds`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addCondition(Condition.PRONE))
+    fun `adding an active condition succeeds without logging`() {
+        store.capturingUpdates(id, ariaForPlay.addCondition(Condition.PRONE))
 
         assertEquals(AddCondition.Output.Applied, addCondition.execute(AddCondition.Input(id, "prone")))
-        assertEquals(setOf(Condition.PRONE), saved().playState.conditions)
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test

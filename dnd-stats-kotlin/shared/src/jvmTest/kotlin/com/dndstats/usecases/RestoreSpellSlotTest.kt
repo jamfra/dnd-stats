@@ -7,6 +7,7 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import io.mockk.every
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -28,11 +29,11 @@ class RestoreSpellSlotTest {
     }
 
     @Test
-    fun `restoring at max changes nothing`() {
-        val saved = store.capturingUpdates(id, wizard)
+    fun `restoring at max changes nothing and logs nothing`() {
+        store.capturingUpdates(id, wizard)
 
         assertEquals(RestoreSpellSlot.Output.Restored, restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1)))
-        assertTrue(saved().playState.spentSlots.isEmpty())
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -51,7 +52,7 @@ class RestoreSpellSlotTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, wizard)
+        val saved = store.capturingUpdates(id, checkNotNull(wizard.spendSlot(1)))
 
         restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1))
 

@@ -68,4 +68,21 @@ class HealTest {
         assertEquals(1_700_000_000_000, saved.logEntry.at)
         assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
     }
+
+    @Test
+    fun `logs the hit points actually restored`() {
+        val saved = store.capturingUpdates(id, aria)
+
+        useCase.execute(Heal.Input(id, 10))
+
+        assertEquals(PlayEvent.Healed(4), saved.event)
+    }
+
+    @Test
+    fun `healing at full hit points logs nothing`() {
+        store.capturingUpdates(id, aria.withPlayState(PlayState()))
+
+        assertEquals(Heal.Output.Applied, useCase.execute(Heal.Input(id, 5)))
+        verify(exactly = 0) { store.record(any(), any(), any()) }
+    }
 }

@@ -5,8 +5,8 @@ import com.dndstats.domain.addFeature
 import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendUse
 import io.mockk.every
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
 
@@ -25,11 +25,11 @@ class RestoreFeatureUseTest {
     }
 
     @Test
-    fun `restoring at max changes nothing`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge))
+    fun `restoring at max changes nothing and logs nothing`() {
+        store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge))
 
         assertEquals(RestoreFeatureUse.Output.Restored, restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id)))
-        assertTrue(saved().playState.spentUses.isEmpty())
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -43,7 +43,7 @@ class RestoreFeatureUseTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge))
+        val saved = store.capturingUpdates(id, checkNotNull(ariaForPlay.addFeature(actionSurge).spendUse(actionSurge)))
 
         restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id))
 

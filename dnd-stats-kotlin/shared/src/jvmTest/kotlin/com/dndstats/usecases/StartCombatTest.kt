@@ -3,7 +3,6 @@ package com.dndstats.usecases
 import com.dndstats.domain.Combat
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.snapshot
-import com.dndstats.domain.startCombat
 import io.mockk.every
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -17,7 +16,7 @@ class StartCombatTest {
 
     @Test
     fun `changes the combat state`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.startCombat())
+        val saved = store.capturingUpdates(id, ariaForPlay)
 
         assertEquals(StartCombat.Output.Started, useCase.execute(StartCombat.Input(id)))
         assertEquals(Combat(), saved().playState.combat)

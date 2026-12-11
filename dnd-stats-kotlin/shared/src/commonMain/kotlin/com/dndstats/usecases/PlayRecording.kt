@@ -7,6 +7,7 @@ import kotlin.uuid.Uuid
 
 internal fun CharacterStore.recordPlay(id: Uuid, before: Character, played: Played, clock: Clock): Boolean {
     val after = played.character
+    if (after.snapshot() == before.snapshot()) return true
     val entry = LogEntry(
         id = Uuid.random(),
         at = clock.now(),

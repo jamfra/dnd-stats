@@ -33,7 +33,7 @@ class StopConcentratingTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, ariaForPlay)
+        val saved = store.capturingUpdates(id, ariaForPlay.startConcentrating(Concentration("Bless")))
 
         stopConcentrating.execute(StopConcentrating.Input(id))
 

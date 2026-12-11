@@ -3,6 +3,7 @@ package com.dndstats.usecases
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Validated
+import com.dndstats.domain.currentHitPoints
 import kotlin.uuid.Uuid
 
 class Heal(private val store: CharacterStore, private val clock: Clock = systemClock) {
@@ -22,7 +23,10 @@ class Heal(private val store: CharacterStore, private val clock: Clock = systemC
     }
 
     private fun apply(id: Uuid, amount: HitPointAmount): Output {
-        val played = store.play(id, clock) { Played(it.apply(HitPointChange.HEALING, amount), PlayEvent.Healed(amount.value)) }
+        val played = store.play(id, clock) { character ->
+            val healed = character.apply(HitPointChange.HEALING, amount)
+            Played(healed, PlayEvent.Healed(healed.currentHitPoints() - character.currentHitPoints()))
+        }
         return if (played) Output.Applied else Output.NotFound
     }
 }

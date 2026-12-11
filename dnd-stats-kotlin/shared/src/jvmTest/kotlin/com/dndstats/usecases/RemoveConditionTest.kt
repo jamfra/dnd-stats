@@ -5,6 +5,7 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addCondition
 import com.dndstats.domain.snapshot
 import io.mockk.every
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
@@ -24,11 +25,11 @@ class RemoveConditionTest {
     }
 
     @Test
-    fun `removing an inactive condition still succeeds`() {
-        val saved = store.capturingUpdates(id, ariaForPlay)
+    fun `removing an inactive condition succeeds without logging`() {
+        store.capturingUpdates(id, ariaForPlay)
 
         assertEquals(RemoveCondition.Output.Applied, removeCondition.execute(RemoveCondition.Input(id, "Blinded")))
-        assertEquals(emptySet<Condition>(), saved().playState.conditions)
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
@@ -48,7 +49,7 @@ class RemoveConditionTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, ariaForPlay)
+        val saved = store.capturingUpdates(id, ariaForPlay.addCondition(Condition.PRONE))
 
         removeCondition.execute(RemoveCondition.Input(id, "Prone"))
 

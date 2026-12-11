@@ -4,6 +4,7 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addItem
 import com.dndstats.domain.snapshot
 import io.mockk.every
+import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import kotlin.uuid.Uuid
@@ -23,6 +24,14 @@ class AdjustItemCountTest {
 
         adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, -5))
         assertEquals(0, saved().items.single().count)
+    }
+
+    @Test
+    fun `adjusting past the limit logs nothing`() {
+        store.capturingUpdates(id, ariaForPlay.addItem(potion.copy(count = 0)))
+
+        assertEquals(AdjustItemCount.Output.Adjusted, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, -1)))
+        verify(exactly = 0) { store.record(any(), any(), any()) }
     }
 
     @Test
