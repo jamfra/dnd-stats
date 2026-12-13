@@ -33,12 +33,12 @@ class SpendSpellSlot(private val store: CharacterStore, private val clock: Clock
         return when (val spend = character.spendSlot(level)) {
             SlotSpend.NoSuchLevel -> Output.NoSuchSlotLevel
             SlotSpend.NoneLeft -> Output.NoSlotsLeft
-            is SlotSpend.Spent -> record(input, character, spend.character)
+            is SlotSpend.Spent -> record(input.id, level, character, spend.character)
         }
     }
 
-    private fun record(input: Input, before: Character, spent: Character): Output {
-        val played = Played(spent, PlayEvent.SlotSpent(input.level))
-        return if (store.recordPlay(input.id, before, played, clock)) Output.Spent else Output.NotFound
+    private fun record(id: Uuid, level: SpellLevel, before: Character, spent: Character): Output {
+        val played = Played(spent, PlayEvent.SlotSpent(level))
+        return if (store.recordPlay(id, before, played, clock)) Output.Spent else Output.NotFound
     }
 }

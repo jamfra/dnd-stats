@@ -59,7 +59,7 @@ class RemoveConditionTest {
 
         removeCondition.execute(RemoveCondition.Input(id, "Prone"))
 
-        assertEquals(PlayEvent.ConditionRemoved("Prone"), saved.event)
+        assertEquals(PlayEvent.ConditionRemoved(Condition.PRONE), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

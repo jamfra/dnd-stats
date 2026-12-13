@@ -1,6 +1,7 @@
 package com.dndstats.usecases.features
 
 import com.dndstats.domain.ActionCost
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
@@ -82,7 +83,7 @@ class UseFeatureTest {
 
         useFeature.execute(UseFeature.Input(id, actionSurge.id))
 
-        assertEquals(PlayEvent.FeatureUsed("Action Surge"), saved.event)
+        assertEquals(PlayEvent.FeatureUsed(Name("Action Surge")), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

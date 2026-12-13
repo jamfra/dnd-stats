@@ -24,7 +24,7 @@ class RestoreFeatureUse(private val store: CharacterStore, private val clock: Cl
     private fun attempt(input: Input): Output {
         val character = store.get(input.characterId)
         val feature = character?.feature(input.featureId) ?: return Output.NotFound
-        val played = Played(character.restoreUse(feature), PlayEvent.FeatureRestored(feature.name.value))
+        val played = Played(character.restoreUse(feature), PlayEvent.FeatureRestored(feature.name))
         return if (store.recordPlay(input.characterId, character, played, clock)) Output.Restored else Output.NotFound
     }
 }

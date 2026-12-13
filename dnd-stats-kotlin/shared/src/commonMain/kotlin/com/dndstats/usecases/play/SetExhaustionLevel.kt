@@ -29,7 +29,7 @@ class SetExhaustionLevel(private val store: CharacterStore, private val clock: C
 
     private fun apply(id: Uuid, value: ExhaustionLevel): Output {
         val played = store.play(id, clock) { character ->
-            Played(character.withExhaustion(value), PlayEvent.ExhaustionChanged(character.playState.exhaustionLevel.value, value.value))
+            Played(character.withExhaustion(value), PlayEvent.ExhaustionChanged(character.playState.exhaustionLevel, value))
         }
         return if (played) Output.Applied else Output.NotFound
     }

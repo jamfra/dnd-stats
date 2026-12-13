@@ -29,7 +29,7 @@ class AddCondition(private val store: CharacterStore, private val clock: Clock =
 
     private fun apply(id: Uuid, value: Condition): Output {
         val played = store.play(id, clock) { character ->
-            Played(character.addCondition(value), PlayEvent.ConditionAdded(value.displayName))
+            Played(character.addCondition(value), PlayEvent.ConditionAdded(value))
         }
         return if (played) Output.Applied else Output.NotFound
     }

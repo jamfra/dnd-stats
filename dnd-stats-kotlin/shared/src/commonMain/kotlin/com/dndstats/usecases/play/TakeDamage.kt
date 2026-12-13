@@ -27,7 +27,7 @@ class TakeDamage(private val store: CharacterStore, private val clock: Clock = s
     }
 
     private fun apply(id: Uuid, amount: HitPointAmount): Output {
-        val played = store.play(id, clock) { Played(it.apply(HitPointChange.DAMAGE, amount), PlayEvent.Damage(amount.value)) }
+        val played = store.play(id, clock) { Played(it.apply(HitPointChange.DAMAGE, amount), PlayEvent.Damage(amount)) }
         return if (played) Output.Applied else Output.NotFound
     }
 }

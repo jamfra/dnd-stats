@@ -27,7 +27,7 @@ class RestoreSpellSlot(private val store: CharacterStore, private val clock: Clo
     private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val level = SpellLevel.parse(input.level)?.takeIf { it in character.maxSlots() } ?: return Output.NoSuchSlotLevel
-        val played = Played(character.restoreSlot(level), PlayEvent.SlotRestored(level.value))
+        val played = Played(character.restoreSlot(level), PlayEvent.SlotRestored(level))
         return if (store.recordPlay(input.id, character, played, clock)) Output.Restored else Output.NotFound
     }
 }

@@ -3,33 +3,33 @@ package com.dndstats.domain
 import kotlin.uuid.Uuid
 
 sealed interface PlayEvent {
-    data class Damage(val amount: Int) : PlayEvent
+    data class Damage(val amount: HitPointAmount) : PlayEvent
 
     data class Healed(val amount: Int) : PlayEvent
 
-    data class TemporaryHitPointsGained(val amount: Int) : PlayEvent
+    data class TemporaryHitPointsGained(val amount: HitPointAmount) : PlayEvent
 
-    data class ConditionAdded(val condition: String) : PlayEvent
+    data class ConditionAdded(val condition: Condition) : PlayEvent
 
-    data class ConditionRemoved(val condition: String) : PlayEvent
+    data class ConditionRemoved(val condition: Condition) : PlayEvent
 
-    data class ExhaustionChanged(val from: Int, val to: Int) : PlayEvent
+    data class ExhaustionChanged(val from: ExhaustionLevel, val to: ExhaustionLevel) : PlayEvent
 
     data class ConcentrationStarted(val label: String?) : PlayEvent
 
     data object ConcentrationStopped : PlayEvent
 
-    data class FeatureUsed(val feature: String) : PlayEvent
+    data class FeatureUsed(val feature: Name) : PlayEvent
 
-    data class FeatureRestored(val feature: String) : PlayEvent
+    data class FeatureRestored(val feature: Name) : PlayEvent
 
-    data class SlotSpent(val level: Int) : PlayEvent
+    data class SlotSpent(val level: SpellLevel) : PlayEvent
 
-    data class SlotRestored(val level: Int) : PlayEvent
+    data class SlotRestored(val level: SpellLevel) : PlayEvent
 
-    data class ItemUsed(val item: String, val healed: Int?) : PlayEvent
+    data class ItemUsed(val item: Name, val healed: Int?) : PlayEvent
 
-    data class ItemCountChanged(val item: String, val from: Int, val to: Int) : PlayEvent
+    data class ItemCountChanged(val item: Name, val from: Int, val to: Int) : PlayEvent
 
     data class ShortRested(val hitDice: Int, val healed: Int) : PlayEvent
 
@@ -41,7 +41,7 @@ sealed interface PlayEvent {
 
     data object CombatEnded : PlayEvent
 
-    data class Moved(val from: Int, val to: Int) : PlayEvent
+    data class Moved(val from: Feet, val to: Feet) : PlayEvent
 
     data class TurnSlotChanged(val slot: TurnSlot, val used: Boolean) : PlayEvent
 }

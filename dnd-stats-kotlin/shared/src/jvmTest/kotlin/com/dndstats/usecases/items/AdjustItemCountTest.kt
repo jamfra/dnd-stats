@@ -1,5 +1,6 @@
 package com.dndstats.usecases.items
 
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.addItem
@@ -56,7 +57,7 @@ class AdjustItemCountTest {
 
         adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1))
 
-        assertEquals(PlayEvent.ItemCountChanged("Potion of healing", 2, 3), saved.event)
+        assertEquals(PlayEvent.ItemCountChanged(Name("Potion of healing"), 2, 3), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

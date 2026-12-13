@@ -46,7 +46,7 @@ class UseFeature(private val store: CharacterStore, private val clock: Clock = s
         }
 
     private fun record(characterId: Uuid, before: Character, used: Character, feature: Feature): Output {
-        val played = Played(used, PlayEvent.FeatureUsed(feature.name.value))
+        val played = Played(used, PlayEvent.FeatureUsed(feature.name))
         return if (store.recordPlay(characterId, before, played, clock)) Output.Used else Output.NotFound
     }
 }

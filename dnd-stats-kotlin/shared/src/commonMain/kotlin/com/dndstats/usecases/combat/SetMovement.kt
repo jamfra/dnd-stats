@@ -42,7 +42,7 @@ class SetMovement(private val store: CharacterStore, private val clock: Clock = 
         return if (store.recordPlay(id, before, Played(moved, event), clock)) Output.Applied else Output.NotFound
     }
 
-    private fun Character.feetMoved(): Int = playState.combat?.feetMoved?.value ?: 0
+    private fun Character.feetMoved(): Feet = playState.combat?.feetMoved ?: Feet.ZERO
 
     private fun MovementError.toInputError(): MovementInputError = when (this) {
         is MovementError.Invalid -> MovementInputError.Invalid(max.value, Feet.STEP)

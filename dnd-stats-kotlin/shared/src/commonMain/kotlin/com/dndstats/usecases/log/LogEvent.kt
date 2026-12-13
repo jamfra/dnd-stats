@@ -49,25 +49,25 @@ sealed interface LogEvent {
 }
 
 internal fun PlayEvent.toLogEvent(): LogEvent = when (this) {
-    is PlayEvent.Damage -> LogEvent.Damage(amount)
+    is PlayEvent.Damage -> LogEvent.Damage(amount.value)
     is PlayEvent.Healed -> LogEvent.Healed(amount)
-    is PlayEvent.TemporaryHitPointsGained -> LogEvent.TemporaryHitPointsGained(amount)
-    is PlayEvent.ConditionAdded -> LogEvent.ConditionAdded(condition)
-    is PlayEvent.ConditionRemoved -> LogEvent.ConditionRemoved(condition)
-    is PlayEvent.ExhaustionChanged -> LogEvent.ExhaustionChanged(from, to)
+    is PlayEvent.TemporaryHitPointsGained -> LogEvent.TemporaryHitPointsGained(amount.value)
+    is PlayEvent.ConditionAdded -> LogEvent.ConditionAdded(condition.displayName)
+    is PlayEvent.ConditionRemoved -> LogEvent.ConditionRemoved(condition.displayName)
+    is PlayEvent.ExhaustionChanged -> LogEvent.ExhaustionChanged(from.value, to.value)
     is PlayEvent.ConcentrationStarted -> LogEvent.ConcentrationStarted(label)
     PlayEvent.ConcentrationStopped -> LogEvent.ConcentrationStopped
-    is PlayEvent.FeatureUsed -> LogEvent.FeatureUsed(feature)
-    is PlayEvent.FeatureRestored -> LogEvent.FeatureRestored(feature)
-    is PlayEvent.SlotSpent -> LogEvent.SlotSpent(level)
-    is PlayEvent.SlotRestored -> LogEvent.SlotRestored(level)
-    is PlayEvent.ItemUsed -> LogEvent.ItemUsed(item, healed)
-    is PlayEvent.ItemCountChanged -> LogEvent.ItemCountChanged(item, from, to)
+    is PlayEvent.FeatureUsed -> LogEvent.FeatureUsed(feature.value)
+    is PlayEvent.FeatureRestored -> LogEvent.FeatureRestored(feature.value)
+    is PlayEvent.SlotSpent -> LogEvent.SlotSpent(level.value)
+    is PlayEvent.SlotRestored -> LogEvent.SlotRestored(level.value)
+    is PlayEvent.ItemUsed -> LogEvent.ItemUsed(item.value, healed)
+    is PlayEvent.ItemCountChanged -> LogEvent.ItemCountChanged(item.value, from, to)
     is PlayEvent.ShortRested -> LogEvent.ShortRested(hitDice, healed)
     PlayEvent.LongRested -> LogEvent.LongRested
     PlayEvent.CombatStarted -> LogEvent.CombatStarted
     is PlayEvent.TurnStarted -> LogEvent.TurnStarted(round)
     PlayEvent.CombatEnded -> LogEvent.CombatEnded
-    is PlayEvent.Moved -> LogEvent.Moved(from, to)
+    is PlayEvent.Moved -> LogEvent.Moved(from.value, to.value)
     is PlayEvent.TurnSlotChanged -> LogEvent.TurnSlotChanged(slot.toSlot(), used)
 }

@@ -65,7 +65,7 @@ class RestoreSpellSlotTest {
 
         restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1))
 
-        assertEquals(PlayEvent.SlotRestored(1), saved.event)
+        assertEquals(PlayEvent.SlotRestored(SpellLevel(1)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

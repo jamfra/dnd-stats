@@ -89,7 +89,7 @@ class UseItemTest {
 
         useItem.execute(UseItem.Input(id, potion.id, healAmount = 6))
 
-        assertEquals(PlayEvent.ItemUsed("Potion of healing", 6), saved.event)
+        assertEquals(PlayEvent.ItemUsed(Name("Potion of healing"), 6), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

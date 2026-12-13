@@ -29,7 +29,7 @@ class RemoveCondition(private val store: CharacterStore, private val clock: Cloc
 
     private fun apply(id: Uuid, value: Condition): Output {
         val played = store.play(id, clock) { character ->
-            Played(character.removeCondition(value), PlayEvent.ConditionRemoved(value.displayName))
+            Played(character.removeCondition(value), PlayEvent.ConditionRemoved(value))
         }
         return if (played) Output.Applied else Output.NotFound
     }

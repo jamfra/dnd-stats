@@ -65,7 +65,7 @@ class SpendSpellSlotTest {
 
         spendSpellSlot.execute(SpendSpellSlot.Input(id, 1))
 
-        assertEquals(PlayEvent.SlotSpent(1), saved.event)
+        assertEquals(PlayEvent.SlotSpent(SpellLevel(1)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

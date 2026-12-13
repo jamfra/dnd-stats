@@ -1,5 +1,6 @@
 package com.dndstats.usecases.features
 
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.addFeature
@@ -54,7 +55,7 @@ class RestoreFeatureUseTest {
 
         restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id))
 
-        assertEquals(PlayEvent.FeatureRestored("Action Surge"), saved.event)
+        assertEquals(PlayEvent.FeatureRestored(Name("Action Surge")), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

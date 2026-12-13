@@ -5,6 +5,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -81,7 +82,7 @@ class GainTemporaryHitPointsTest {
 
         useCase.execute(GainTemporaryHitPoints.Input(id, 6))
 
-        assertEquals(PlayEvent.TemporaryHitPointsGained(6), saved.event)
+        assertEquals(PlayEvent.TemporaryHitPointsGained(HitPointAmount(6)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

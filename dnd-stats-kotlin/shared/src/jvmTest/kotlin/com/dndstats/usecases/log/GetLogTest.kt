@@ -30,7 +30,7 @@ class GetLogTest {
         val hurt = fighting.takeDamage(HitPointAmount(4))
         val entries = listOf(
             logEntry(PlayEvent.CombatStarted, ariaForPlay, fighting, at = 1),
-            logEntry(PlayEvent.Damage(4), fighting, hurt, at = 2),
+            logEntry(PlayEvent.Damage(HitPointAmount(4)), fighting, hurt, at = 2),
         )
         every { store.get(id) } returns hurt
         every { store.log(id) } returns entries
@@ -52,7 +52,7 @@ class GetLogTest {
         val poisoned = ariaForPlay.addCondition(Condition.POISONED)
         val rested = poisoned.longRest().character
         val entries = listOf(
-            logEntry(PlayEvent.ConditionAdded("Poisoned"), ariaForPlay, poisoned, at = 1),
+            logEntry(PlayEvent.ConditionAdded(Condition.POISONED), ariaForPlay, poisoned, at = 1),
             logEntry(PlayEvent.LongRested, poisoned, rested, at = 2),
         )
         every { store.get(id) } returns rested
@@ -70,7 +70,7 @@ class GetLogTest {
     fun `a build edit after the last entry blocks undo`() {
         val hurt = ariaForPlay.takeDamage(HitPointAmount(4))
         every { store.get(id) } returns hurt.withDetails(hurt.details.copy(name = Name("Ari")))
-        every { store.log(id) } returns listOf(logEntry(PlayEvent.Damage(4), ariaForPlay, hurt))
+        every { store.log(id) } returns listOf(logEntry(PlayEvent.Damage(HitPointAmount(4)), ariaForPlay, hurt))
 
         assertNull(assertIs<GetLog.Output.Found>(getLog.execute(GetLog.Input(id))).undoableEntryId)
     }

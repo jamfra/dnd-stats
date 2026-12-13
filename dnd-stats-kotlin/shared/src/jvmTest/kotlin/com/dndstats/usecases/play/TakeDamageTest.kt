@@ -5,6 +5,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -81,7 +82,7 @@ class TakeDamageTest {
 
         useCase.execute(TakeDamage.Input(id, 3))
 
-        assertEquals(PlayEvent.Damage(3), saved.event)
+        assertEquals(PlayEvent.Damage(HitPointAmount(3)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

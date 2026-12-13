@@ -30,7 +30,7 @@ class GainTemporaryHitPoints(private val store: CharacterStore, private val cloc
         val played = store.play(
             id,
             clock
-        ) { Played(it.apply(HitPointChange.TEMPORARY_HIT_POINTS, amount), PlayEvent.TemporaryHitPointsGained(amount.value)) }
+        ) { Played(it.apply(HitPointChange.TEMPORARY_HIT_POINTS, amount), PlayEvent.TemporaryHitPointsGained(amount)) }
         return if (played) Output.Applied else Output.NotFound
     }
 }

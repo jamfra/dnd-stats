@@ -23,8 +23,8 @@ class UndoLastEntryTest {
     private val id = Uuid.random()
     private val once = ariaForPlay.takeDamage(HitPointAmount(3))
     private val twice = once.takeDamage(HitPointAmount(2))
-    private val first = logEntry(PlayEvent.Damage(3), ariaForPlay, once)
-    private val second = logEntry(PlayEvent.Damage(2), once, twice)
+    private val first = logEntry(PlayEvent.Damage(HitPointAmount(3)), ariaForPlay, once)
+    private val second = logEntry(PlayEvent.Damage(HitPointAmount(2)), once, twice)
 
     @Test
     fun `undo restores the play state from before the last entry, and can be repeated`() {

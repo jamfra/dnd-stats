@@ -60,7 +60,7 @@ class AddConditionTest {
 
         addCondition.execute(AddCondition.Input(id, "Poisoned"))
 
-        assertEquals(PlayEvent.ConditionAdded("Poisoned"), saved.event)
+        assertEquals(PlayEvent.ConditionAdded(Condition.POISONED), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

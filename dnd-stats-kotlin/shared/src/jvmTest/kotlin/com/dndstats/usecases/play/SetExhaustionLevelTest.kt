@@ -49,7 +49,7 @@ class SetExhaustionLevelTest {
 
         setExhaustionLevel.execute(SetExhaustionLevel.Input(id, 2))
 
-        assertEquals(PlayEvent.ExhaustionChanged(0, 2), saved.event)
+        assertEquals(PlayEvent.ExhaustionChanged(ExhaustionLevel(0), ExhaustionLevel(2)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

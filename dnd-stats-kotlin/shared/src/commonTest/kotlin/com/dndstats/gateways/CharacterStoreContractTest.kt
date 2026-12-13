@@ -402,8 +402,8 @@ abstract class CharacterStoreContractTest {
         val aria = createCharacter("Aria").addItem(Item(Uuid.random(), Name("Rope")), count = 2).startCombat()
         val id = store.save(aria)
         val hurt = aria.takeDamage(HitPointAmount(3)).addCondition(Condition.PRONE).startConcentrating(Concentration("Bless"))
-        val damage = entry(PlayEvent.Damage(3), aria, hurt)
-        val healed = entry(PlayEvent.ItemUsed("Rope", null), hurt, hurt)
+        val damage = entry(PlayEvent.Damage(HitPointAmount(3)), aria, hurt)
+        val healed = entry(PlayEvent.ItemUsed(Name("Rope"), null), hurt, hurt)
 
         assertTrue(store.record(id, hurt, damage))
         assertTrue(store.record(id, hurt, healed))
@@ -428,7 +428,7 @@ abstract class CharacterStoreContractTest {
         val aria = createCharacter("Aria")
         val id = store.save(aria)
         val hurt = aria.takeDamage(HitPointAmount(3))
-        val damage = entry(PlayEvent.Damage(3), aria, hurt)
+        val damage = entry(PlayEvent.Damage(HitPointAmount(3)), aria, hurt)
         store.record(id, hurt, damage)
 
         assertFalse(store.undo(id, aria, Uuid.random()))
@@ -444,7 +444,7 @@ abstract class CharacterStoreContractTest {
         val aria = createCharacter("Aria")
         val id = store.save(aria)
         val hurt = aria.takeDamage(HitPointAmount(3))
-        store.record(id, hurt, entry(PlayEvent.Damage(3), aria, hurt))
+        store.record(id, hurt, entry(PlayEvent.Damage(HitPointAmount(3)), aria, hurt))
         val rested = hurt.longRest().character
 
         store.record(id, rested, entry(PlayEvent.LongRested, hurt, rested))
