@@ -6,7 +6,7 @@ data class PlayState(
     val damageTaken: Int = 0,
     val temporaryHitPoints: Int = 0,
     val conditions: Set<Condition> = emptySet(),
-    val exhaustionLevel: Int = 0,
+    val exhaustionLevel: ExhaustionLevel = ExhaustionLevel.NONE,
     val concentration: Concentration? = null,
     val spentUses: Map<Uuid, Int> = emptyMap(),
     val combat: Combat? = null,
@@ -16,9 +16,6 @@ data class PlayState(
     val itemCounts: Map<Uuid, Int> = emptyMap(),
 ) {
     init {
-        require(exhaustionLevel in ExhaustionLevel.RANGE) {
-            "Exhaustion level must be in ${ExhaustionLevel.RANGE}: $exhaustionLevel"
-        }
         require(damageTaken >= 0) { "Damage taken must not be negative: $damageTaken" }
         require(temporaryHitPoints >= 0) { "Temporary hit points must not be negative: $temporaryHitPoints" }
         require(spentUses.values.all { it > 0 }) { "Spent uses must be positive: $spentUses" }

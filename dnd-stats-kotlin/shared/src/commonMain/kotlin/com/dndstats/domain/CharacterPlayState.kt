@@ -27,7 +27,7 @@ fun Character.removeCondition(condition: Condition): Character =
     withPlayState(playState.copy(conditions = playState.conditions - condition))
 
 fun Character.withExhaustion(level: ExhaustionLevel): Character =
-    withPlayState(playState.copy(exhaustionLevel = level.value))
+    withPlayState(playState.copy(exhaustionLevel = level))
 
 fun Character.startConcentrating(concentration: Concentration): Character =
     withPlayState(playState.copy(concentration = concentration))

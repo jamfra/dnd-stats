@@ -57,7 +57,7 @@ internal fun RestSummary.toOutcome() = RestOutcome(
     hitDiceRecovered = hitDiceRecovered,
     featuresRecovered = featuresRecovered,
     slotsRecovered = slotsRecovered,
-    exhaustionBefore = exhaustionBefore,
-    exhaustionAfter = exhaustionAfter,
+    exhaustionBefore = exhaustionBefore.value,
+    exhaustionAfter = exhaustionAfter.value,
     combatEnded = combatEnded,
 )

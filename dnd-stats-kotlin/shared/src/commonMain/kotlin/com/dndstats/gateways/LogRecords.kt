@@ -3,6 +3,7 @@ package com.dndstats.gateways
 import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
+import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
@@ -115,7 +116,7 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
         damageTaken = damageTaken,
         temporaryHitPoints = temporaryHitPoints,
         conditions = conditions.map { it.name },
-        exhaustionLevel = exhaustionLevel,
+        exhaustionLevel = exhaustionLevel.value,
         concentrating = concentration != null,
         concentrationLabel = concentration?.label,
         spentUses = spentUses.mapKeys { it.key.toString() },
@@ -133,7 +134,7 @@ internal fun snapshot(encoded: String): PlayState {
         damageTaken = r.damageTaken,
         temporaryHitPoints = r.temporaryHitPoints,
         conditions = r.conditions.map { Condition.valueOf(it) }.toSet(),
-        exhaustionLevel = r.exhaustionLevel,
+        exhaustionLevel = ExhaustionLevel(r.exhaustionLevel),
         concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
         spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
         combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, it.feetMoved) },

@@ -8,6 +8,7 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
+import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
@@ -93,7 +94,7 @@ class GetCharacterSheetTest {
     @Test
     fun `shows active conditions as display strings`() {
         every { store.get(any()) } returns mockCharacter.withPlayState(
-            PlayState(conditions = setOf(Condition.PRONE, Condition.POISONED), exhaustionLevel = 2, concentration = Concentration("Bless"))
+            PlayState(conditions = setOf(Condition.PRONE, Condition.POISONED), exhaustionLevel = ExhaustionLevel(2), concentration = Concentration("Bless"))
         )
 
         val conditions = assertIs<GetCharacterSheet.Output.Found>(

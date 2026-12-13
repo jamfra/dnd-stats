@@ -11,6 +11,7 @@ import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.HitPointAmount
@@ -284,7 +285,7 @@ abstract class CharacterStoreContractTest {
         val store = createStore()
         val playState = PlayState(
             conditions = setOf(Condition.POISONED, Condition.PRONE),
-            exhaustionLevel = 2,
+            exhaustionLevel = ExhaustionLevel(2),
             concentration = Concentration("Bless"),
         )
         val id = store.save(createCharacter("Aria").withPlayState(playState))

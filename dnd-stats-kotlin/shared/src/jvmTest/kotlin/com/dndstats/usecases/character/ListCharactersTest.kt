@@ -4,6 +4,7 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Condition
+import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.withPlayState
@@ -99,7 +100,7 @@ class ListCharactersTest {
     @Test
     fun `shows active conditions`() {
         val poisoned = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1))
-            .withPlayState(PlayState(conditions = setOf(Condition.POISONED), exhaustionLevel = 1))
+            .withPlayState(PlayState(conditions = setOf(Condition.POISONED), exhaustionLevel = ExhaustionLevel(1)))
         every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), poisoned))
 
         assertEquals(listOf("Poisoned", "Exhaustion 1"), listCharacters.execute().characters.single().conditions)

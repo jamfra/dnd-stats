@@ -110,7 +110,7 @@ class RestTest {
         assertEquals(0, rest.character.temporaryHitPoints())
         assertEquals(emptyMap(), rest.character.playState.spentUses)
         assertEquals(listOf("Indomitable"), rest.summary.featuresRecovered)
-        assertEquals(1, rest.character.playState.exhaustionLevel)
+        assertEquals(ExhaustionLevel(1), rest.character.playState.exhaustionLevel)
         assertNull(rest.character.playState.combat)
     }
 

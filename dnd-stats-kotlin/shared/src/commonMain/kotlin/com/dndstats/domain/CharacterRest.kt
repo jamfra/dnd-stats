@@ -8,8 +8,8 @@ data class RestSummary(
     val hitDiceRecovered: Int,
     val featuresRecovered: List<String>,
     val slotsRecovered: List<Int>,
-    val exhaustionBefore: Int,
-    val exhaustionAfter: Int,
+    val exhaustionBefore: ExhaustionLevel,
+    val exhaustionAfter: ExhaustionLevel,
     val combatEnded: Boolean,
 )
 
@@ -58,7 +58,7 @@ fun Character.longRest(): Rest {
             spentHitDice = playState.spentHitDice - recovered,
             spentUses = emptyMap(),
             spentSlots = emptyMap(),
-            exhaustionLevel = (playState.exhaustionLevel - 1).coerceAtLeast(0),
+            exhaustionLevel = playState.exhaustionLevel.recovered(),
             combat = null,
             session = playState.session + 1,
         ),

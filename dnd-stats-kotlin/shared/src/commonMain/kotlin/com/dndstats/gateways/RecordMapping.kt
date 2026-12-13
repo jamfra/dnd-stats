@@ -11,6 +11,7 @@ import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
@@ -50,7 +51,7 @@ internal fun Character.toRow(): Character_record {
         equipped_weapon_id = equippedWeapon()?.id?.toString(),
         damage_taken = playState.damageTaken.toLong(),
         temporary_hit_points = playState.temporaryHitPoints.toLong(),
-        exhaustion_level = playState.exhaustionLevel.toLong(),
+        exhaustion_level = playState.exhaustionLevel.value.toLong(),
         concentrating = if (playState.concentration != null) 1L else 0L,
         concentration_label = playState.concentration?.label,
         speed = info.speed.toLong(),
@@ -79,7 +80,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
             damageTaken = damage_taken.toInt(),
             temporaryHitPoints = temporary_hit_points.toInt(),
             conditions = children.conditions.map { Condition.valueOf(it) }.toSet(),
-            exhaustionLevel = exhaustion_level.toInt(),
+            exhaustionLevel = ExhaustionLevel(exhaustion_level.toInt()),
             concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
             combat = combat(),
             spentHitDice = spent_hit_dice.toInt(),

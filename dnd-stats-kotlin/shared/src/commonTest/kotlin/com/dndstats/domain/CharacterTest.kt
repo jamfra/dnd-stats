@@ -328,10 +328,12 @@ class CharacterTest {
     @Test
     fun `exhaustion level is between 0 and 6`() {
         assertEquals(Validated.Valid(ExhaustionLevel(0)), ExhaustionLevel.of(0))
-        assertEquals(6, aria.withExhaustion(assertValid(ExhaustionLevel.of(6))).playState.exhaustionLevel)
+        assertEquals(6, aria.withExhaustion(assertValid(ExhaustionLevel.of(6))).playState.exhaustionLevel.value)
         assertEquals(Validated.Invalid(listOf(ExhaustionError.OutOfRange(0..6))), ExhaustionLevel.of(7))
         assertEquals(Validated.Invalid(listOf(ExhaustionError.OutOfRange(0..6))), ExhaustionLevel.of(-1))
-        assertFailsWith<IllegalArgumentException> { PlayState(exhaustionLevel = 7) }
+        assertFailsWith<IllegalArgumentException> { ExhaustionLevel(7) }
+        assertEquals(ExhaustionLevel(2), ExhaustionLevel(3).recovered())
+        assertEquals(ExhaustionLevel.NONE, ExhaustionLevel.NONE.recovered())
     }
 
     @Test

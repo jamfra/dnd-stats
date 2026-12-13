@@ -1,5 +1,6 @@
 package com.dndstats.usecases.play
 
+import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.PlayEvent
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
@@ -23,7 +24,7 @@ class SetExhaustionLevelTest {
         val saved = store.capturingUpdates(id, ariaForPlay)
 
         assertEquals(SetExhaustionLevel.Output.Applied, setExhaustionLevel.execute(SetExhaustionLevel.Input(id, 3)))
-        assertEquals(3, saved().playState.exhaustionLevel)
+        assertEquals(ExhaustionLevel(3), saved().playState.exhaustionLevel)
     }
 
     @Test
