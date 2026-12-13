@@ -3,8 +3,8 @@ package com.dndstats.domain
 import kotlin.uuid.Uuid
 
 data class PlayState(
-    val damageTaken: Int = 0,
-    val temporaryHitPoints: Int = 0,
+    val damageTaken: HitPoints = HitPoints.ZERO,
+    val temporaryHitPoints: HitPoints = HitPoints.ZERO,
     val conditions: Set<Condition> = emptySet(),
     val exhaustionLevel: ExhaustionLevel = ExhaustionLevel.NONE,
     val concentration: Concentration? = null,
@@ -16,8 +16,6 @@ data class PlayState(
     val itemCounts: Map<Uuid, Int> = emptyMap(),
 ) {
     init {
-        require(damageTaken >= 0) { "Damage taken must not be negative: $damageTaken" }
-        require(temporaryHitPoints >= 0) { "Temporary hit points must not be negative: $temporaryHitPoints" }
         require(spentUses.values.all { it > 0 }) { "Spent uses must be positive: $spentUses" }
         require(spentSlots.values.all { it > 0 }) { "Spent slots must be positive: $spentSlots" }
         require(spentHitDice >= 0) { "Spent hit dice must not be negative: $spentHitDice" }

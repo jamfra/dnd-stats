@@ -41,8 +41,8 @@ class RestTest {
 
         val rest = shortRest(hurt, 6, 3)
 
-        assertEquals(listOf(8, 5), rest.summary.hitDieHealing)
-        assertEquals(hurt.currentHitPoints() + 13, rest.character.currentHitPoints())
+        assertEquals(listOf(HitPoints(8), HitPoints(5)), rest.summary.hitDieHealing)
+        assertEquals(hurt.currentHitPoints() + HitPoints(13), rest.character.currentHitPoints())
         assertEquals(2, rest.character.playState.spentHitDice)
     }
 
@@ -59,7 +59,7 @@ class RestTest {
         )
             .takeDamage(HitPointAmount(5))
 
-        assertEquals(listOf(0, 3), shortRest(frail, 1, 5).summary.hitDieHealing)
+        assertEquals(listOf(HitPoints(0), HitPoints(3)), shortRest(frail, 1, 5).summary.hitDieHealing)
     }
 
     @Test
@@ -106,7 +106,7 @@ class RestTest {
         val rest = worn.longRest()
 
         assertEquals(fighter.hitpoints(), rest.character.currentHitPoints())
-        assertEquals(0, rest.character.temporaryHitPoints())
+        assertEquals(HitPoints(0), rest.character.temporaryHitPoints())
         assertEquals(emptyMap(), rest.character.playState.spentUses)
         assertEquals(listOf(indomitable), rest.summary.featuresRecovered)
         assertEquals(ExhaustionLevel(1), rest.character.playState.exhaustionLevel)

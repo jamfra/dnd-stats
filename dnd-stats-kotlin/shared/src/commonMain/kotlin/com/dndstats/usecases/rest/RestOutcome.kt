@@ -50,9 +50,9 @@ private fun List<RestError>.toAttempt(): RestAttempt {
 }
 
 internal fun RestSummary.toOutcome() = RestOutcome(
-    hitPointsBefore = hitPointsBefore,
-    hitPointsAfter = hitPointsAfter,
-    hitDieHealing = hitDieHealing,
+    hitPointsBefore = hitPointsBefore.value,
+    hitPointsAfter = hitPointsAfter.value,
+    hitDieHealing = hitDieHealing.map { it.value },
     hitDiceSpent = hitDiceSpent,
     hitDiceRecovered = hitDiceRecovered,
     featuresRecovered = featuresRecovered.map { it.name.value },

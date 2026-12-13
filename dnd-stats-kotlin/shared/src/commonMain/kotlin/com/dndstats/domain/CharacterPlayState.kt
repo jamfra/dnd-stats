@@ -2,23 +2,23 @@ package com.dndstats.domain
 
 fun Character.withPlayState(playState: PlayState): Character = copy(playState = playState)
 
-fun Character.currentHitPoints(): Int = (hitpoints() - playState.damageTaken).coerceAtLeast(0)
+fun Character.currentHitPoints(): HitPoints = hitpoints() - playState.damageTaken
 
-fun Character.temporaryHitPoints(): Int = playState.temporaryHitPoints
+fun Character.temporaryHitPoints(): HitPoints = playState.temporaryHitPoints
 
 fun Character.takeDamage(amount: HitPointAmount): Character {
-    val absorbed = minOf(amount.value, playState.temporaryHitPoints)
-    val damageTaken = (playState.damageTaken + amount.value - absorbed).coerceAtMost(hitpoints())
+    val absorbed = minOf(HitPoints(amount.value), playState.temporaryHitPoints)
+    val damageTaken = minOf(playState.damageTaken + amount - absorbed, hitpoints())
     return withPlayState(
         playState.copy(damageTaken = damageTaken, temporaryHitPoints = playState.temporaryHitPoints - absorbed)
     )
 }
 
 fun Character.heal(amount: HitPointAmount): Character =
-    withPlayState(playState.copy(damageTaken = (playState.damageTaken - amount.value).coerceAtLeast(0)))
+    withPlayState(playState.copy(damageTaken = playState.damageTaken - amount))
 
 fun Character.gainTemporaryHitPoints(amount: HitPointAmount): Character =
-    withPlayState(playState.copy(temporaryHitPoints = maxOf(playState.temporaryHitPoints, amount.value)))
+    withPlayState(playState.copy(temporaryHitPoints = maxOf(playState.temporaryHitPoints, HitPoints(amount.value))))
 
 fun Character.addCondition(condition: Condition): Character =
     withPlayState(playState.copy(conditions = playState.conditions + condition))

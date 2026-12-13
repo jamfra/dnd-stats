@@ -1,9 +1,9 @@
 package com.dndstats.domain
 
 data class RestSummary(
-    val hitPointsBefore: Int,
-    val hitPointsAfter: Int,
-    val hitDieHealing: List<Int>,
+    val hitPointsBefore: HitPoints,
+    val hitPointsAfter: HitPoints,
+    val hitDieHealing: List<HitPoints>,
     val hitDiceSpent: Int,
     val hitDiceRecovered: Int,
     val featuresRecovered: List<Feature>,
@@ -29,7 +29,7 @@ fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
     val errors = shortRestErrors(rolls)
     if (errors.isNotEmpty()) return Validated.Invalid(errors)
     val constitution = details.abilityScores.get(ScoreName.CONSTITUTION).modifier
-    val healing = rolls.map { (it + constitution).coerceAtLeast(0) }
+    val healing = rolls.map { HitPoints((it + constitution).coerceAtLeast(0)) }
     val recovery = Recovery(
         healing = healing,
         hitDiceSpent = rolls.size,
@@ -39,7 +39,7 @@ fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
     )
     val rested = withPlayState(
         playState.copy(
-            damageTaken = (playState.damageTaken - healing.sum()).coerceAtLeast(0),
+            damageTaken = healing.fold(playState.damageTaken) { taken, healed -> taken - healed },
             spentHitDice = playState.spentHitDice + rolls.size,
             spentUses = playState.spentUses - recovery.features.map { it.id }.toSet(),
             spentSlots = playState.spentSlots - recovery.slots,
@@ -53,8 +53,8 @@ fun Character.longRest(): Rest {
     val recovered = minOf(playState.spentHitDice, (details.level.value / 2).coerceAtLeast(1))
     val rested = withPlayState(
         playState.copy(
-            damageTaken = 0,
-            temporaryHitPoints = 0,
+            damageTaken = HitPoints.ZERO,
+            temporaryHitPoints = HitPoints.ZERO,
             spentHitDice = playState.spentHitDice - recovered,
             spentUses = emptyMap(),
             spentSlots = emptyMap(),
@@ -67,7 +67,7 @@ fun Character.longRest(): Rest {
 }
 
 private class Recovery(
-    val healing: List<Int>,
+    val healing: List<HitPoints>,
     val hitDiceSpent: Int,
     val hitDiceRecovered: Int,
     val features: List<Feature>,

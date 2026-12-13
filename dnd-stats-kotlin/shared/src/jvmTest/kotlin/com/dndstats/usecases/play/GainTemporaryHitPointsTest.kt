@@ -6,6 +6,7 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -38,11 +39,11 @@ class GainTemporaryHitPointsTest {
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )
-        .withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+        .withPlayState(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2)))
 
     @Test
     fun `keeps the higher temporary hit points and saves`() {
-        assertEquals(PlayState(damageTaken = 4, temporaryHitPoints = 6), applied(6)().playState)
+        assertEquals(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(6)), applied(6)().playState)
     }
 
     @Test

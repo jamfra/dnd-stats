@@ -5,10 +5,11 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
-import com.dndstats.domain.PlayState
-import com.dndstats.domain.withPlayState
+import com.dndstats.domain.gainTemporaryHitPoints
+import com.dndstats.domain.takeDamage
 import com.dndstats.usecases.change
 import com.dndstats.usecases.mockStore
 import com.dndstats.usecases.play.PreviewHitPoints.HitPoints
@@ -32,7 +33,8 @@ class PreviewHitPointsTest {
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )
-        .withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+        .takeDamage(HitPointAmount(4))
+        .gainTemporaryHitPoints(HitPointAmount(2))
 
     private fun preview(change: HitPointChange, amount: Int): PreviewHitPoints.Output {
         every { store.get(id) } returns aria

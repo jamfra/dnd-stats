@@ -6,6 +6,7 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -38,11 +39,11 @@ class TakeDamageTest {
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )
-        .withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+        .withPlayState(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2)))
 
     @Test
     fun `applies damage to temporary hit points first and saves`() {
-        assertEquals(PlayState(damageTaken = 5, temporaryHitPoints = 0), applied(3)().playState)
+        assertEquals(PlayState(damageTaken = HitPoints(5), temporaryHitPoints = HitPoints(0)), applied(3)().playState)
     }
 
     @Test

@@ -1,7 +1,7 @@
 package com.dndstats.domain
 
 internal fun PlayState.fittedTo(details: CharacterDetails, features: List<Feature>, items: List<Item>): PlayState = copy(
-    damageTaken = damageTaken.coerceAtMost(maxHitPoints(details)),
+    damageTaken = minOf(damageTaken, maxHitPoints(details)),
     spentUses = features.mapNotNull { feature ->
         val spent = minOf(spent(feature.id), feature.maxUses(details))
         if (spent > 0) feature.id to spent else null

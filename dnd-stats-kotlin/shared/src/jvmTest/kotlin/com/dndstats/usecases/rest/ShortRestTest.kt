@@ -1,6 +1,7 @@
 package com.dndstats.usecases.rest
 
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.takeDamage
@@ -66,7 +67,7 @@ class ShortRestTest {
 
         shortRest.execute(ShortRest.Input(id, listOf(6)))
 
-        assertEquals(PlayEvent.ShortRested(1, 7), saved.event)
+        assertEquals(PlayEvent.ShortRested(1, HitPoints(7)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

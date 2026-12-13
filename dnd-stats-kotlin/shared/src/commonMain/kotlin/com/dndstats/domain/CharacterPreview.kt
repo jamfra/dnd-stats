@@ -4,7 +4,7 @@ data class CharacterPreview(
     val modifiers: Map<ScoreName, Int>,
     val calculatedArmourClass: Int?,
     val armourClass: Int?,
-    val maxHitPoints: Int?,
+    val maxHitPoints: HitPoints?,
     val proficiencyBonus: Int?,
     val hitDie: Die?,
     val savingThrows: List<ScoreName>,

@@ -17,6 +17,7 @@ import com.dndstats.domain.Feature
 import com.dndstats.domain.Feet
 import com.dndstats.domain.Healing
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Item
 import com.dndstats.domain.Level
 import com.dndstats.domain.LogEntry
@@ -278,14 +279,14 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `play state round trips and survives updates`() {
         val store = createStore()
-        val playState = PlayState(damageTaken = 4, temporaryHitPoints = 3)
+        val playState = PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(3))
         val id = store.save(createCharacter("Aria").withPlayState(playState))
 
         assertEquals(playState, assertNotNull(store.get(id)).playState)
         assertEquals(playState, store.getAll().single().character.playState)
 
-        store.update(id, createCharacter("Aria").withPlayState(PlayState(damageTaken = 1)))
-        assertEquals(PlayState(damageTaken = 1), assertNotNull(store.get(id)).playState)
+        store.update(id, createCharacter("Aria").withPlayState(PlayState(damageTaken = HitPoints(1))))
+        assertEquals(PlayState(damageTaken = HitPoints(1)), assertNotNull(store.get(id)).playState)
     }
 
     @Test

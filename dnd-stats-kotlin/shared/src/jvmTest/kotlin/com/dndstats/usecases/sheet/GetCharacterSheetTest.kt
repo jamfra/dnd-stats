@@ -10,6 +10,7 @@ import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
@@ -85,7 +86,8 @@ class GetCharacterSheetTest {
 
     @Test
     fun `shows current and temporary hit points from play state`() {
-        every { store.get(any()) } returns mockCharacter.withPlayState(PlayState(damageTaken = 5, temporaryHitPoints = 3))
+        val hurt = PlayState(damageTaken = HitPoints(5), temporaryHitPoints = HitPoints(3))
+        every { store.get(any()) } returns mockCharacter.withPlayState(hurt)
 
         val sheet = assertIs<GetCharacterSheet.Output.Found>(getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))).sheet
 

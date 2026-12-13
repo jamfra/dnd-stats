@@ -5,6 +5,7 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Condition
 import com.dndstats.domain.ExhaustionLevel
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
@@ -91,7 +92,7 @@ class ListCharactersTest {
     fun `shows current hit points after damage`() {
         val hurt = Character(
             CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1))
-        ).withPlayState(PlayState(damageTaken = 5))
+        ).withPlayState(PlayState(damageTaken = HitPoints(5)))
         every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), hurt))
 
         val summary = listCharacters.execute().characters.single()

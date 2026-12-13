@@ -1,6 +1,7 @@
 package com.dndstats.usecases.items
 
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Item
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -39,7 +40,7 @@ class UseItemTest {
 
         assertEquals(UseItem.Output.Used, useItem.execute(UseItem.Input(id, potion.id, healAmount = 6)))
         assertEquals(1, saved().itemCount(potion))
-        assertEquals(hurt.currentHitPoints() + 6, saved().currentHitPoints())
+        assertEquals(hurt.currentHitPoints() + HitPoints(6), saved().currentHitPoints())
     }
 
     @Test
@@ -89,7 +90,7 @@ class UseItemTest {
 
         useItem.execute(UseItem.Input(id, potion.id, healAmount = 6))
 
-        assertEquals(PlayEvent.ItemUsed(Name("Potion of healing"), 6), saved.event)
+        assertEquals(PlayEvent.ItemUsed(Name("Potion of healing"), HitPoints(6)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

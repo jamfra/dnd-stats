@@ -32,7 +32,7 @@ class PreviewCharacter {
             modifiers = preview.modifiers.mapKeys { (name, _) -> name.name.lowercase() },
             calculatedArmourClass = preview.calculatedArmourClass,
             armourClass = preview.armourClass,
-            hitpoints = preview.maxHitPoints,
+            hitpoints = preview.maxHitPoints?.value,
             proficiencyBonus = preview.proficiencyBonus,
             hitDie = preview.hitDie?.sides,
             savingThrowProficiencies = preview.savingThrows.map { it.toOption() },

@@ -50,7 +50,7 @@ class CharacterTest {
 
     @Test
     fun `returns expected hitpoints`() {
-        assertEquals(11, aria.hitpoints())
+        assertEquals(HitPoints(11), aria.hitpoints())
     }
 
     @Test
@@ -125,7 +125,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(14), AbilityScore(16), AbilityScore(10), AbilityScore(10))
             )
         )
-        assertEquals(8, wizard.hitpoints())
+        assertEquals(HitPoints(8), wizard.hitpoints())
     }
 
     @Test
@@ -139,7 +139,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(16), AbilityScore(14), AbilityScore(16), AbilityScore(8), AbilityScore(12), AbilityScore(8))
             )
         )
-        assertEquals(15, barb.hitpoints())
+        assertEquals(HitPoints(15), barb.hitpoints())
     }
 
     @Test
@@ -153,7 +153,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(15), AbilityScore(13), AbilityScore(14), AbilityScore(10), AbilityScore(12), AbilityScore(8))
             )
         )
-        assertEquals(44, fighter.hitpoints())
+        assertEquals(HitPoints(44), fighter.hitpoints())
     }
 
     @Test
@@ -167,7 +167,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(1), AbilityScore(16), AbilityScore(10), AbilityScore(10))
             )
         )
-        assertEquals(3, wizard.hitpoints())
+        assertEquals(HitPoints(3), wizard.hitpoints())
     }
 
     @Test
@@ -197,34 +197,34 @@ class CharacterTest {
 
     @Test
     fun `a new character is at full hit points`() {
-        assertEquals(11, aria.hitpoints())
-        assertEquals(11, aria.currentHitPoints())
-        assertEquals(0, aria.temporaryHitPoints())
+        assertEquals(HitPoints(11), aria.hitpoints())
+        assertEquals(HitPoints(11), aria.currentHitPoints())
+        assertEquals(HitPoints(0), aria.temporaryHitPoints())
     }
 
     @Test
     fun `current hit points are max minus damage taken`() {
-        val hurt = aria.withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+        val hurt = aria.withPlayState(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2)))
 
-        assertEquals(7, hurt.currentHitPoints())
-        assertEquals(2, hurt.temporaryHitPoints())
+        assertEquals(HitPoints(7), hurt.currentHitPoints())
+        assertEquals(HitPoints(2), hurt.temporaryHitPoints())
     }
 
     @Test
     fun `current hit points are never negative`() {
-        assertEquals(0, aria.withPlayState(PlayState(damageTaken = 11)).currentHitPoints())
-        assertFailsWith<IllegalArgumentException> { aria.withPlayState(PlayState(damageTaken = 12)) }
+        assertEquals(HitPoints(0), aria.withPlayState(PlayState(damageTaken = HitPoints(11))).currentHitPoints())
+        assertFailsWith<IllegalArgumentException> { aria.withPlayState(PlayState(damageTaken = HitPoints(12))) }
     }
 
     @Test
     fun `play state rejects negative values`() {
-        assertFailsWith<IllegalArgumentException> { PlayState(damageTaken = -1) }
-        assertFailsWith<IllegalArgumentException> { PlayState(temporaryHitPoints = -1) }
+        assertFailsWith<IllegalArgumentException> { PlayState(damageTaken = HitPoints(-1)) }
+        assertFailsWith<IllegalArgumentException> { PlayState(temporaryHitPoints = HitPoints(-1)) }
     }
 
     @Test
     fun `editing details keeps play state`() {
-        val playState = PlayState(damageTaken = 3, temporaryHitPoints = 5)
+        val playState = PlayState(damageTaken = HitPoints(3), temporaryHitPoints = HitPoints(5))
 
         val edited = aria.withPlayState(playState).withDetails(aria.details.copy(name = Name("Ari")))
 
@@ -233,17 +233,17 @@ class CharacterTest {
 
     @Test
     fun `levelling up raises current hit points by the max hit point gain`() {
-        val hurt = aria.withPlayState(PlayState(damageTaken = 4))
+        val hurt = aria.withPlayState(PlayState(damageTaken = HitPoints(4)))
 
         val levelled = hurt.withDetails(aria.details.copy(level = Level(2)))
 
-        assertEquals(18, levelled.hitpoints())
-        assertEquals(14, levelled.currentHitPoints())
+        assertEquals(HitPoints(18), levelled.hitpoints())
+        assertEquals(HitPoints(14), levelled.currentHitPoints())
     }
 
     @Test
     fun `lowering max hit points clamps damage taken`() {
-        val down = aria.withPlayState(PlayState(damageTaken = 11))
+        val down = aria.withPlayState(PlayState(damageTaken = HitPoints(11)))
 
         val weaker = down.withDetails(
             aria.details.copy(
@@ -258,54 +258,54 @@ class CharacterTest {
             )
         )
 
-        assertEquals(9, weaker.hitpoints())
-        assertEquals(9, weaker.playState.damageTaken)
-        assertEquals(0, weaker.currentHitPoints())
+        assertEquals(HitPoints(9), weaker.hitpoints())
+        assertEquals(HitPoints(9), weaker.playState.damageTaken)
+        assertEquals(HitPoints(0), weaker.currentHitPoints())
     }
 
     private fun hp(value: Int) = HitPointAmount(value)
 
     @Test
     fun `damage uses up temporary hit points first`() {
-        val shielded = aria.withPlayState(PlayState(temporaryHitPoints = 5))
+        val shielded = aria.withPlayState(PlayState(temporaryHitPoints = HitPoints(5)))
 
         val partly = shielded.takeDamage(hp(3))
-        assertEquals(PlayState(damageTaken = 0, temporaryHitPoints = 2), partly.playState)
+        assertEquals(PlayState(damageTaken = HitPoints(0), temporaryHitPoints = HitPoints(2)), partly.playState)
 
         val through = shielded.takeDamage(hp(8))
-        assertEquals(PlayState(damageTaken = 3, temporaryHitPoints = 0), through.playState)
-        assertEquals(8, through.currentHitPoints())
+        assertEquals(PlayState(damageTaken = HitPoints(3), temporaryHitPoints = HitPoints(0)), through.playState)
+        assertEquals(HitPoints(8), through.currentHitPoints())
     }
 
     @Test
     fun `damage stops at 0 hit points`() {
         val down = aria.takeDamage(hp(50))
 
-        assertEquals(11, down.playState.damageTaken)
-        assertEquals(0, down.currentHitPoints())
+        assertEquals(HitPoints(11), down.playState.damageTaken)
+        assertEquals(HitPoints(0), down.currentHitPoints())
     }
 
     @Test
     fun `healing stops at max hit points`() {
         val healed = aria.takeDamage(hp(4)).heal(hp(10))
 
-        assertEquals(0, healed.playState.damageTaken)
-        assertEquals(11, healed.currentHitPoints())
+        assertEquals(HitPoints(0), healed.playState.damageTaken)
+        assertEquals(HitPoints(11), healed.currentHitPoints())
     }
 
     @Test
     fun `healing from 0 hit points works like any other healing`() {
         val revived = aria.takeDamage(hp(11)).heal(hp(3))
 
-        assertEquals(3, revived.currentHitPoints())
+        assertEquals(HitPoints(3), revived.currentHitPoints())
     }
 
     @Test
     fun `temporary hit points keep the higher value`() {
         val five = aria.gainTemporaryHitPoints(hp(5))
 
-        assertEquals(5, five.gainTemporaryHitPoints(hp(3)).temporaryHitPoints())
-        assertEquals(8, five.gainTemporaryHitPoints(hp(8)).temporaryHitPoints())
+        assertEquals(HitPoints(5), five.gainTemporaryHitPoints(hp(3)).temporaryHitPoints())
+        assertEquals(HitPoints(8), five.gainTemporaryHitPoints(hp(8)).temporaryHitPoints())
     }
 
     @Test

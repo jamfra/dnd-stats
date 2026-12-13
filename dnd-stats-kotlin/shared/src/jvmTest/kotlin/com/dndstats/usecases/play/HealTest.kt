@@ -5,6 +5,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -37,11 +38,11 @@ class HealTest {
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )
-        .withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
+        .withPlayState(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2)))
 
     @Test
     fun `heals and saves`() {
-        assertEquals(PlayState(damageTaken = 1, temporaryHitPoints = 2), applied(3)().playState)
+        assertEquals(PlayState(damageTaken = HitPoints(1), temporaryHitPoints = HitPoints(2)), applied(3)().playState)
     }
 
     @Test
@@ -81,7 +82,7 @@ class HealTest {
 
         useCase.execute(Heal.Input(id, 3))
 
-        assertEquals(PlayEvent.Healed(3), saved.event)
+        assertEquals(PlayEvent.Healed(HitPoints(3)), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
@@ -92,7 +93,7 @@ class HealTest {
 
         useCase.execute(Heal.Input(id, 10))
 
-        assertEquals(PlayEvent.Healed(4), saved.event)
+        assertEquals(PlayEvent.Healed(HitPoints(4)), saved.event)
     }
 
     @Test

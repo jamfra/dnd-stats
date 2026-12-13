@@ -50,7 +50,7 @@ class ItemTest {
         val used = assertIs<ItemUse.Used>(hurt.useItem(potion, HitPointAmount(5))).character
 
         assertEquals(1, used.itemCount(potion))
-        assertEquals(hurt.currentHitPoints() + 5, used.currentHitPoints())
+        assertEquals(hurt.currentHitPoints() + HitPoints(5), used.currentHitPoints())
     }
 
     @Test
@@ -59,7 +59,7 @@ class ItemTest {
 
         val used = assertIs<ItemUse.Used>(hurt.useItem(potion)).character
 
-        assertEquals(hurt.currentHitPoints() + 7, used.currentHitPoints())
+        assertEquals(hurt.currentHitPoints() + HitPoints(7), used.currentHitPoints())
     }
 
     @Test

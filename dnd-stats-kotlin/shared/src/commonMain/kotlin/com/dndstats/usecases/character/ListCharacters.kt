@@ -34,8 +34,8 @@ class ListCharacters(private val store: CharacterStore) {
                 characterClass = info.characterClass.toOption(),
                 level = info.level.value,
                 armourClass = character.armourClass(),
-                hitpoints = character.hitpoints(),
-                currentHitpoints = character.currentHitPoints(),
+                hitpoints = character.hitpoints().value,
+                currentHitpoints = character.currentHitPoints().value,
                 conditions = character.playState.activeConditions().labels,
             )
         }

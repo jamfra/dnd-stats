@@ -15,6 +15,7 @@ import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Feet
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
@@ -279,7 +280,7 @@ private val VERSION_1_SCHEMA = """
 
 private val ALL_EVENTS: List<Pair<String, PlayEvent>> = listOf(
     "DAMAGE" to PlayEvent.Damage(HitPointAmount(5)),
-    "HEALED" to PlayEvent.Healed(4),
+    "HEALED" to PlayEvent.Healed(HitPoints(4)),
     "TEMPORARY_HIT_POINTS" to PlayEvent.TemporaryHitPointsGained(HitPointAmount(3)),
     "CONDITION_ADDED" to PlayEvent.ConditionAdded(Condition.POISONED),
     "CONDITION_REMOVED" to PlayEvent.ConditionRemoved(Condition.PRONE),
@@ -291,10 +292,10 @@ private val ALL_EVENTS: List<Pair<String, PlayEvent>> = listOf(
     "FEATURE_RESTORED" to PlayEvent.FeatureRestored(Name("Second Wind")),
     "SLOT_SPENT" to PlayEvent.SlotSpent(SpellLevel(1)),
     "SLOT_RESTORED" to PlayEvent.SlotRestored(SpellLevel(2)),
-    "ITEM_USED" to PlayEvent.ItemUsed(Name("Potion of healing"), 7),
+    "ITEM_USED" to PlayEvent.ItemUsed(Name("Potion of healing"), HitPoints(7)),
     "ITEM_USED" to PlayEvent.ItemUsed(Name("Rope"), null),
     "ITEM_COUNT_CHANGED" to PlayEvent.ItemCountChanged(Name("Arrow"), 20, 19),
-    "SHORT_REST" to PlayEvent.ShortRested(2, 9),
+    "SHORT_REST" to PlayEvent.ShortRested(2, HitPoints(9)),
     "LONG_REST" to PlayEvent.LongRested,
     "COMBAT_STARTED" to PlayEvent.CombatStarted,
     "TURN_STARTED" to PlayEvent.TurnStarted(2),

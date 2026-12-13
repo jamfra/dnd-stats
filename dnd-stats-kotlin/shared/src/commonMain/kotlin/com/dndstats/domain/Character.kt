@@ -67,12 +67,12 @@ data class Character(
         return StatResult(score = score, savingThrow = savingThrow, proficient = isProficient)
     }
 
-    fun hitpoints(): Int = maxHitPoints(details)
+    fun hitpoints(): HitPoints = maxHitPoints(details)
 
     fun armourClass(): Int = armourClass(details.armourClassOverride, details.abilityScores.get(ScoreName.DEXTERITY))
 }
 
-internal fun maxHitPoints(details: CharacterDetails): Int =
+internal fun maxHitPoints(details: CharacterDetails): HitPoints =
     details.characterClass.maxHitPoints(details.level, details.abilityScores.get(ScoreName.CONSTITUTION))
 
 sealed interface Equip {

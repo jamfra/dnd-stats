@@ -16,6 +16,7 @@ import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Feet
 import com.dndstats.domain.Healing
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Item
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
@@ -53,8 +54,8 @@ internal fun Character.toRow(): Character_record {
         charisma = info.abilityScores.charisma.value.toLong(),
         armour_class_override = info.armourClassOverride?.toLong(),
         equipped_weapon_id = equippedWeapon()?.id?.toString(),
-        damage_taken = playState.damageTaken.toLong(),
-        temporary_hit_points = playState.temporaryHitPoints.toLong(),
+        damage_taken = playState.damageTaken.value.toLong(),
+        temporary_hit_points = playState.temporaryHitPoints.value.toLong(),
         exhaustion_level = playState.exhaustionLevel.value.toLong(),
         concentrating = if (playState.concentration != null) 1L else 0L,
         concentration_label = playState.concentration?.label,
@@ -81,8 +82,8 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
         items = children.items.map { it.toDomain() },
         buildVersion = build_version.toInt(),
         playState = PlayState(
-            damageTaken = damage_taken.toInt(),
-            temporaryHitPoints = temporary_hit_points.toInt(),
+            damageTaken = HitPoints(damage_taken.toInt()),
+            temporaryHitPoints = HitPoints(temporary_hit_points.toInt()),
             conditions = children.conditions.map { Condition.valueOf(it) }.toSet(),
             exhaustionLevel = ExhaustionLevel(exhaustion_level.toInt()),
             concentration = if (concentrating != 0L) Concentration(concentration_label) else null,

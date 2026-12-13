@@ -5,7 +5,7 @@ import kotlin.uuid.Uuid
 sealed interface PlayEvent {
     data class Damage(val amount: HitPointAmount) : PlayEvent
 
-    data class Healed(val amount: Int) : PlayEvent
+    data class Healed(val amount: HitPoints) : PlayEvent
 
     data class TemporaryHitPointsGained(val amount: HitPointAmount) : PlayEvent
 
@@ -27,11 +27,11 @@ sealed interface PlayEvent {
 
     data class SlotRestored(val level: SpellLevel) : PlayEvent
 
-    data class ItemUsed(val item: Name, val healed: Int?) : PlayEvent
+    data class ItemUsed(val item: Name, val healed: HitPoints?) : PlayEvent
 
     data class ItemCountChanged(val item: Name, val from: Int, val to: Int) : PlayEvent
 
-    data class ShortRested(val hitDice: Int, val healed: Int) : PlayEvent
+    data class ShortRested(val hitDice: Int, val healed: HitPoints) : PlayEvent
 
     data object LongRested : PlayEvent
 

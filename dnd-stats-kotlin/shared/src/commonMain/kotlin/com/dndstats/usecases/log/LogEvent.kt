@@ -50,7 +50,7 @@ sealed interface LogEvent {
 
 internal fun PlayEvent.toLogEvent(): LogEvent = when (this) {
     is PlayEvent.Damage -> LogEvent.Damage(amount.value)
-    is PlayEvent.Healed -> LogEvent.Healed(amount)
+    is PlayEvent.Healed -> LogEvent.Healed(amount.value)
     is PlayEvent.TemporaryHitPointsGained -> LogEvent.TemporaryHitPointsGained(amount.value)
     is PlayEvent.ConditionAdded -> LogEvent.ConditionAdded(condition.displayName)
     is PlayEvent.ConditionRemoved -> LogEvent.ConditionRemoved(condition.displayName)
@@ -61,9 +61,9 @@ internal fun PlayEvent.toLogEvent(): LogEvent = when (this) {
     is PlayEvent.FeatureRestored -> LogEvent.FeatureRestored(feature.value)
     is PlayEvent.SlotSpent -> LogEvent.SlotSpent(level.value)
     is PlayEvent.SlotRestored -> LogEvent.SlotRestored(level.value)
-    is PlayEvent.ItemUsed -> LogEvent.ItemUsed(item.value, healed)
+    is PlayEvent.ItemUsed -> LogEvent.ItemUsed(item.value, healed?.value)
     is PlayEvent.ItemCountChanged -> LogEvent.ItemCountChanged(item.value, from, to)
-    is PlayEvent.ShortRested -> LogEvent.ShortRested(hitDice, healed)
+    is PlayEvent.ShortRested -> LogEvent.ShortRested(hitDice, healed.value)
     PlayEvent.LongRested -> LogEvent.LongRested
     PlayEvent.CombatStarted -> LogEvent.CombatStarted
     is PlayEvent.TurnStarted -> LogEvent.TurnStarted(round)

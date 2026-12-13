@@ -6,6 +6,7 @@ import com.dndstats.domain.Condition
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feet
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -57,7 +58,7 @@ internal fun PlayEvent.encode(): EncodedEvent {
 
 private fun PlayEvent.toRecord(): Pair<String, EventRecord> = when (this) {
     is PlayEvent.Damage -> "DAMAGE" to EventRecord(amount = amount.value)
-    is PlayEvent.Healed -> "HEALED" to EventRecord(amount = amount)
+    is PlayEvent.Healed -> "HEALED" to EventRecord(amount = amount.value)
     is PlayEvent.TemporaryHitPointsGained -> "TEMPORARY_HIT_POINTS" to EventRecord(amount = amount.value)
     is PlayEvent.ConditionAdded -> "CONDITION_ADDED" to EventRecord(name = condition.displayName)
     is PlayEvent.ConditionRemoved -> "CONDITION_REMOVED" to EventRecord(name = condition.displayName)
@@ -68,9 +69,9 @@ private fun PlayEvent.toRecord(): Pair<String, EventRecord> = when (this) {
     is PlayEvent.FeatureRestored -> "FEATURE_RESTORED" to EventRecord(name = feature.value)
     is PlayEvent.SlotSpent -> "SLOT_SPENT" to EventRecord(amount = level.value)
     is PlayEvent.SlotRestored -> "SLOT_RESTORED" to EventRecord(amount = level.value)
-    is PlayEvent.ItemUsed -> "ITEM_USED" to EventRecord(name = item.value, amount = healed)
+    is PlayEvent.ItemUsed -> "ITEM_USED" to EventRecord(name = item.value, amount = healed?.value)
     is PlayEvent.ItemCountChanged -> "ITEM_COUNT_CHANGED" to EventRecord(name = item.value, from = from, to = to)
-    is PlayEvent.ShortRested -> "SHORT_REST" to EventRecord(amount = healed, from = hitDice)
+    is PlayEvent.ShortRested -> "SHORT_REST" to EventRecord(amount = healed.value, from = hitDice)
     PlayEvent.LongRested -> "LONG_REST" to EventRecord()
     PlayEvent.CombatStarted -> "COMBAT_STARTED" to EventRecord()
     is PlayEvent.TurnStarted -> "TURN_STARTED" to EventRecord(amount = round)
@@ -83,7 +84,7 @@ internal fun event(kind: String, encoded: String): PlayEvent {
     val r = json.decodeFromString<EventRecord>(encoded)
     return when (kind) {
         "DAMAGE" -> PlayEvent.Damage(HitPointAmount(r.amount()))
-        "HEALED" -> PlayEvent.Healed(r.amount())
+        "HEALED" -> PlayEvent.Healed(HitPoints(r.amount()))
         "TEMPORARY_HIT_POINTS" -> PlayEvent.TemporaryHitPointsGained(HitPointAmount(r.amount()))
         "CONDITION_ADDED" -> PlayEvent.ConditionAdded(r.condition())
         "CONDITION_REMOVED" -> PlayEvent.ConditionRemoved(r.condition())
@@ -94,9 +95,9 @@ internal fun event(kind: String, encoded: String): PlayEvent {
         "FEATURE_RESTORED" -> PlayEvent.FeatureRestored(Name(r.name()))
         "SLOT_SPENT" -> PlayEvent.SlotSpent(SpellLevel(r.amount()))
         "SLOT_RESTORED" -> PlayEvent.SlotRestored(SpellLevel(r.amount()))
-        "ITEM_USED" -> PlayEvent.ItemUsed(Name(r.name()), r.amount)
+        "ITEM_USED" -> PlayEvent.ItemUsed(Name(r.name()), r.amount?.let(::HitPoints))
         "ITEM_COUNT_CHANGED" -> PlayEvent.ItemCountChanged(Name(r.name()), r.from(), r.to())
-        "SHORT_REST" -> PlayEvent.ShortRested(r.from(), r.amount())
+        "SHORT_REST" -> PlayEvent.ShortRested(r.from(), HitPoints(r.amount()))
         "LONG_REST" -> PlayEvent.LongRested
         "COMBAT_STARTED" -> PlayEvent.CombatStarted
         "TURN_STARTED" -> PlayEvent.TurnStarted(r.amount())
@@ -121,8 +122,8 @@ private fun EventRecord.to(): Int = checkNotNull(to) { "Log event has no to" }
 
 internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
     SnapshotRecord(
-        damageTaken = damageTaken,
-        temporaryHitPoints = temporaryHitPoints,
+        damageTaken = damageTaken.value,
+        temporaryHitPoints = temporaryHitPoints.value,
         conditions = conditions.map { it.name },
         exhaustionLevel = exhaustionLevel.value,
         concentrating = concentration != null,
@@ -139,8 +140,8 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
 internal fun snapshot(encoded: String): PlayState {
     val r = json.decodeFromString<SnapshotRecord>(encoded)
     return PlayState(
-        damageTaken = r.damageTaken,
-        temporaryHitPoints = r.temporaryHitPoints,
+        damageTaken = HitPoints(r.damageTaken),
+        temporaryHitPoints = HitPoints(r.temporaryHitPoints),
         conditions = r.conditions.map { Condition.valueOf(it) }.toSet(),
         exhaustionLevel = ExhaustionLevel(r.exhaustionLevel),
         concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,

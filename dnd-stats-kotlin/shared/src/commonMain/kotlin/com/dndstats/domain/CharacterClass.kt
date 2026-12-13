@@ -22,9 +22,9 @@ enum class CharacterClass(
     WIZARD(Die.D6, listOf(ScoreName.INTELLIGENCE, ScoreName.WISDOM), ScoreName.INTELLIGENCE, CasterType.FULL),
     ;
 
-    fun maxHitPoints(level: Level, constitution: AbilityScore): Int {
+    fun maxHitPoints(level: Level, constitution: AbilityScore): HitPoints {
         val perLevelAfterFirst = maxOf(MIN_HIT_POINTS_PER_LEVEL, hitDie.sides / 2 + 1 + constitution.modifier)
-        return hitDie.sides + constitution.modifier + perLevelAfterFirst * (level.value - 1)
+        return HitPoints(hitDie.sides + constitution.modifier + perLevelAfterFirst * (level.value - 1))
     }
 
     private companion object {

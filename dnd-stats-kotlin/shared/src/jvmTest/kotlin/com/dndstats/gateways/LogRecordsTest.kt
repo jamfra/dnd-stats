@@ -1,5 +1,6 @@
 package com.dndstats.gateways
 
+import com.dndstats.domain.HitPoints
 import com.dndstats.domain.PlayState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
@@ -12,7 +13,7 @@ class LogRecordsTest {
 
     @Test
     fun `a snapshot round trips with its item counts`() {
-        val state = PlayState(damageTaken = 3, itemCounts = mapOf(rope to 2))
+        val state = PlayState(damageTaken = HitPoints(3), itemCounts = mapOf(rope to 2))
 
         assertEquals(state, snapshot(state.toSnapshotJson()))
     }
