@@ -80,7 +80,7 @@ class RestTest {
 
     @Test
     fun `a short rest recovers short rest features and pact slots and ends combat`() {
-        val tired = checkNotNull(checkNotNull(fighter.addFeature(surge).addFeature(indomitable).spendUse(surge)).spendUse(indomitable))
+        val tired = fighter.addFeature(surge).addFeature(indomitable).spendUse(surge).spent().spendUse(indomitable).spent()
             .startCombat()
 
         val rest = shortRest(tired)
@@ -91,18 +91,17 @@ class RestTest {
         assertEquals(true, rest.summary.combatEnded)
 
         val warlock =
-            checkNotNull(Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, Level(3))).spendSlot(2))
+            Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, Level(3))).spendSlot(2).spent()
         assertEquals(listOf(2), shortRest(warlock).summary.slotsRecovered)
         val wizard =
-            checkNotNull(Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(1))
+            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(1).spent()
         assertEquals(mapOf(1 to 1), shortRest(wizard).character.playState.spentSlots)
     }
 
     @Test
     fun `a long rest restores hit points, clears temp hp, recovers everything and lowers exhaustion`() {
-        val worn = checkNotNull(
-            fighter.addFeature(surge).addFeature(indomitable).spendUse(indomitable),
-        ).takeDamage(HitPointAmount(20)).gainTemporaryHitPoints(HitPointAmount(4)).withExhaustion(ExhaustionLevel(2)).startCombat()
+        val worn = fighter.addFeature(surge).addFeature(indomitable).spendUse(indomitable).spent()
+            .takeDamage(HitPointAmount(20)).gainTemporaryHitPoints(HitPointAmount(4)).withExhaustion(ExhaustionLevel(2)).startCombat()
 
         val rest = worn.longRest()
 
@@ -127,9 +126,8 @@ class RestTest {
 
     @Test
     fun `a long rest recovers every spell slot`() {
-        val wizard = checkNotNull(
-            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(1)
-        ).let { checkNotNull(it.spendSlot(2)) }
+        val wizard = Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3)))
+            .spendSlot(1).spent().spendSlot(2).spent()
 
         val rest = wizard.longRest()
 

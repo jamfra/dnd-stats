@@ -3,6 +3,7 @@ package com.dndstats.usecases.features
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.spent
 import com.dndstats.usecases.actionSurge
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
@@ -23,7 +24,7 @@ class RestoreFeatureUseTest {
 
     @Test
     fun `restores one use`() {
-        val saved = store.capturingUpdates(id, checkNotNull(ariaForPlay.addFeature(actionSurge).spendUse(actionSurge)))
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).spendUse(actionSurge).spent())
 
         assertEquals(RestoreFeatureUse.Output.Restored, restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id)))
         assertEquals(0, saved().playState.spent(actionSurge.id))
@@ -48,7 +49,7 @@ class RestoreFeatureUseTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, checkNotNull(ariaForPlay.addFeature(actionSurge).spendUse(actionSurge)))
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).spendUse(actionSurge).spent())
 
         restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id))
 

@@ -30,34 +30,33 @@ class CombatTest {
 
     @Test
     fun `starting a turn advances the round and resets slots and movement`() {
-        val spent =
-            checkNotNull(checkNotNull(inCombat().withSlot(TurnSlot.ACTION, true)).withSlot(TurnSlot.REACTION, true))
-        val moved = assertIs<Validated.Valid<Character>>(checkNotNull(spent.withMovement(15))).value
+        val spent = inCombat().withSlot(TurnSlot.ACTION, true).changed().withSlot(TurnSlot.REACTION, true).changed()
+        val moved = spent.withMovement(15).moved()
 
-        assertEquals(Combat(round = 2), checkNotNull(moved.startTurn()).playState.combat)
-        assertNull(fighter.startTurn())
+        assertEquals(Combat(round = 2), moved.startTurn().changed().playState.combat)
+        assertEquals(CombatChange.NotInCombat, fighter.startTurn())
     }
 
     @Test
     fun `slots can be toggled by hand only in combat`() {
-        val used = checkNotNull(inCombat().withSlot(TurnSlot.BONUS_ACTION, true))
+        val used = inCombat().withSlot(TurnSlot.BONUS_ACTION, true).changed()
         assertEquals(true, used.playState.combat?.bonusUsed)
-        assertEquals(false, checkNotNull(used.withSlot(TurnSlot.BONUS_ACTION, false)).playState.combat?.bonusUsed)
-        assertNull(fighter.withSlot(TurnSlot.ACTION, true))
+        assertEquals(false, used.withSlot(TurnSlot.BONUS_ACTION, false).changed().playState.combat?.bonusUsed)
+        assertEquals(CombatChange.NotInCombat, fighter.withSlot(TurnSlot.ACTION, true))
     }
 
     @Test
     fun `movement stays between 0 and speed in steps of 5`() {
-        assertEquals(25, assertIs<Validated.Valid<Character>>(checkNotNull(inCombat().withMovement(25))).value.playState.combat?.feetMoved)
-        assertEquals(Validated.Invalid(listOf(MovementError.Invalid(25, 5))), inCombat().withMovement(30))
-        assertEquals(Validated.Invalid(listOf(MovementError.Invalid(25, 5))), inCombat().withMovement(-5))
-        assertEquals(Validated.Invalid(listOf(MovementError.Invalid(25, 5))), inCombat().withMovement(12))
-        assertNull(fighter.withMovement(5))
+        assertEquals(25, inCombat().withMovement(25).moved().playState.combat?.feetMoved)
+        assertEquals(Movement.Invalid(MovementError.Invalid(25, 5)), inCombat().withMovement(30))
+        assertEquals(Movement.Invalid(MovementError.Invalid(25, 5)), inCombat().withMovement(-5))
+        assertEquals(Movement.Invalid(MovementError.Invalid(25, 5)), inCombat().withMovement(12))
+        assertEquals(Movement.NotInCombat, fighter.withMovement(5))
     }
 
     @Test
     fun `lowering speed clamps the distance moved`() {
-        val moved = assertIs<Validated.Valid<Character>>(checkNotNull(inCombat().withMovement(25))).value
+        val moved = inCombat().withMovement(25).moved()
 
         val slowed = moved.withDetails(moved.details.copy(speed = 10))
 
@@ -75,7 +74,7 @@ class CombatTest {
 
     @Test
     fun `ticking a spent slot reports it and nothing ticks outside combat`() {
-        val spent = checkNotNull(inCombat().withSlot(TurnSlot.ACTION, true))
+        val spent = inCombat().withSlot(TurnSlot.ACTION, true).changed()
         assertEquals(Tick.SlotSpent, spent.tick(ActionCost.ACTION))
         assertEquals(Tick.Ticked(fighter), fighter.tick(ActionCost.ACTION))
     }

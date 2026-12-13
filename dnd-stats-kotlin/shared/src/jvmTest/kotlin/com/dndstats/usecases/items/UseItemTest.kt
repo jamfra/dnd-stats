@@ -6,6 +6,7 @@ import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addItem
+import com.dndstats.domain.changed
 import com.dndstats.domain.currentHitPoints
 import com.dndstats.domain.itemCount
 import com.dndstats.domain.startCombat
@@ -57,8 +58,8 @@ class UseItemTest {
         every { store.get(id) } returns ariaForPlay.addItem(potion.copy(actionCost = null), count = 2)
         assertEquals(UseItem.Output.NotUsable, useItem.execute(UseItem.Input(id, potion.id)))
 
-        val actionUsed = ariaForPlay.addItem(potion, count = 2).startCombat().withSlot(TurnSlot.ACTION, true)
-        every { store.get(id) } returns checkNotNull(actionUsed)
+        val actionUsed = ariaForPlay.addItem(potion, count = 2).startCombat().withSlot(TurnSlot.ACTION, true).changed()
+        every { store.get(id) } returns actionUsed
         assertEquals(UseItem.Output.SlotSpent, useItem.execute(UseItem.Input(id, potion.id)))
 
         verify(exactly = 0) { store.record(any(), any(), any()) }

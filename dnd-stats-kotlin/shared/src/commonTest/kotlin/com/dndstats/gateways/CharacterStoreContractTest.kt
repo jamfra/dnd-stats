@@ -31,6 +31,7 @@ import com.dndstats.domain.addCondition
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.addItem
 import com.dndstats.domain.adjustItemCount
+import com.dndstats.domain.equipped
 import com.dndstats.domain.itemCount
 import com.dndstats.domain.longRest
 import com.dndstats.domain.removeFeature
@@ -39,6 +40,7 @@ import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.spent
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.startConcentrating
 import com.dndstats.domain.takeDamage
@@ -237,7 +239,7 @@ abstract class CharacterStoreContractTest {
         val bow = weapon("Bow")
         val dagger = weapon("Dagger")
 
-        val id = store.save(createCharacter("Aria").addWeapon(bow).addWeapon(dagger).equip(dagger.id))
+        val id = store.save(createCharacter("Aria").addWeapon(bow).addWeapon(dagger).equip(dagger.id).equipped())
 
         assertEquals(dagger, assertNotNull(store.get(id)).equippedWeapon())
         assertEquals(dagger, store.getAll().single().character.equippedWeapon())
@@ -248,10 +250,10 @@ abstract class CharacterStoreContractTest {
         val store = createStore()
         val bow = weapon("Bow")
         val dagger = weapon("Dagger")
-        val character = createCharacter("Aria").addWeapon(bow).addWeapon(dagger).equip(bow.id)
+        val character = createCharacter("Aria").addWeapon(bow).addWeapon(dagger).equip(bow.id).equipped()
         val id = store.save(character)
 
-        store.update(id, character.equip(dagger.id))
+        store.update(id, character.equip(dagger.id).equipped())
         assertEquals(dagger, assertNotNull(store.get(id)).equippedWeapon())
 
         store.update(id, character.unequip())
@@ -314,7 +316,7 @@ abstract class CharacterStoreContractTest {
         )
         val ki = Feature(Uuid.random(), Name("Ki"), ActionCost.ACTION, UsesFormula.CharacterLevel, Recharge.SHORT_REST)
         val character =
-            checkNotNull(createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).spendUse(surge))
+            createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).spendUse(surge).spent()
         val id = store.save(character)
 
         assertEquals(character, store.get(id))
@@ -341,7 +343,7 @@ abstract class CharacterStoreContractTest {
     fun `spent spell slots round trip and survive updates`() {
         val store = createStore()
         val bard = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.BARD, Level(3)))
-        val spent = checkNotNull(checkNotNull(bard.spendSlot(1)).spendSlot(2))
+        val spent = bard.spendSlot(1).spent().spendSlot(2).spent()
         val id = store.save(spent)
 
         assertEquals(mapOf(1 to 1, 2 to 1), assertNotNull(store.get(id)).playState.spentSlots)

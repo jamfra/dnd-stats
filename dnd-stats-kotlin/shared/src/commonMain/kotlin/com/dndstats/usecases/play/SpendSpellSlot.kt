@@ -1,7 +1,8 @@
 package com.dndstats.usecases.play
 
+import com.dndstats.domain.Character
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.maxSlots
+import com.dndstats.domain.SlotSpend
 import com.dndstats.domain.spendSlot
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.Clock
@@ -27,9 +28,15 @@ class SpendSpellSlot(private val store: CharacterStore, private val clock: Clock
 
     private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
-        if (input.level !in character.maxSlots()) return Output.NoSuchSlotLevel
-        val spent = character.spendSlot(input.level) ?: return Output.NoSlotsLeft
+        return when (val spend = character.spendSlot(input.level)) {
+            SlotSpend.NoSuchLevel -> Output.NoSuchSlotLevel
+            SlotSpend.NoneLeft -> Output.NoSlotsLeft
+            is SlotSpend.Spent -> record(input, character, spend.character)
+        }
+    }
+
+    private fun record(input: Input, before: Character, spent: Character): Output {
         val played = Played(spent, PlayEvent.SlotSpent(input.level))
-        return if (store.recordPlay(input.id, character, played, clock)) Output.Spent else Output.NotFound
+        return if (store.recordPlay(input.id, before, played, clock)) Output.Spent else Output.NotFound
     }
 }

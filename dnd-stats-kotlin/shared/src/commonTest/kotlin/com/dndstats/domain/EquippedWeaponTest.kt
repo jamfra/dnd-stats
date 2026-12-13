@@ -28,7 +28,7 @@ class EquippedWeaponTest {
     fun `equips one of its weapons`() {
         val sword = weapon()
 
-        assertEquals(sword, aria.addWeapon(sword).equip(sword.id).equippedWeapon())
+        assertEquals(sword, aria.addWeapon(sword).equip(sword.id).equipped().equippedWeapon())
     }
 
     @Test
@@ -36,7 +36,7 @@ class EquippedWeaponTest {
         val sword = weapon("Sword")
         val bow = weapon("Bow")
 
-        val character = aria.addWeapon(sword).addWeapon(bow).equip(sword.id).equip(bow.id)
+        val character = aria.addWeapon(sword).addWeapon(bow).equip(sword.id).equipped().equip(bow.id).equipped()
 
         assertEquals(bow, character.equippedWeapon())
     }
@@ -45,12 +45,12 @@ class EquippedWeaponTest {
     fun `unequips the equipped weapon`() {
         val sword = weapon()
 
-        assertNull(aria.addWeapon(sword).equip(sword.id).unequip().equippedWeapon())
+        assertNull(aria.addWeapon(sword).equip(sword.id).equipped().unequip().equippedWeapon())
     }
 
     @Test
     fun `cannot equip a weapon it does not carry`() {
-        assertFailsWith<IllegalArgumentException> { aria.equip(Uuid.random()) }
+        assertEquals(Equip.NotCarried, aria.equip(Uuid.random()))
     }
 
     @Test
@@ -62,7 +62,7 @@ class EquippedWeaponTest {
     fun `removing the equipped weapon unequips it`() {
         val sword = weapon()
 
-        assertNull(aria.addWeapon(sword).equip(sword.id).removeWeapon(sword.id).equippedWeapon())
+        assertNull(aria.addWeapon(sword).equip(sword.id).equipped().removeWeapon(sword.id).equippedWeapon())
     }
 
     @Test
@@ -70,7 +70,7 @@ class EquippedWeaponTest {
         val sword = weapon("Sword")
         val bow = weapon("Bow")
 
-        val character = aria.addWeapon(sword).addWeapon(bow).equip(sword.id).removeWeapon(bow.id)
+        val character = aria.addWeapon(sword).addWeapon(bow).equip(sword.id).equipped().removeWeapon(bow.id)
 
         assertEquals(sword, character.equippedWeapon())
     }
@@ -80,7 +80,7 @@ class EquippedWeaponTest {
         val sword = weapon()
         val reforged = sword.copy(magicBonus = 2)
 
-        val character = aria.addWeapon(sword).equip(sword.id).replaceWeapon(reforged)
+        val character = aria.addWeapon(sword).equip(sword.id).equipped().replaceWeapon(reforged)
 
         assertEquals(reforged, character.equippedWeapon())
     }

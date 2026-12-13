@@ -3,6 +3,7 @@ package com.dndstats.usecases.features
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.spent
 import com.dndstats.usecases.actionSurge
 import com.dndstats.usecases.actionSurgeInput
 import com.dndstats.usecases.ariaForPlay
@@ -22,7 +23,7 @@ class EditFeatureTest {
     @Test
     fun `replaces the feature and clamps its spent uses`() {
         val spentTwice =
-            checkNotNull(checkNotNull(ariaForPlay.addFeature(actionSurge).spendUse(actionSurge)).spendUse(actionSurge))
+            ariaForPlay.addFeature(actionSurge).spendUse(actionSurge).spent().spendUse(actionSurge).spent()
         val saved = store.capturingUpdates(id, spentTwice)
 
         val output = editFeature.execute(EditFeature.Input(id, actionSurge.id, actionSurgeInput.copy(name = "Surge", fixedUses = 1)))

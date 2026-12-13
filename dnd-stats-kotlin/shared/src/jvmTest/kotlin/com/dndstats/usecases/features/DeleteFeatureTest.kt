@@ -2,6 +2,7 @@ package com.dndstats.usecases.features
 
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.spent
 import com.dndstats.usecases.actionSurge
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
@@ -20,7 +21,7 @@ class DeleteFeatureTest {
 
     @Test
     fun `deletes the feature and its spent uses`() {
-        val saved = store.capturingUpdates(id, checkNotNull(ariaForPlay.addFeature(actionSurge).spendUse(actionSurge)))
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).spendUse(actionSurge).spent())
 
         assertEquals(DeleteFeature.Output.Deleted, deleteFeature.execute(DeleteFeature.Input(id, actionSurge.id)))
         assertTrue(saved().features.isEmpty())

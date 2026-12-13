@@ -1,5 +1,6 @@
 package com.dndstats.usecases.combat
 
+import com.dndstats.domain.CombatChange
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.withSlot
 import com.dndstats.usecases.CharacterStore
@@ -25,7 +26,10 @@ class SetTurnSlot(private val store: CharacterStore, private val clock: Clock = 
     private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val slot = input.slot.toDomain()
-        val changed = character.withSlot(slot, input.used) ?: return Output.NotInCombat
+        val changed = when (val change = character.withSlot(slot, input.used)) {
+            CombatChange.NotInCombat -> return Output.NotInCombat
+            is CombatChange.Changed -> change.character
+        }
         val played = Played(changed, PlayEvent.TurnSlotChanged(slot, input.used))
         return if (store.recordPlay(input.id, character, played, clock)) Output.Applied else Output.NotFound
     }

@@ -35,10 +35,7 @@ data class Character(
 
     fun equippedWeapon(): Weapon? = weapons.firstOrNull { it.id == equippedWeaponId }
 
-    fun equip(id: Uuid): Character {
-        require(hasWeapon(id)) { "Cannot equip weapon $id that is not carried" }
-        return copy(equippedWeaponId = id)
-    }
+    fun equip(id: Uuid): Equip = if (hasWeapon(id)) Equip.Equipped(copy(equippedWeaponId = id)) else Equip.NotCarried
 
     fun unequip(): Character = copy(equippedWeaponId = null)
 
@@ -81,3 +78,9 @@ internal fun maxHitPoints(details: CharacterDetails): Int = CharacterRules.hitPo
     level = details.level,
     constitutionModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier,
 )
+
+sealed interface Equip {
+    data class Equipped(val character: Character) : Equip
+
+    data object NotCarried : Equip
+}

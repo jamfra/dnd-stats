@@ -391,10 +391,10 @@ class CharacterTest {
     @Test
     fun `spending stops at 0 slots and restoring stops at max`() {
         val bard = caster(CharacterClass.BARD, level = 3)
-        val spent = checkNotNull(checkNotNull(bard.spendSlot(2)).spendSlot(2))
+        val spent = bard.spendSlot(2).spent().spendSlot(2).spent()
 
-        assertNull(spent.spendSlot(2))
-        assertNull(bard.spendSlot(4))
+        assertEquals(SlotSpend.NoneLeft, spent.spendSlot(2))
+        assertEquals(SlotSpend.NoSuchLevel, bard.spendSlot(4))
         assertEquals(0, spent.spellcasting()?.slots?.first { it.level == 2 }?.remaining)
         assertEquals(emptyMap(), spent.restoreSlot(2).restoreSlot(2).restoreSlot(2).playState.spentSlots)
     }
@@ -402,9 +402,8 @@ class CharacterTest {
     @Test
     fun `spent slots are clamped when the character levels down`() {
         val bard = caster(CharacterClass.BARD, level = 3)
-        val spent = checkNotNull(checkNotNull(bard.spendSlot(1)).spendSlot(2)).let {
-            it.spendSlot(1)!!.spendSlot(1)!!.spendSlot(1)!!
-        }
+        val spent = bard.spendSlot(1).spent().spendSlot(2).spent()
+            .spendSlot(1).spent().spendSlot(1).spent().spendSlot(1).spent()
 
         val levelOne = spent.withDetails(spent.details.copy(level = Level(1)))
 

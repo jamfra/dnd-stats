@@ -4,18 +4,36 @@ fun Character.startCombat(): Character = withPlayState(playState.copy(combat = C
 
 fun Character.endCombat(): Character = withPlayState(playState.copy(combat = null))
 
-fun Character.startTurn(): Character? = playState.combat?.let { withPlayState(playState.copy(combat = it.nextTurn())) }
+sealed interface CombatChange {
+    data class Changed(val character: Character) : CombatChange
 
-fun Character.withSlot(slot: TurnSlot, used: Boolean): Character? =
-    playState.combat?.let { withPlayState(playState.copy(combat = it.withSlot(slot, used))) }
+    data object NotInCombat : CombatChange
+}
 
-fun Character.withMovement(feet: Int): Validated<Character, MovementError>? {
-    val combat = playState.combat ?: return null
+fun Character.startTurn(): CombatChange = changeCombat { it.nextTurn() }
+
+fun Character.withSlot(slot: TurnSlot, used: Boolean): CombatChange = changeCombat { it.withSlot(slot, used) }
+
+private fun Character.changeCombat(change: (Combat) -> Combat): CombatChange {
+    val combat = playState.combat ?: return CombatChange.NotInCombat
+    return CombatChange.Changed(withPlayState(playState.copy(combat = change(combat))))
+}
+
+sealed interface Movement {
+    data class Moved(val character: Character) : Movement
+
+    data class Invalid(val error: MovementError) : Movement
+
+    data object NotInCombat : Movement
+}
+
+fun Character.withMovement(feet: Int): Movement {
+    val combat = playState.combat ?: return Movement.NotInCombat
     val speed = details.speed
     if (feet !in 0..speed || feet % CharacterDetails.SPEED_STEP != 0) {
-        return Validated.Invalid(listOf(MovementError.Invalid(speed, CharacterDetails.SPEED_STEP)))
+        return Movement.Invalid(MovementError.Invalid(speed, CharacterDetails.SPEED_STEP))
     }
-    return Validated.Valid(withPlayState(playState.copy(combat = combat.copy(feetMoved = feet))))
+    return Movement.Moved(withPlayState(playState.copy(combat = combat.copy(feetMoved = feet))))
 }
 
 sealed interface Tick {

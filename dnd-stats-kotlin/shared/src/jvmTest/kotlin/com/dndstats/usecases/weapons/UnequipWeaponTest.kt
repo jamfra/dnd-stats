@@ -1,6 +1,7 @@
 package com.dndstats.usecases.weapons
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.equipped
 import com.dndstats.usecases.characterWith
 import com.dndstats.usecases.mockStore
 import com.dndstats.usecases.weaponWithId
@@ -21,7 +22,7 @@ class UnequipWeaponTest {
     @Test
     fun `unequips the equipped weapon and keeps it carried`() {
         val captured = slot<Character>()
-        every { store.get(characterId) } returns characterWith(sword).equip(sword.id)
+        every { store.get(characterId) } returns characterWith(sword).equip(sword.id).equipped()
         every { store.update(characterId, capture(captured)) } returns true
 
         assertEquals(UnequipWeapon.Output.Unequipped, unequipWeapon.execute(UnequipWeapon.Input(characterId)))

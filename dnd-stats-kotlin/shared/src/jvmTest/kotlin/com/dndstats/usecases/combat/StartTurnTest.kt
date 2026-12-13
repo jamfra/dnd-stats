@@ -3,6 +3,7 @@ package com.dndstats.usecases.combat
 import com.dndstats.domain.Combat
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
+import com.dndstats.domain.changed
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
 import com.dndstats.usecases.ariaForPlay
@@ -24,7 +25,7 @@ class StartTurnTest {
 
     @Test
     fun `advances the round and resets the slots`() {
-        val saved = store.capturingUpdates(id, checkNotNull(ariaForPlay.startCombat().withSlot(TurnSlot.REACTION, true)))
+        val saved = store.capturingUpdates(id, ariaForPlay.startCombat().withSlot(TurnSlot.REACTION, true).changed())
 
         assertEquals(StartTurn.Output.Started, startTurn.execute(StartTurn.Input(id)))
         assertEquals(Combat(round = 2), saved().playState.combat)

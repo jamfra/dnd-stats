@@ -28,9 +28,17 @@ fun Character.spellcasting(): Spellcasting? {
     )
 }
 
-fun Character.spendSlot(level: Int): Character? {
-    val max = maxSlots()[level] ?: return null
-    return if (playState.spentSlot(level) < max) withPlayState(playState.spendSlot(level)) else null
+sealed interface SlotSpend {
+    data class Spent(val character: Character) : SlotSpend
+
+    data object NoSuchLevel : SlotSpend
+
+    data object NoneLeft : SlotSpend
+}
+
+fun Character.spendSlot(level: Int): SlotSpend {
+    val max = maxSlots()[level] ?: return SlotSpend.NoSuchLevel
+    return if (playState.spentSlot(level) < max) SlotSpend.Spent(withPlayState(playState.spendSlot(level))) else SlotSpend.NoneLeft
 }
 
 fun Character.restoreSlot(level: Int): Character = withPlayState(playState.restoreSlot(level))

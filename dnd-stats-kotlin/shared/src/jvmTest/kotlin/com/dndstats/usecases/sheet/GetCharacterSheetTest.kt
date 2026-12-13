@@ -17,7 +17,9 @@ import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.equipped
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.spent
 import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
@@ -111,7 +113,7 @@ class GetCharacterSheetTest {
     fun `lists features with max and remaining uses`() {
         val surge =
             Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
-        every { store.get(any()) } returns checkNotNull(mockCharacter.addFeature(surge).spendUse(surge))
+        every { store.get(any()) } returns mockCharacter.addFeature(surge).spendUse(surge).spent()
 
         val features = assertIs<GetCharacterSheet.Output.Found>(
             getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
@@ -167,7 +169,7 @@ class GetCharacterSheetTest {
     @Test
     fun `shows the equipped weapon's attack and damage`() {
         val sword = weaponWithId(Uuid.random(), "Sword")
-        every { store.get(any()) } returns characterWith(sword, weaponWithId(Uuid.random(), "Axe")).equip(sword.id)
+        every { store.get(any()) } returns characterWith(sword, weaponWithId(Uuid.random(), "Axe")).equip(sword.id).equipped()
 
         val result = getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))
 

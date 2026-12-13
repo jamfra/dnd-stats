@@ -7,6 +7,7 @@ import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.spendSlot
+import com.dndstats.domain.spent
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock
 import com.dndstats.usecases.logEntry
@@ -35,7 +36,7 @@ class SpendSpellSlotTest {
 
     @Test
     fun `reports no slots left without saving`() {
-        every { store.get(id) } returns checkNotNull(checkNotNull(wizard.spendSlot(1)).spendSlot(1))
+        every { store.get(id) } returns wizard.spendSlot(1).spent().spendSlot(1).spent()
 
         assertEquals(SpendSpellSlot.Output.NoSlotsLeft, spendSpellSlot.execute(SpendSpellSlot.Input(id, 1)))
         verify(exactly = 0) { store.record(any(), any(), any()) }

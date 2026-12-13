@@ -4,7 +4,9 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.changed
 import com.dndstats.domain.spendUse
+import com.dndstats.domain.spent
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
 import com.dndstats.usecases.actionSurge
@@ -36,7 +38,7 @@ class UseFeatureTest {
     @Test
     fun `reports no uses left without saving`() {
         val spent =
-            checkNotNull(checkNotNull(ariaForPlay.addFeature(actionSurge).spendUse(actionSurge)).spendUse(actionSurge))
+            ariaForPlay.addFeature(actionSurge).spendUse(actionSurge).spent().spendUse(actionSurge).spent()
         every { store.get(id) } returns spent
 
         assertEquals(UseFeature.Output.NoUsesLeft, useFeature.execute(UseFeature.Input(id, actionSurge.id)))
@@ -67,7 +69,7 @@ class UseFeatureTest {
         val secondWind = actionSurge.copy(actionCost = ActionCost.BONUS_ACTION)
         every {
             store.get(id)
-        } returns checkNotNull(ariaForPlay.addFeature(secondWind).startCombat().withSlot(TurnSlot.BONUS_ACTION, true))
+        } returns ariaForPlay.addFeature(secondWind).startCombat().withSlot(TurnSlot.BONUS_ACTION, true).changed()
 
         assertEquals(UseFeature.Output.SlotSpent, useFeature.execute(UseFeature.Input(id, secondWind.id)))
         verify(exactly = 0) { store.record(any(), any(), any()) }

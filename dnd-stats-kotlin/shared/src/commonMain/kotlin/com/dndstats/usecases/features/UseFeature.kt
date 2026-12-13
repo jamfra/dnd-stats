@@ -2,6 +2,7 @@ package com.dndstats.usecases.features
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
+import com.dndstats.domain.FeatureSpend
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Tick
 import com.dndstats.domain.feature
@@ -35,13 +36,17 @@ class UseFeature(private val store: CharacterStore, private val clock: Clock = s
         return spend(input.characterId, character, feature)
     }
 
-    private fun spend(characterId: Uuid, character: Character, feature: Feature): Output {
-        val spent = character.spendUse(feature) ?: return Output.NoUsesLeft
-        val ticked = when (val tick = spent.tick(feature.actionCost)) {
-            Tick.SlotSpent -> return Output.SlotSpent
-            is Tick.Ticked -> tick.character
+    private fun spend(characterId: Uuid, character: Character, feature: Feature): Output =
+        when (val spend = character.spendUse(feature)) {
+            FeatureSpend.NoneLeft -> Output.NoUsesLeft
+            is FeatureSpend.Spent -> when (val tick = spend.character.tick(feature.actionCost)) {
+                Tick.SlotSpent -> Output.SlotSpent
+                is Tick.Ticked -> record(characterId, character, tick.character, feature)
+            }
         }
-        val played = Played(ticked, PlayEvent.FeatureUsed(feature.name.value))
-        return if (store.recordPlay(characterId, character, played, clock)) Output.Used else Output.NotFound
+
+    private fun record(characterId: Uuid, before: Character, used: Character, feature: Feature): Output {
+        val played = Played(used, PlayEvent.FeatureUsed(feature.name.value))
+        return if (store.recordPlay(characterId, before, played, clock)) Output.Used else Output.NotFound
     }
 }

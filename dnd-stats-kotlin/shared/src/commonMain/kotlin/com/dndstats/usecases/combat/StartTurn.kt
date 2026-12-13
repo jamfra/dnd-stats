@@ -1,5 +1,6 @@
 package com.dndstats.usecases.combat
 
+import com.dndstats.domain.CombatChange
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.startTurn
 import com.dndstats.usecases.CharacterStore
@@ -24,7 +25,10 @@ class StartTurn(private val store: CharacterStore, private val clock: Clock = sy
 
     private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
-        val next = character.startTurn() ?: return Output.NotInCombat
+        val next = when (val change = character.startTurn()) {
+            CombatChange.NotInCombat -> return Output.NotInCombat
+            is CombatChange.Changed -> change.character
+        }
         val event = PlayEvent.TurnStarted(next.playState.combat?.round ?: 1)
         return if (store.recordPlay(input.id, character, Played(next, event), clock)) Output.Started else Output.NotFound
     }
