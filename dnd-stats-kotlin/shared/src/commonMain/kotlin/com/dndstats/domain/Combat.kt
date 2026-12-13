@@ -7,11 +7,10 @@ data class Combat(
     val actionUsed: Boolean = false,
     val bonusUsed: Boolean = false,
     val reactionUsed: Boolean = false,
-    val feetMoved: Int = 0,
+    val feetMoved: Feet = Feet.ZERO,
 ) {
     init {
         require(round >= 1) { "Round must be at least 1: $round" }
-        require(feetMoved >= 0 && feetMoved % CharacterDetails.SPEED_STEP == 0) { "Invalid feet moved: $feetMoved" }
     }
 
     fun isUsed(slot: TurnSlot): Boolean = when (slot) {
@@ -30,7 +29,7 @@ data class Combat(
 }
 
 sealed interface MovementError {
-    data class Invalid(val max: Int, val step: Int) : MovementError
+    data class Invalid(val max: Feet) : MovementError
 }
 
 val ActionCost.slot: TurnSlot?

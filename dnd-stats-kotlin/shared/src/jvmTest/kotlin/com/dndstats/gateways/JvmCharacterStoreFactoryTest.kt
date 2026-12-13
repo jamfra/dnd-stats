@@ -3,6 +3,7 @@ package com.dndstats.gateways
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Feet
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
@@ -65,7 +66,7 @@ class JvmCharacterStoreFactoryTest {
 
         assertEquals(PlayState(), migrated.playState)
         assertEquals(migrated.hitpoints(), migrated.currentHitPoints())
-        assertEquals(30, migrated.details.speed)
+        assertEquals(Feet(30), migrated.details.speed)
     }
 
     private companion object {

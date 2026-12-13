@@ -1,5 +1,6 @@
 package com.dndstats.usecases.combat
 
+import com.dndstats.domain.Feet
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.startCombat
 import com.dndstats.usecases.ariaForPlay
@@ -22,7 +23,7 @@ class SetMovementTest {
         val saved = store.capturingUpdates(id, ariaForPlay.startCombat())
 
         assertEquals(SetMovement.Output.Applied, setMovement.execute(SetMovement.Input(id, 15)))
-        assertEquals(15, saved().playState.combat?.feetMoved)
+        assertEquals(Feet(15), saved().playState.combat?.feetMoved)
     }
 
     @Test
@@ -32,7 +33,7 @@ class SetMovementTest {
         setMovement.execute(SetMovement.Input(id, 15))
 
         assertEquals(PlayEvent.Moved(0, 15), saved.event)
-        assertEquals(0, saved.logEntry.snapshot?.combat?.feetMoved)
+        assertEquals(Feet.ZERO, saved.logEntry.snapshot?.combat?.feetMoved)
     }
 
     @Test

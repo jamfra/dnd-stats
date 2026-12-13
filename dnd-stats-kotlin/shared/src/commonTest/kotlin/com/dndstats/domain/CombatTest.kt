@@ -10,16 +10,14 @@ import kotlin.uuid.Uuid
 class CombatTest {
 
     private val fighter =
-        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, Level(5), speed = 25))
+        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, Level(5), speed = Feet(25)))
 
     private fun inCombat() = fighter.startCombat()
 
     @Test
     fun `combat state rejects invalid bounds`() {
         assertFailsWith<IllegalArgumentException> { Combat(round = 0) }
-        assertFailsWith<IllegalArgumentException> { Combat(feetMoved = -5) }
-        assertFailsWith<IllegalArgumentException> { Combat(feetMoved = 7) }
-        assertFailsWith<IllegalArgumentException> { fighter.withPlayState(PlayState(combat = Combat(feetMoved = 30))) }
+        assertFailsWith<IllegalArgumentException> { fighter.withPlayState(PlayState(combat = Combat(feetMoved = Feet(30)))) }
     }
 
     @Test
@@ -47,10 +45,10 @@ class CombatTest {
 
     @Test
     fun `movement stays between 0 and speed in steps of 5`() {
-        assertEquals(25, inCombat().withMovement(25).moved().playState.combat?.feetMoved)
-        assertEquals(Movement.Invalid(MovementError.Invalid(25, 5)), inCombat().withMovement(30))
-        assertEquals(Movement.Invalid(MovementError.Invalid(25, 5)), inCombat().withMovement(-5))
-        assertEquals(Movement.Invalid(MovementError.Invalid(25, 5)), inCombat().withMovement(12))
+        assertEquals(25, inCombat().withMovement(25).moved().playState.combat?.feetMoved?.value)
+        assertEquals(Movement.Invalid(MovementError.Invalid(Feet(25))), inCombat().withMovement(30))
+        assertEquals(Movement.Invalid(MovementError.Invalid(Feet(25))), inCombat().withMovement(-5))
+        assertEquals(Movement.Invalid(MovementError.Invalid(Feet(25))), inCombat().withMovement(12))
         assertEquals(Movement.NotInCombat, fighter.withMovement(5))
     }
 
@@ -58,9 +56,9 @@ class CombatTest {
     fun `lowering speed clamps the distance moved`() {
         val moved = inCombat().withMovement(25).moved()
 
-        val slowed = moved.withDetails(moved.details.copy(speed = 10))
+        val slowed = moved.withDetails(moved.details.copy(speed = Feet(10)))
 
-        assertEquals(10, slowed.playState.combat?.feetMoved)
+        assertEquals(Feet(10), slowed.playState.combat?.feetMoved)
     }
 
     @Test

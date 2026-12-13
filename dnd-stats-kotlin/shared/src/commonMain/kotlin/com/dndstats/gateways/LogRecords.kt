@@ -4,6 +4,7 @@ import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.ExhaustionLevel
+import com.dndstats.domain.Feet
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
@@ -120,7 +121,7 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
         concentrating = concentration != null,
         concentrationLabel = concentration?.label,
         spentUses = spentUses.mapKeys { it.key.toString() },
-        combat = combat?.let { CombatRecord(it.round, it.actionUsed, it.bonusUsed, it.reactionUsed, it.feetMoved) },
+        combat = combat?.let { CombatRecord(it.round, it.actionUsed, it.bonusUsed, it.reactionUsed, it.feetMoved.value) },
         spentSlots = spentSlots.mapKeys { it.key.toString() },
         spentHitDice = spentHitDice,
         session = session,
@@ -137,7 +138,7 @@ internal fun snapshot(encoded: String): PlayState {
         exhaustionLevel = ExhaustionLevel(r.exhaustionLevel),
         concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
         spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
-        combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, it.feetMoved) },
+        combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, Feet(it.feetMoved)) },
         spentSlots = r.spentSlots.mapKeys { it.key.toInt() },
         spentHitDice = r.spentHitDice,
         session = r.session,

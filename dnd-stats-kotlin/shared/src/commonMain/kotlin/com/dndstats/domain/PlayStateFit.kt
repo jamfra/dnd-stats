@@ -6,7 +6,7 @@ internal fun PlayState.fittedTo(details: CharacterDetails, features: List<Featur
         val spent = minOf(spent(feature.id), feature.maxUses(details))
         if (spent > 0) feature.id to spent else null
     }.toMap(),
-    combat = combat?.let { it.copy(feetMoved = it.feetMoved.coerceAtMost(details.speed)) },
+    combat = combat?.let { it.copy(feetMoved = minOf(it.feetMoved, details.speed)) },
     spentSlots = maxSlots(details).let { max ->
         spentSlots.mapNotNull { (level, spent) ->
             val fitted = minOf(spent, max[level] ?: 0)

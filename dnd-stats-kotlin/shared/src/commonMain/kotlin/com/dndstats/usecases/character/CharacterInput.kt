@@ -3,6 +3,7 @@ package com.dndstats.usecases.character
 import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Feet
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.ScoreName
@@ -18,7 +19,7 @@ data class CharacterInput(
     val level: Int,
     val abilityScores: AbilityScoreInput,
     val armourClassOverride: Int? = null,
-    val speed: Int = CharacterDetails.DEFAULT_SPEED,
+    val speed: Int = CharacterDetails.DEFAULT_SPEED.value,
 ) {
     data class AbilityScoreInput(
         val strength: Int,
@@ -36,8 +37,8 @@ data class CharacterInput(
         val ABILITY_SCORE_RANGE: IntRange = AbilityScore.RANGE
         val ARMOUR_CLASS_OVERRIDE_RANGE: IntRange = CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE
         val SPEED_RANGE: IntRange = CharacterDetails.SPEED_RANGE
-        const val SPEED_STEP: Int = CharacterDetails.SPEED_STEP
-        const val DEFAULT_SPEED: Int = CharacterDetails.DEFAULT_SPEED
+        const val SPEED_STEP: Int = Feet.STEP
+        val DEFAULT_SPEED: Int = CharacterDetails.DEFAULT_SPEED.value
     }
 
     internal fun scoresByName(): Map<ScoreName, Int> = mapOf(

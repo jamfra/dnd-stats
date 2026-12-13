@@ -48,7 +48,7 @@ internal fun Character.toSheet(): CharacterSheet {
         temporaryHitpoints = temporaryHitPoints(),
         armourClass = armourClass(),
         armourClassOverride = info.armourClassOverride,
-        speed = info.speed,
+        speed = info.speed.value,
         equipped = equippedWeapon()?.let { attackWith(it).toEquippedWeapon() },
         weapons = weapons.map { attackWith(it).toWeaponSummary() },
         conditions = playState.activeConditions(),

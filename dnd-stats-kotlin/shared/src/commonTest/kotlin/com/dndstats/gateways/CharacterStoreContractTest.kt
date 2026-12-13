@@ -14,6 +14,7 @@ import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Feet
 import com.dndstats.domain.Healing
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
@@ -330,7 +331,8 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `combat state round trips and survives updates`() {
         val store = createStore()
-        val fighting = PlayState(combat = Combat(round = 3, actionUsed = true, reactionUsed = true, feetMoved = 15))
+        val fighting =
+            PlayState(combat = Combat(round = 3, actionUsed = true, reactionUsed = true, feetMoved = Feet(15)))
         val id = store.save(createCharacter("Aria").withPlayState(fighting))
 
         assertEquals(fighting, assertNotNull(store.get(id)).playState)
@@ -462,13 +464,13 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `speed round trips and survives updates`() {
         val store = createStore()
-        val slow = createCharacter("Aria").let { it.withDetails(it.details.copy(speed = 25)) }
+        val slow = createCharacter("Aria").let { it.withDetails(it.details.copy(speed = Feet(25))) }
         val id = store.save(slow)
 
-        assertEquals(25, assertNotNull(store.get(id)).details.speed)
+        assertEquals(Feet(25), assertNotNull(store.get(id)).details.speed)
 
-        store.update(id, slow.withDetails(slow.details.copy(speed = 40)))
-        assertEquals(40, assertNotNull(store.get(id)).details.speed)
+        store.update(id, slow.withDetails(slow.details.copy(speed = Feet(40))))
+        assertEquals(Feet(40), assertNotNull(store.get(id)).details.speed)
     }
 
     @Test

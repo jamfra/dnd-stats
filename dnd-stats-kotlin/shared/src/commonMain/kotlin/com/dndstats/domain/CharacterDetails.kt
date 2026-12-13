@@ -7,19 +7,18 @@ data class CharacterDetails(
     val level: Level,
     val abilityScores: AbilityScores = AbilityScores.default(),
     val armourClassOverride: Int? = null,
-    val speed: Int = DEFAULT_SPEED,
+    val speed: Feet = DEFAULT_SPEED,
 ) {
     init {
         val errors = speciesErrors(species) +
-            armourClassOverrideErrors(armourClassOverride) + speedErrors(speed)
+            armourClassOverrideErrors(armourClassOverride) + speedErrors(speed.value)
         require(errors.isEmpty()) { "Invalid character details: $errors" }
     }
 
     companion object {
         const val MAX_SPECIES_LENGTH = 50
         val ARMOUR_CLASS_OVERRIDE_RANGE = 1..30
-        const val DEFAULT_SPEED = 30
-        const val SPEED_STEP = 5
+        val DEFAULT_SPEED = Feet(30)
         val SPEED_RANGE = 0..120
 
         fun validate(
@@ -29,7 +28,7 @@ data class CharacterDetails(
             level: Int,
             abilityScores: Validated<AbilityScores, CharacterError>,
             armourClassOverride: Int? = null,
-            speed: Int = DEFAULT_SPEED,
+            speed: Int = DEFAULT_SPEED.value,
         ): Validated<CharacterDetails, CharacterError> {
             val validName = Name.of(name)
             val validLevel = Level.parse(level)
@@ -53,7 +52,7 @@ data class CharacterDetails(
                     checkNotNull(validLevel),
                     checkNotNull(abilityScores.valueOrNull()),
                     armourClassOverride,
-                    speed,
+                    checkNotNull(Feet.parse(speed)),
                 ),
             )
         }
@@ -75,10 +74,10 @@ data class CharacterDetails(
             }
 
         private fun speedErrors(speed: Int): List<CharacterError> =
-            if (speed in SPEED_RANGE && speed % SPEED_STEP == 0) {
+            if (speed in SPEED_RANGE && Feet.parse(speed) != null) {
                 emptyList()
             } else {
-                listOf(CharacterError.SpeedInvalid(SPEED_RANGE, SPEED_STEP))
+                listOf(CharacterError.SpeedInvalid(SPEED_RANGE, Feet.STEP))
             }
     }
 }

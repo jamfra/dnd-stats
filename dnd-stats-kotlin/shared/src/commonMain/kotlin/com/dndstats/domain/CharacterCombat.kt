@@ -29,11 +29,9 @@ sealed interface Movement {
 
 fun Character.withMovement(feet: Int): Movement {
     val combat = playState.combat ?: return Movement.NotInCombat
-    val speed = details.speed
-    if (feet !in 0..speed || feet % CharacterDetails.SPEED_STEP != 0) {
-        return Movement.Invalid(MovementError.Invalid(speed, CharacterDetails.SPEED_STEP))
-    }
-    return Movement.Moved(withPlayState(playState.copy(combat = combat.copy(feetMoved = feet))))
+    val moved = Feet.parse(feet)?.takeIf { it <= details.speed }
+        ?: return Movement.Invalid(MovementError.Invalid(details.speed))
+    return Movement.Moved(withPlayState(playState.copy(combat = combat.copy(feetMoved = moved))))
 }
 
 sealed interface Tick {

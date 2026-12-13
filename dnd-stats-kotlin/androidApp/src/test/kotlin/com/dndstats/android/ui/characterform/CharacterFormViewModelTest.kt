@@ -394,7 +394,7 @@ class CharacterFormViewModelTest {
         advanceUntilIdle()
 
         val id = assertNotNull(viewModel.uiState.value.submittedId)
-        assertEquals(25, assertNotNull(store.get(id)).details.speed)
+        assertEquals(25, assertNotNull(store.get(id)).details.speed.value)
     }
 
     @Test

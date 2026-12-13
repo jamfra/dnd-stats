@@ -32,11 +32,11 @@ class PlayStateFitTest {
 
     @Test
     fun `everything spent is capped by what the build allows`() {
-        val level1 = wizard.copy(level = Level(1), speed = 20)
+        val level1 = wizard.copy(level = Level(1), speed = Feet(20))
         val state = PlayState(
             damageTaken = 50,
             spentUses = mapOf(surge.id to 3),
-            combat = Combat(feetMoved = 30),
+            combat = Combat(feetMoved = Feet(30)),
             spentSlots = mapOf(1 to 4, 2 to 2),
             spentHitDice = 3,
         )
@@ -45,7 +45,7 @@ class PlayStateFitTest {
 
         assertEquals(maxHitPoints(level1), fitted.damageTaken)
         assertEquals(mapOf(surge.id to 2), fitted.spentUses)
-        assertEquals(20, fitted.combat?.feetMoved)
+        assertEquals(Feet(20), fitted.combat?.feetMoved)
         assertEquals(mapOf(1 to 2), fitted.spentSlots)
         assertEquals(1, fitted.spentHitDice)
     }

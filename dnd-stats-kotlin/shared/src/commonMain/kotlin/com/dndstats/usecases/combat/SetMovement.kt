@@ -1,6 +1,7 @@
 package com.dndstats.usecases.combat
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.Feet
 import com.dndstats.domain.Movement
 import com.dndstats.domain.MovementError
 import com.dndstats.domain.PlayEvent
@@ -41,9 +42,9 @@ class SetMovement(private val store: CharacterStore, private val clock: Clock = 
         return if (store.recordPlay(id, before, Played(moved, event), clock)) Output.Applied else Output.NotFound
     }
 
-    private fun Character.feetMoved(): Int = playState.combat?.feetMoved ?: 0
+    private fun Character.feetMoved(): Int = playState.combat?.feetMoved?.value ?: 0
 
     private fun MovementError.toInputError(): MovementInputError = when (this) {
-        is MovementError.Invalid -> MovementInputError.Invalid(max, step)
+        is MovementError.Invalid -> MovementInputError.Invalid(max.value, Feet.STEP)
     }
 }

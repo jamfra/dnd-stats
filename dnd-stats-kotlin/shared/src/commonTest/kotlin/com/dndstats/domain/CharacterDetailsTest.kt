@@ -102,17 +102,18 @@ class CharacterDetailsTest {
     }
 
     @Test
-    fun `speed defaults to 30 feet`() = assertEquals(30, CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)).speed)
+    fun `speed defaults to 30 feet`() =
+        assertEquals(Feet(30), CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)).speed)
 
     @Test
     fun `speed is a multiple of 5 between 0 and 120`() {
-        assertEquals(0, assertIs<Validated.Valid<CharacterDetails>>(validate(speed = 0)).value.speed)
-        assertEquals(120, assertIs<Validated.Valid<CharacterDetails>>(validate(speed = 120)).value.speed)
+        assertEquals(0, assertIs<Validated.Valid<CharacterDetails>>(validate(speed = 0)).value.speed.value)
+        assertEquals(120, assertIs<Validated.Valid<CharacterDetails>>(validate(speed = 120)).value.speed.value)
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 33)))
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 125)))
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = -5)))
         assertFailsWith<IllegalArgumentException> {
-            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1), speed = 31)
+            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1), speed = Feet(125))
         }
     }
 }

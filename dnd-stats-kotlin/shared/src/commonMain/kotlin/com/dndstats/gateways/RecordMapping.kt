@@ -14,6 +14,7 @@ import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Feet
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
 import com.dndstats.domain.Level
@@ -56,13 +57,13 @@ internal fun Character.toRow(): Character_record {
         exhaustion_level = playState.exhaustionLevel.value.toLong(),
         concentrating = if (playState.concentration != null) 1L else 0L,
         concentration_label = playState.concentration?.label,
-        speed = info.speed.toLong(),
+        speed = info.speed.value.toLong(),
         in_combat = flag(playState.combat != null),
         combat_round = (playState.combat?.round ?: 1).toLong(),
         action_used = flag(playState.combat?.actionUsed == true),
         bonus_used = flag(playState.combat?.bonusUsed == true),
         reaction_used = flag(playState.combat?.reactionUsed == true),
-        feet_moved = (playState.combat?.feetMoved ?: 0).toLong(),
+        feet_moved = (playState.combat?.feetMoved ?: Feet.ZERO).value.toLong(),
         spent_hit_dice = playState.spentHitDice.toLong(),
         build_version = buildVersion.toLong(),
         session = playState.session.toLong(),
@@ -100,7 +101,7 @@ private fun Character_record.combat(): Combat? =
     if (in_combat == 0L) {
         null
     } else {
-        Combat(combat_round.toInt(), action_used != 0L, bonus_used != 0L, reaction_used != 0L, feet_moved.toInt())
+        Combat(combat_round.toInt(), action_used != 0L, bonus_used != 0L, reaction_used != 0L, Feet(feet_moved.toInt()))
     }
 
 private fun Character_record.toDetails() = CharacterDetails(
@@ -117,7 +118,7 @@ private fun Character_record.toDetails() = CharacterDetails(
         charisma = AbilityScore(charisma.toInt()),
     ),
     armourClassOverride = armour_class_override?.toInt(),
-    speed = speed.toInt(),
+    speed = Feet(speed.toInt()),
 )
 
 internal fun Weapon.toRecord(characterId: String) = Weapon_record(
