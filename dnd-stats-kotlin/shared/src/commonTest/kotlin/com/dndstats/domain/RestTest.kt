@@ -86,7 +86,7 @@ class RestTest {
         val rest = shortRest(tired)
 
         assertEquals(emptyMap<Uuid, Int>() + (indomitable.id to 1), rest.character.playState.spentUses)
-        assertEquals(listOf("Action Surge"), rest.summary.featuresRecovered)
+        assertEquals(listOf(surge), rest.summary.featuresRecovered)
         assertNull(rest.character.playState.combat)
         assertEquals(true, rest.summary.combatEnded)
 
@@ -108,7 +108,7 @@ class RestTest {
         assertEquals(fighter.hitpoints(), rest.character.currentHitPoints())
         assertEquals(0, rest.character.temporaryHitPoints())
         assertEquals(emptyMap(), rest.character.playState.spentUses)
-        assertEquals(listOf("Indomitable"), rest.summary.featuresRecovered)
+        assertEquals(listOf(indomitable), rest.summary.featuresRecovered)
         assertEquals(ExhaustionLevel(1), rest.character.playState.exhaustionLevel)
         assertNull(rest.character.playState.combat)
     }
