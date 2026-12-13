@@ -39,7 +39,7 @@ class GetLogTest {
         val session = log.sessions.single()
         assertEquals(true, session.current)
         assertEquals(
-            listOf(LogEvent(LogEventKind.DAMAGE, amount = 4), LogEvent(LogEventKind.COMBAT_STARTED)),
+            listOf(LogEvent.Damage(4), LogEvent.CombatStarted),
             session.lines.map { it.event },
         )
         assertEquals(listOf(1, 1), session.lines.map { it.round })
@@ -60,7 +60,7 @@ class GetLogTest {
         val log = assertIs<GetLog.Output.Found>(getLog.execute(GetLog.Input(id)))
 
         assertEquals(listOf(2, 1), log.sessions.map { it.number })
-        assertEquals(listOf(LogEventKind.LONG_REST), log.sessions[0].lines.map { it.event.kind })
+        assertEquals(listOf(LogEvent.LongRested), log.sessions[0].lines.map { it.event })
         assertEquals(2L, log.sessions[1].endedAt)
         assertEquals(entries.last().id, log.undoableEntryId)
     }

@@ -40,7 +40,6 @@ import com.dndstats.usecases.features.PreviewFeature
 import com.dndstats.usecases.items.PreviewItem
 import com.dndstats.usecases.log.GetLog
 import com.dndstats.usecases.log.LogEvent
-import com.dndstats.usecases.log.LogEventKind
 import com.dndstats.usecases.play.ActiveConditions
 import com.dndstats.usecases.play.HitPointChange
 import com.dndstats.usecases.rest.RestKind
@@ -209,18 +208,18 @@ object SampleData {
                 current = true,
                 endedAt = null,
                 lines = listOf(
-                    GetLog.Line(id(41), NOON_7_DEC_2026, 3, LogEvent(LogEventKind.DAMAGE, amount = 8)),
-                    GetLog.Line(id(42), NOON_7_DEC_2026, 2, LogEvent(LogEventKind.FEATURE_USED, name = "Action Surge")),
-                    GetLog.Line(id(43), NOON_7_DEC_2026, 1, LogEvent(LogEventKind.COMBAT_STARTED)),
-                    GetLog.Line(id(44), NOON_7_DEC_2026, null, LogEvent(LogEventKind.ITEM_USED, name = "Potion of healing", amount = 7)),
-                    GetLog.Line(id(45), NOON_7_DEC_2026, null, LogEvent(LogEventKind.LONG_REST)),
+                    GetLog.Line(id(41), NOON_7_DEC_2026, 3, LogEvent.Damage(8)),
+                    GetLog.Line(id(42), NOON_7_DEC_2026, 2, LogEvent.FeatureUsed("Action Surge")),
+                    GetLog.Line(id(43), NOON_7_DEC_2026, 1, LogEvent.CombatStarted),
+                    GetLog.Line(id(44), NOON_7_DEC_2026, null, LogEvent.ItemUsed("Potion of healing", 7)),
+                    GetLog.Line(id(45), NOON_7_DEC_2026, null, LogEvent.LongRested),
                 ),
             ),
             GetLog.Session(
                 number = 1,
                 current = false,
                 endedAt = NOON_7_DEC_2026,
-                lines = listOf(GetLog.Line(id(46), NOON_7_DEC_2026, null, LogEvent(LogEventKind.CONDITION_ADDED, name = "Poisoned"))),
+                lines = listOf(GetLog.Line(id(46), NOON_7_DEC_2026, null, LogEvent.ConditionAdded("Poisoned"))),
             ),
         ),
         undoableEntryId = id(41),

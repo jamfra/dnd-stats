@@ -32,8 +32,8 @@ class UndoLastEntryTest {
         every { store.log(id) } returnsMany listOf(listOf(first, second), listOf(first))
         every { store.undo(id, capture(restored), any()) } returns true
 
-        assertEquals(UndoLastEntry.Output.Undone(LogEvent(LogEventKind.DAMAGE, amount = 2)), undoLastEntry.execute(UndoLastEntry.Input(id)))
-        assertEquals(UndoLastEntry.Output.Undone(LogEvent(LogEventKind.DAMAGE, amount = 3)), undoLastEntry.execute(UndoLastEntry.Input(id)))
+        assertEquals(UndoLastEntry.Output.Undone(LogEvent.Damage(2)), undoLastEntry.execute(UndoLastEntry.Input(id)))
+        assertEquals(UndoLastEntry.Output.Undone(LogEvent.Damage(3)), undoLastEntry.execute(UndoLastEntry.Input(id)))
 
         assertEquals(listOf(once.playState, ariaForPlay.playState), restored.map { it.playState })
         verify { store.undo(id, any(), second.id) }
@@ -48,7 +48,7 @@ class UndoLastEntryTest {
         every { store.log(id) } returns listOf(first, logEntry(PlayEvent.LongRested, once, rested))
         every { store.undo(id, capture(captured), any()) } returns true
 
-        assertEquals(UndoLastEntry.Output.Undone(LogEvent(LogEventKind.LONG_REST)), undoLastEntry.execute(UndoLastEntry.Input(id)))
+        assertEquals(UndoLastEntry.Output.Undone(LogEvent.LongRested), undoLastEntry.execute(UndoLastEntry.Input(id)))
         assertEquals(once.playState, captured.captured.playState)
     }
 

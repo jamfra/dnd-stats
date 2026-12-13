@@ -28,7 +28,6 @@ import com.dndstats.usecases.items.ItemInput
 import com.dndstats.usecases.items.UseItem
 import com.dndstats.usecases.log.GetLog
 import com.dndstats.usecases.log.LogEvent
-import com.dndstats.usecases.log.LogEventKind
 import com.dndstats.usecases.log.UndoLastEntry
 import com.dndstats.usecases.play.ActiveConditions
 import com.dndstats.usecases.play.AddCondition
@@ -332,8 +331,8 @@ class CharacterSheetViewModelTest {
         assertEquals(listOf("Prone"), conditionsOf(viewModel).conditions)
         assertNull(viewModel.conditionsState().removed)
         val log = (viewModel.uiState.value as CharacterSheetUiState.Success).log
-        val kinds = log.sessions.flatMap { it.lines }.map { it.event.kind }
-        assertEquals(listOf(LogEventKind.CONDITION_ADDED), kinds)
+        val events = log.sessions.flatMap { it.lines }.map { it.event }
+        assertEquals(listOf(LogEvent.ConditionAdded("Prone")), events)
     }
 
     @Test
@@ -711,7 +710,7 @@ class CharacterSheetViewModelTest {
 
         assertEquals(SheetTab.LOG, assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value).tabs.last())
         val lines = log.sessions.single().lines
-        assertEquals(listOf(LogEventKind.COMBAT_STARTED, LogEventKind.CONDITION_ADDED), lines.map { it.event.kind })
+        assertEquals(listOf(LogEvent.CombatStarted, LogEvent.ConditionAdded("Poisoned")), lines.map { it.event })
         assertEquals(lines.first().id, log.undoableEntryId)
     }
 
@@ -728,7 +727,7 @@ class CharacterSheetViewModelTest {
 
         val state = assertIs<CharacterSheetUiState.Success>(viewModel.uiState.value)
         assertEquals(listOf("Poisoned"), state.sheet.conditions.conditions)
-        assertEquals(LogEvent(LogEventKind.CONDITION_ADDED, name = "Prone"), state.undone)
+        assertEquals(LogEvent.ConditionAdded("Prone"), state.undone)
         assertEquals(1, state.log.sessions.single().lines.size)
 
         viewModel.clearUndone()
