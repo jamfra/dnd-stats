@@ -20,4 +20,14 @@ enum class CharacterClass(
     SORCERER(Die.D6, listOf(ScoreName.CONSTITUTION, ScoreName.CHARISMA), ScoreName.CHARISMA, CasterType.FULL),
     WARLOCK(Die.D8, listOf(ScoreName.WISDOM, ScoreName.CHARISMA), ScoreName.CHARISMA, CasterType.PACT),
     WIZARD(Die.D6, listOf(ScoreName.INTELLIGENCE, ScoreName.WISDOM), ScoreName.INTELLIGENCE, CasterType.FULL),
+    ;
+
+    fun maxHitPoints(level: Level, constitution: AbilityScore): Int {
+        val perLevelAfterFirst = maxOf(MIN_HIT_POINTS_PER_LEVEL, hitDie.sides / 2 + 1 + constitution.modifier)
+        return hitDie.sides + constitution.modifier + perLevelAfterFirst * (level.value - 1)
+    }
+
+    private companion object {
+        const val MIN_HIT_POINTS_PER_LEVEL = 1
+    }
 }

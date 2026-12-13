@@ -69,15 +69,11 @@ data class Character(
 
     fun hitpoints(): Int = maxHitPoints(details)
 
-    fun armourClass(): Int =
-        details.armourClassOverride ?: CharacterRules.armourClass(details.abilityScores.get(ScoreName.DEXTERITY).modifier)
+    fun armourClass(): Int = armourClass(details.armourClassOverride, details.abilityScores.get(ScoreName.DEXTERITY))
 }
 
-internal fun maxHitPoints(details: CharacterDetails): Int = CharacterRules.hitPoints(
-    hitDie = details.characterClass.hitDie,
-    level = details.level,
-    constitutionModifier = details.abilityScores.get(ScoreName.CONSTITUTION).modifier,
-)
+internal fun maxHitPoints(details: CharacterDetails): Int =
+    details.characterClass.maxHitPoints(details.level, details.abilityScores.get(ScoreName.CONSTITUTION))
 
 sealed interface Equip {
     data class Equipped(val character: Character) : Equip

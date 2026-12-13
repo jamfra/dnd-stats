@@ -1,9 +1,6 @@
 package com.dndstats.usecases.character
 
-import com.dndstats.domain.AbilityScore
-import com.dndstats.domain.CharacterDetails
-import com.dndstats.domain.CharacterRules
-import com.dndstats.domain.Level
+import com.dndstats.domain.CharacterPreview
 import com.dndstats.domain.Validated
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.toDomain
@@ -25,27 +22,20 @@ class PreviewCharacter {
 
     fun execute(input: Input): Output {
         val character = input.character
-        val modifiers = character.scoresByName()
-            .mapNotNull { (name, score) -> AbilityScore.parse(score)?.let { name.name.lowercase() to it.modifier } }
-            .toMap()
-        val characterClass = character.characterClass?.toDomain()
-        val level = Level.parse(character.level)
-        val calculatedArmourClass = modifiers["dexterity"]?.let(CharacterRules::armourClass)
-        val validOverride = character.armourClassOverride?.takeIf { it in CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE }
-        val constitution = modifiers["constitution"]
-
+        val preview = CharacterPreview.of(
+            scores = character.scoresByName(),
+            characterClass = character.characterClass?.toDomain(),
+            level = character.level,
+            armourClassOverride = character.armourClassOverride,
+        )
         return Output(
-            modifiers = modifiers,
-            calculatedArmourClass = calculatedArmourClass,
-            armourClass = validOverride ?: calculatedArmourClass,
-            hitpoints = if (characterClass != null && level != null && constitution != null) {
-                CharacterRules.hitPoints(characterClass.hitDie, level, constitution)
-            } else {
-                null
-            },
-            proficiencyBonus = level?.proficiencyBonus,
-            hitDie = characterClass?.hitDie?.sides,
-            savingThrowProficiencies = characterClass?.savingThrows?.map { it.toOption() }.orEmpty(),
+            modifiers = preview.modifiers.mapKeys { (name, _) -> name.name.lowercase() },
+            calculatedArmourClass = preview.calculatedArmourClass,
+            armourClass = preview.armourClass,
+            hitpoints = preview.maxHitPoints,
+            proficiencyBonus = preview.proficiencyBonus,
+            hitDie = preview.hitDie?.sides,
+            savingThrowProficiencies = preview.savingThrows.map { it.toOption() },
             errors = (character.toDetails() as? Validated.Invalid)?.errors.orEmpty(),
         )
     }
