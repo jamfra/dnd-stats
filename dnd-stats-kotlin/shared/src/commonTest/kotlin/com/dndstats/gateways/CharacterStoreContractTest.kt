@@ -1,5 +1,6 @@
 package com.dndstats.gateways
 
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
@@ -131,7 +132,14 @@ abstract class CharacterStoreContractTest {
                 species = "Elf",
                 characterClass = CharacterClass.WIZARD,
                 level = 7,
-                abilityScores = AbilityScores(8, 14, 13, 18, 12, 10),
+                abilityScores = AbilityScores(
+                    AbilityScore(8),
+                    AbilityScore(14),
+                    AbilityScore(13),
+                    AbilityScore(18),
+                    AbilityScore(12),
+                    AbilityScore(10)
+                ),
                 armourClassOverride = 15,
             )
         )
@@ -140,7 +148,7 @@ abstract class CharacterStoreContractTest {
 
         val loaded = assertNotNull(store.get(id))
         assertEquals(character, loaded)
-        assertEquals(18, loaded.getStat(ScoreName.INTELLIGENCE).score)
+        assertEquals(18, loaded.getStat(ScoreName.INTELLIGENCE).score.value)
         assertEquals(15, loaded.armourClass())
     }
 
@@ -168,7 +176,14 @@ abstract class CharacterStoreContractTest {
                 species = "Human",
                 characterClass = CharacterClass.PALADIN,
                 level = 5,
-                abilityScores = AbilityScores(16, 10, 14, 8, 12, 17),
+                abilityScores = AbilityScores(
+                    AbilityScore(16),
+                    AbilityScore(10),
+                    AbilityScore(14),
+                    AbilityScore(8),
+                    AbilityScore(12),
+                    AbilityScore(17)
+                ),
                 armourClassOverride = 18,
             )
         )

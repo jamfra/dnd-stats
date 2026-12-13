@@ -1,5 +1,6 @@
 package com.dndstats.gateways
 
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
@@ -39,12 +40,12 @@ internal fun Character.toRow(): Character_record {
         species = info.species,
         character_class = info.characterClass.toRecord(),
         level = info.level.toLong(),
-        strength = info.abilityScores.strength.toLong(),
-        dexterity = info.abilityScores.dexterity.toLong(),
-        constitution = info.abilityScores.constitution.toLong(),
-        intelligence = info.abilityScores.intelligence.toLong(),
-        wisdom = info.abilityScores.wisdom.toLong(),
-        charisma = info.abilityScores.charisma.toLong(),
+        strength = info.abilityScores.strength.value.toLong(),
+        dexterity = info.abilityScores.dexterity.value.toLong(),
+        constitution = info.abilityScores.constitution.value.toLong(),
+        intelligence = info.abilityScores.intelligence.value.toLong(),
+        wisdom = info.abilityScores.wisdom.value.toLong(),
+        charisma = info.abilityScores.charisma.value.toLong(),
         armour_class_override = info.armourClassOverride?.toLong(),
         equipped_weapon_id = equippedWeapon()?.id?.toString(),
         damage_taken = playState.damageTaken.toLong(),
@@ -105,12 +106,12 @@ private fun Character_record.toDetails() = CharacterDetails(
     characterClass = characterClass(character_class),
     level = level.toInt(),
     abilityScores = AbilityScores(
-        strength = strength.toInt(),
-        dexterity = dexterity.toInt(),
-        constitution = constitution.toInt(),
-        intelligence = intelligence.toInt(),
-        wisdom = wisdom.toInt(),
-        charisma = charisma.toInt(),
+        strength = AbilityScore(strength.toInt()),
+        dexterity = AbilityScore(dexterity.toInt()),
+        constitution = AbilityScore(constitution.toInt()),
+        intelligence = AbilityScore(intelligence.toInt()),
+        wisdom = AbilityScore(wisdom.toInt()),
+        charisma = AbilityScore(charisma.toInt()),
     ),
     armourClassOverride = armour_class_override?.toInt(),
     speed = speed.toInt(),

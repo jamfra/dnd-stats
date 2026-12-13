@@ -1,6 +1,6 @@
 package com.dndstats.usecases.character
 
-import com.dndstats.domain.AbilityScores
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.CharacterRules
 import com.dndstats.domain.Validated
@@ -25,8 +25,8 @@ class PreviewCharacter {
     fun execute(input: Input): Output {
         val character = input.character
         val modifiers = character.scoresByName()
-            .filterValues { it in AbilityScores.SCORE_RANGE }
-            .entries.associate { (name, score) -> name.name.lowercase() to CharacterRules.modifier(score) }
+            .mapNotNull { (name, score) -> AbilityScore.parse(score)?.let { name.name.lowercase() to it.modifier } }
+            .toMap()
         val characterClass = character.characterClass?.toDomain()
         val level = character.level.takeIf { it in CharacterDetails.LEVEL_RANGE }
         val calculatedArmourClass = modifiers["dexterity"]?.let(CharacterRules::armourClass)

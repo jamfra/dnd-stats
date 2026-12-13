@@ -17,11 +17,12 @@ data class Character(
     }
 
     data class StatResult(
-        val score: Int,
-        val modifier: Int,
+        val score: AbilityScore,
         val savingThrow: Int,
         val proficient: Boolean,
-    )
+    ) {
+        val modifier: Int get() = score.modifier
+    }
 
     fun hasWeapon(id: Uuid): Boolean = weapons.any { it.id == id }
 
@@ -64,15 +65,9 @@ data class Character(
 
     fun getStat(name: ScoreName): StatResult {
         val isProficient = name in details.characterClass.savingThrows
-        val scoreResult = details.abilityScores.get(name)
-        val savingThrow = if (isProficient) scoreResult.modifier + proficiencyBonus() else scoreResult.modifier
-
-        return StatResult(
-            score = scoreResult.score,
-            modifier = scoreResult.modifier,
-            savingThrow = savingThrow,
-            proficient = isProficient,
-        )
+        val score = details.abilityScores.get(name)
+        val savingThrow = if (isProficient) score.modifier + proficiencyBonus() else score.modifier
+        return StatResult(score = score, savingThrow = savingThrow, proficient = isProficient)
     }
 
     fun hitpoints(): Int = maxHitPoints(details)

@@ -7,7 +7,13 @@ import kotlin.uuid.Uuid
 class PlayStateFitTest {
 
     private val wizard =
-        CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 12, 16, 12, 10))
+        CharacterDetails(
+            Name("Ilse"),
+            "Human",
+            CharacterClass.WIZARD,
+            3,
+            AbilityScores(AbilityScore(8), AbilityScore(14), AbilityScore(12), AbilityScore(16), AbilityScore(12), AbilityScore(10))
+        )
     private val surge = Feature(
         Uuid.parse("00000000-0000-0000-0000-0000000000f1"),
         Name("Surge"),

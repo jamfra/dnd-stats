@@ -7,7 +7,8 @@ import kotlin.test.assertNull
 
 class CharacterTest {
 
-    private val ariaScores = AbilityScores(15, 8, 13, 10, 12, 14)
+    private val ariaScores =
+        AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
     private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, ariaScores))
 
     @Test
@@ -68,7 +69,7 @@ class CharacterTest {
     @Test
     fun `returns expected strength stat`() {
         assertEquals(
-            Character.StatResult(score = 15, modifier = 2, savingThrow = 2, proficient = false),
+            Character.StatResult(score = AbilityScore(15), savingThrow = 2, proficient = false),
             aria.getStat(ScoreName.STRENGTH),
         )
     }
@@ -76,7 +77,7 @@ class CharacterTest {
     @Test
     fun `returns expected dexterity stat`() {
         assertEquals(
-            Character.StatResult(score = 8, modifier = -1, savingThrow = -1, proficient = false),
+            Character.StatResult(score = AbilityScore(8), savingThrow = -1, proficient = false),
             aria.getStat(ScoreName.DEXTERITY),
         )
     }
@@ -84,7 +85,7 @@ class CharacterTest {
     @Test
     fun `returns expected constitution stat`() {
         assertEquals(
-            Character.StatResult(score = 13, modifier = 1, savingThrow = 1, proficient = false),
+            Character.StatResult(score = AbilityScore(13), savingThrow = 1, proficient = false),
             aria.getStat(ScoreName.CONSTITUTION),
         )
     }
@@ -92,7 +93,7 @@ class CharacterTest {
     @Test
     fun `returns expected intelligence stat`() {
         assertEquals(
-            Character.StatResult(score = 10, modifier = 0, savingThrow = 0, proficient = false),
+            Character.StatResult(score = AbilityScore(10), savingThrow = 0, proficient = false),
             aria.getStat(ScoreName.INTELLIGENCE),
         )
     }
@@ -100,7 +101,7 @@ class CharacterTest {
     @Test
     fun `returns expected wisdom stat with proficient save`() {
         assertEquals(
-            Character.StatResult(score = 12, modifier = 1, savingThrow = 3, proficient = true),
+            Character.StatResult(score = AbilityScore(12), savingThrow = 3, proficient = true),
             aria.getStat(ScoreName.WISDOM),
         )
     }
@@ -108,7 +109,7 @@ class CharacterTest {
     @Test
     fun `returns expected charisma stat with proficient save`() {
         assertEquals(
-            Character.StatResult(score = 14, modifier = 2, savingThrow = 4, proficient = true),
+            Character.StatResult(score = AbilityScore(14), savingThrow = 4, proficient = true),
             aria.getStat(ScoreName.CHARISMA),
         )
     }
@@ -116,7 +117,13 @@ class CharacterTest {
     @Test
     fun `calculates hit points for wizard with d6 hit die`() {
         val wizard = Character(
-            CharacterDetails(Name("Mage"), "Elf", CharacterClass.WIZARD, 1, AbilityScores(10, 10, 14, 16, 10, 10))
+            CharacterDetails(
+                Name("Mage"),
+                "Elf",
+                CharacterClass.WIZARD,
+                1,
+                AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(14), AbilityScore(16), AbilityScore(10), AbilityScore(10))
+            )
         )
         assertEquals(8, wizard.hitpoints())
     }
@@ -124,7 +131,13 @@ class CharacterTest {
     @Test
     fun `calculates hit points for barbarian with d12 hit die`() {
         val barb = Character(
-            CharacterDetails(Name("Conan"), "Human", CharacterClass.BARBARIAN, 1, AbilityScores(16, 14, 16, 8, 12, 8))
+            CharacterDetails(
+                Name("Conan"),
+                "Human",
+                CharacterClass.BARBARIAN,
+                1,
+                AbilityScores(AbilityScore(16), AbilityScore(14), AbilityScore(16), AbilityScore(8), AbilityScore(12), AbilityScore(8))
+            )
         )
         assertEquals(15, barb.hitpoints())
     }
@@ -132,7 +145,13 @@ class CharacterTest {
     @Test
     fun `adds fixed hit points plus constitution modifier for each level after the first`() {
         val fighter = Character(
-            CharacterDetails(Name("Gimli"), "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(15, 13, 14, 10, 12, 8))
+            CharacterDetails(
+                Name("Gimli"),
+                "Dwarf",
+                CharacterClass.FIGHTER,
+                5,
+                AbilityScores(AbilityScore(15), AbilityScore(13), AbilityScore(14), AbilityScore(10), AbilityScore(12), AbilityScore(8))
+            )
         )
         assertEquals(44, fighter.hitpoints())
     }
@@ -140,7 +159,13 @@ class CharacterTest {
     @Test
     fun `gains at least one hit point per level with a very low constitution`() {
         val wizard = Character(
-            CharacterDetails(Name("Frail"), "Human", CharacterClass.WIZARD, 3, AbilityScores(10, 10, 1, 16, 10, 10))
+            CharacterDetails(
+                Name("Frail"),
+                "Human",
+                CharacterClass.WIZARD,
+                3,
+                AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(1), AbilityScore(16), AbilityScore(10), AbilityScore(10))
+            )
         )
         assertEquals(3, wizard.hitpoints())
     }
@@ -148,18 +173,24 @@ class CharacterTest {
     @Test
     fun `marks proficient saving throws for wizard`() {
         val wizard = Character(
-            CharacterDetails(Name("Mage"), "Elf", CharacterClass.WIZARD, 1, AbilityScores(10, 10, 10, 16, 14, 10))
+            CharacterDetails(
+                Name("Mage"),
+                "Elf",
+                CharacterClass.WIZARD,
+                1,
+                AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(10), AbilityScore(16), AbilityScore(14), AbilityScore(10))
+            )
         )
         assertEquals(
-            Character.StatResult(score = 16, modifier = 3, savingThrow = 5, proficient = true),
+            Character.StatResult(score = AbilityScore(16), savingThrow = 5, proficient = true),
             wizard.getStat(ScoreName.INTELLIGENCE),
         )
         assertEquals(
-            Character.StatResult(score = 14, modifier = 2, savingThrow = 4, proficient = true),
+            Character.StatResult(score = AbilityScore(14), savingThrow = 4, proficient = true),
             wizard.getStat(ScoreName.WISDOM),
         )
         assertEquals(
-            Character.StatResult(score = 10, modifier = 0, savingThrow = 0, proficient = false),
+            Character.StatResult(score = AbilityScore(10), savingThrow = 0, proficient = false),
             wizard.getStat(ScoreName.CONSTITUTION),
         )
     }
@@ -214,7 +245,18 @@ class CharacterTest {
     fun `lowering max hit points clamps damage taken`() {
         val down = aria.withPlayState(PlayState(damageTaken = 11))
 
-        val weaker = down.withDetails(aria.details.copy(abilityScores = AbilityScores(15, 8, 8, 10, 12, 14)))
+        val weaker = down.withDetails(
+            aria.details.copy(
+                abilityScores = AbilityScores(
+                    AbilityScore(15),
+                    AbilityScore(8),
+                    AbilityScore(8),
+                    AbilityScore(10),
+                    AbilityScore(12),
+                    AbilityScore(14)
+                )
+            )
+        )
 
         assertEquals(9, weaker.hitpoints())
         assertEquals(9, weaker.playState.damageTaken)
@@ -313,7 +355,15 @@ class CharacterTest {
     private fun <T> assertValid(validated: Validated<T, *>): T = (validated as Validated.Valid).value
 
     private fun caster(characterClass: CharacterClass, level: Int = 5) =
-        Character(CharacterDetails(Name("Caster"), "Human", characterClass, level, AbilityScores(10, 10, 10, 16, 14, 18)))
+        Character(
+            CharacterDetails(
+                Name("Caster"),
+                "Human",
+                characterClass,
+                level,
+                AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(10), AbilityScore(16), AbilityScore(14), AbilityScore(18))
+            )
+        )
 
     @Test
     fun `spell save DC and attack use the class's casting ability`() {

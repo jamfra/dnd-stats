@@ -1,6 +1,7 @@
 package com.dndstats.gateways
 
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
@@ -219,7 +220,14 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
                 species = "Dwarf",
                 characterClass = CharacterClass.FIGHTER,
                 level = 3,
-                abilityScores = AbilityScores(17, 12, 16, 9, 11, 8),
+                abilityScores = AbilityScores(
+                    AbilityScore(17),
+                    AbilityScore(12),
+                    AbilityScore(16),
+                    AbilityScore(9),
+                    AbilityScore(11),
+                    AbilityScore(8)
+                ),
                 armourClassOverride = 16,
             )
         )

@@ -1,5 +1,6 @@
 package com.dndstats.usecases
 
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
@@ -21,7 +22,15 @@ import io.mockk.slot
 import kotlin.uuid.Uuid
 
 val ariaForPlay =
-    Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
+    Character(
+        CharacterDetails(
+            Name("Aria"),
+            "Human",
+            CharacterClass.PALADIN,
+            1,
+            AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
+        )
+    )
 
 class Saved(private val character: CapturingSlot<Character>, private val entry: CapturingSlot<LogEntry>) {
     operator fun invoke(): Character = character.captured

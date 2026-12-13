@@ -10,7 +10,15 @@ class FeatureTest {
 
     private val id = Uuid.parse("00000000-0000-0000-0000-0000000000f1")
     private val fighter =
-        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(16, 12, 15, 10, 13, 8)))
+        Character(
+            CharacterDetails(
+                Name("Brakka"),
+                "Dwarf",
+                CharacterClass.FIGHTER,
+                5,
+                AbilityScores(AbilityScore(16), AbilityScore(12), AbilityScore(15), AbilityScore(10), AbilityScore(13), AbilityScore(8))
+            )
+        )
 
     private fun draft(
         name: String = "Action Surge",

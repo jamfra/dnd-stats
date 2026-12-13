@@ -10,7 +10,15 @@ import kotlin.uuid.Uuid
 class RestTest {
 
     private val fighter =
-        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(16, 12, 15, 10, 13, 8)))
+        Character(
+            CharacterDetails(
+                Name("Brakka"),
+                "Dwarf",
+                CharacterClass.FIGHTER,
+                5,
+                AbilityScores(AbilityScore(16), AbilityScore(12), AbilityScore(15), AbilityScore(10), AbilityScore(13), AbilityScore(8))
+            )
+        )
     private val surge =
         Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)
     private val indomitable =
@@ -40,7 +48,15 @@ class RestTest {
 
     @Test
     fun `a negative constitution never heals below 0 per die`() {
-        val frail = Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 6, 16, 12, 10)))
+        val frail = Character(
+            CharacterDetails(
+                Name("Ilse"),
+                "Human",
+                CharacterClass.WIZARD,
+                3,
+                AbilityScores(AbilityScore(8), AbilityScore(14), AbilityScore(6), AbilityScore(16), AbilityScore(12), AbilityScore(10))
+            )
+        )
             .takeDamage(HitPointAmount(5))
 
         assertEquals(listOf(0, 3), shortRest(frail, 1, 5).summary.hitDieHealing)

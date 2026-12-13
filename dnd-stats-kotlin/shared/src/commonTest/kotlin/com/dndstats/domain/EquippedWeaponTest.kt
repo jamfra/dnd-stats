@@ -8,7 +8,8 @@ import kotlin.uuid.Uuid
 
 class EquippedWeaponTest {
 
-    private val scores = AbilityScores(15, 8, 13, 10, 12, 14)
+    private val scores =
+        AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
     private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, scores))
 
     private fun weapon(

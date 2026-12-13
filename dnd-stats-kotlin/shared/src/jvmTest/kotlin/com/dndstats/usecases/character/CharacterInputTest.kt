@@ -1,5 +1,6 @@
 package com.dndstats.usecases.character
 
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
@@ -23,7 +24,15 @@ class CharacterInputTest {
 
         assertEquals(
             Validated.Valid(
-                CharacterDetails(Name("Aria"), "Human", CharacterClass.WIZARD, 1, AbilityScores(1, 2, 3, 4, 5, 6), 17, 25)
+                CharacterDetails(
+                    Name("Aria"),
+                    "Human",
+                    CharacterClass.WIZARD,
+                    1,
+                    AbilityScores(AbilityScore(1), AbilityScore(2), AbilityScore(3), AbilityScore(4), AbilityScore(5), AbilityScore(6)),
+                    17,
+                    25
+                )
             ),
             input.toDetails(),
         )

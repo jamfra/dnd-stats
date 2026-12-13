@@ -1,5 +1,6 @@
 package com.dndstats.usecases.character
 
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
@@ -30,7 +31,21 @@ class CreateCharacterTest {
 
         assertEquals(
             Character(
-                CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14), 16)
+                CharacterDetails(
+                    Name("Aria"),
+                    "Human",
+                    CharacterClass.PALADIN,
+                    1,
+                    AbilityScores(
+                        AbilityScore(15),
+                        AbilityScore(8),
+                        AbilityScore(13),
+                        AbilityScore(10),
+                        AbilityScore(12),
+                        AbilityScore(14)
+                    ),
+                    16
+                )
             ),
             captured.captured,
         )

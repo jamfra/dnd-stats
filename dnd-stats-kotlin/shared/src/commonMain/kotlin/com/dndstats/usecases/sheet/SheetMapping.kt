@@ -29,7 +29,7 @@ internal fun Character.toSheet(): CharacterSheet {
     val abilityScores = ScoreName.entries.associate { scoreName ->
         val stat = getStat(scoreName)
         scoreName.name.lowercase() to AbilityStat(
-            score = stat.score,
+            score = stat.score.value,
             modifier = stat.modifier,
             savingThrow = stat.savingThrow,
             proficient = stat.proficient,

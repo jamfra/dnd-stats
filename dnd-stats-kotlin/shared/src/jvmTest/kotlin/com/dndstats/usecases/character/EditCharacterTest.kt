@@ -1,5 +1,6 @@
 package com.dndstats.usecases.character
 
+import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
@@ -68,7 +69,14 @@ class EditCharacterTest {
                     "Elf",
                     CharacterClass.PALADIN,
                     5,
-                    AbilityScores(16, 14, 14, 10, 12, 16),
+                    AbilityScores(
+                        AbilityScore(16),
+                        AbilityScore(14),
+                        AbilityScore(14),
+                        AbilityScore(10),
+                        AbilityScore(12),
+                        AbilityScore(16)
+                    ),
                     18
                 ),
                 weapons = listOf(longsword),
