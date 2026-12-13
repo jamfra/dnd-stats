@@ -15,7 +15,7 @@ class RestTest {
                 Name("Brakka"),
                 "Dwarf",
                 CharacterClass.FIGHTER,
-                5,
+                Level(5),
                 AbilityScores(AbilityScore(16), AbilityScore(12), AbilityScore(15), AbilityScore(10), AbilityScore(13), AbilityScore(8))
             )
         )
@@ -53,7 +53,7 @@ class RestTest {
                 Name("Ilse"),
                 "Human",
                 CharacterClass.WIZARD,
-                3,
+                Level(3),
                 AbilityScores(AbilityScore(8), AbilityScore(14), AbilityScore(6), AbilityScore(16), AbilityScore(12), AbilityScore(10))
             )
         )
@@ -91,10 +91,10 @@ class RestTest {
         assertEquals(true, rest.summary.combatEnded)
 
         val warlock =
-            checkNotNull(Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, 3)).spendSlot(2))
+            checkNotNull(Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, Level(3))).spendSlot(2))
         assertEquals(listOf(2), shortRest(warlock).summary.slotsRecovered)
         val wizard =
-            checkNotNull(Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3)).spendSlot(1))
+            checkNotNull(Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(1))
         assertEquals(mapOf(1 to 1), shortRest(wizard).character.playState.spentSlots)
     }
 
@@ -119,7 +119,7 @@ class RestTest {
         val spentFive = shortRest(fighter, 1, 1, 1, 1, 1).character
         assertEquals(2, spentFive.longRest().summary.hitDiceRecovered)
 
-        val level1 = Character(CharacterDetails(Name("Pip"), "Halfling", CharacterClass.ROGUE, 1))
+        val level1 = Character(CharacterDetails(Name("Pip"), "Halfling", CharacterClass.ROGUE, Level(1)))
         assertEquals(1, shortRest(level1, 1).character.longRest().summary.hitDiceRecovered)
 
         assertEquals(0, fighter.longRest().summary.hitDiceRecovered)
@@ -128,7 +128,7 @@ class RestTest {
     @Test
     fun `a long rest recovers every spell slot`() {
         val wizard = checkNotNull(
-            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3)).spendSlot(1)
+            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(1)
         ).let { checkNotNull(it.spendSlot(2)) }
 
         val rest = wizard.longRest()
@@ -141,6 +141,6 @@ class RestTest {
     fun `spent hit dice are clamped when the level drops`() {
         val spent = shortRest(fighter, 1, 1, 1, 1).character
 
-        assertEquals(2, spent.withDetails(spent.details.copy(level = 2)).playState.spentHitDice)
+        assertEquals(2, spent.withDetails(spent.details.copy(level = Level(2))).playState.spentHitDice)
     }
 }

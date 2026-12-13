@@ -3,6 +3,7 @@ package com.dndstats.usecases.play
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.spendSlot
@@ -23,7 +24,7 @@ class RestoreSpellSlotTest {
     private val store = mockStore()
     private val restoreSpellSlot = RestoreSpellSlot(store, fixedClock)
     private val id = Uuid.random()
-    private val wizard = Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 1))
+    private val wizard = Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(1)))
 
     @Test
     fun `restores a slot`() {

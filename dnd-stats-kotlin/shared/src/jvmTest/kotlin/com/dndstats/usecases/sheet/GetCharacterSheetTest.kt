@@ -10,6 +10,7 @@ import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
@@ -42,7 +43,7 @@ class GetCharacterSheetTest {
     private val store = mockStore()
     private val getCharacterSheet = GetCharacterSheet(store)
     private val mockCharacter = Character(
-        CharacterDetails(Name("test"), "human", CharacterClass.PALADIN, 1, AbilityScores.default())
+        CharacterDetails(Name("test"), "human", CharacterClass.PALADIN, Level(1), AbilityScores.default())
     )
 
     @Test
@@ -150,7 +151,7 @@ class GetCharacterSheetTest {
                 Name("test"),
                 "human",
                 CharacterClass.PALADIN,
-                1,
+                Level(1),
                 AbilityScores.default(),
                 armourClassOverride = 18
             )

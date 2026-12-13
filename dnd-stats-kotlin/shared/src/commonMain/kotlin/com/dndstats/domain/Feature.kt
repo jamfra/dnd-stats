@@ -31,7 +31,7 @@ data class Feature(
 ) {
     fun maxUses(details: CharacterDetails): Int = when (uses) {
         is UsesFormula.Fixed -> uses.uses
-        UsesFormula.CharacterLevel -> details.level
+        UsesFormula.CharacterLevel -> details.level.value
         is UsesFormula.AbilityModifier -> details.abilityScores.get(uses.ability).modifier.coerceAtLeast(1)
     }
 }

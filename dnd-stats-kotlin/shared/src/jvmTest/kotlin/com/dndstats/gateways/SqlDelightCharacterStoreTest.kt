@@ -12,6 +12,7 @@ import com.dndstats.domain.DamageType
 import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Level
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -57,7 +58,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         DndStatsDatabase.Schema.create(driver)
         val store = SqlDelightCharacterStore(driver)
         val weapons = DndStatsDatabase(driver).weaponRecordQueries
-        val id = store.save(Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1)).addWeapon(longsword))
+        val id = store.save(Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1))).addWeapon(longsword))
         assertEquals(1, weapons.count().executeAsOne())
 
         store.delete(id)
@@ -71,7 +72,9 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         DndStatsDatabase.Schema.create(driver)
         val store = SqlDelightCharacterStore(driver)
         val conditions = DndStatsDatabase(driver).conditionRecordQueries
-        val id = store.save(Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1)).addCondition(Condition.POISONED))
+        val id = store.save(
+            Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1))).addCondition(Condition.POISONED)
+        )
         assertEquals(1, conditions.count().executeAsOne())
 
         store.delete(id)
@@ -87,7 +90,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         val features = DndStatsDatabase(driver).featureRecordQueries
         val surge =
             Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)
-        val id = store.save(Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1)).addFeature(surge))
+        val id = store.save(Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1))).addFeature(surge))
         assertEquals(1, features.count().executeAsOne())
 
         store.delete(id)
@@ -100,7 +103,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         DndStatsDatabase.Schema.create(driver)
         val store = SqlDelightCharacterStore(driver)
-        val aria = Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1))
+        val aria = Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)))
         val id = store.save(aria)
 
         ALL_EVENTS.forEach { (_, event) -> store.record(id, aria, LogEntry(Uuid.random(), 0, null, event, null, 1, 0)) }
@@ -117,7 +120,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         DndStatsDatabase.Schema.create(driver)
         val store = SqlDelightCharacterStore(driver)
         val log = DndStatsDatabase(driver).logEntryQueries
-        val aria = Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1))
+        val aria = Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)))
         val id = store.save(aria)
         store.record(id, aria, LogEntry(Uuid.random(), 0, null, PlayEvent.CombatStarted, aria.playState, 1, 0))
         assertEquals(1, log.count().executeAsOne())
@@ -220,7 +223,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
                 name = Name("Borin"),
                 species = "Dwarf",
                 characterClass = CharacterClass.FIGHTER,
-                level = 3,
+                level = Level(3),
                 abilityScores = AbilityScores(
                     AbilityScore(17),
                     AbilityScore(12),

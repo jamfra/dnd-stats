@@ -47,21 +47,18 @@ object SpellSlotTables {
         listOf(4, 3, 3, 3, 2),
     )
 
-    fun slots(casterType: CasterType, level: Int): Map<Int, Int> {
-        require(level in CharacterDetails.LEVEL_RANGE) { "Level must be in ${CharacterDetails.LEVEL_RANGE}: $level" }
-        return when (casterType) {
-            CasterType.FULL -> FULL_CASTER[level - 1].byLevel()
-            CasterType.HALF -> HALF_CASTER[level - 1].byLevel()
-            CasterType.PACT -> mapOf(pactSlotLevel(level) to pactSlotCount(level))
-            CasterType.NONE -> emptyMap()
-        }
+    fun slots(casterType: CasterType, level: Level): Map<Int, Int> = when (casterType) {
+        CasterType.FULL -> FULL_CASTER[level.value - 1].byLevel()
+        CasterType.HALF -> HALF_CASTER[level.value - 1].byLevel()
+        CasterType.PACT -> mapOf(pactSlotLevel(level) to pactSlotCount(level))
+        CasterType.NONE -> emptyMap()
     }
 
     private val PACT_SLOT_COUNTS = listOf(1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4)
 
-    fun pactSlotCount(level: Int): Int = PACT_SLOT_COUNTS[level - 1]
+    private fun pactSlotCount(level: Level): Int = PACT_SLOT_COUNTS[level.value - 1]
 
-    fun pactSlotLevel(level: Int): Int = minOf((level + 1) / 2, MAX_PACT_SLOT_LEVEL)
+    private fun pactSlotLevel(level: Level): Int = minOf((level.value + 1) / 2, MAX_PACT_SLOT_LEVEL)
 
     private const val MAX_PACT_SLOT_LEVEL = 5
 

@@ -10,7 +10,7 @@ class EquippedWeaponTest {
 
     private val scores =
         AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
-    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, scores))
+    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1), scores))
 
     private fun weapon(
         name: String = "Longsword",
@@ -102,7 +102,7 @@ class EquippedWeaponTest {
 
     @Test
     fun `attack bonus follows proficiency bonus as level rises`() {
-        val levelFive = Character(aria.details.copy(level = 5))
+        val levelFive = Character(aria.details.copy(level = Level(5)))
 
         assertEquals(6, levelFive.attackWith(weapon(magicBonus = 1)).attackBonus)
     }

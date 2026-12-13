@@ -32,7 +32,7 @@ class ListCharacters(private val store: CharacterStore) {
                 name = info.name.value,
                 species = info.species,
                 characterClass = info.characterClass.toOption(),
-                level = info.level,
+                level = info.level.value,
                 armourClass = character.armourClass(),
                 hitpoints = character.hitpoints(),
                 currentHitpoints = character.currentHitPoints(),

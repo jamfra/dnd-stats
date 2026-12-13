@@ -4,6 +4,7 @@ import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.Validated
 import com.dndstats.usecases.ClassOption
@@ -28,7 +29,7 @@ class CharacterInputTest {
                     Name("Aria"),
                     "Human",
                     CharacterClass.WIZARD,
-                    1,
+                    Level(1),
                     AbilityScores(AbilityScore(1), AbilityScore(2), AbilityScore(3), AbilityScore(4), AbilityScore(5), AbilityScore(6)),
                     17,
                     25

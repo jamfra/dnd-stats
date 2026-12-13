@@ -4,20 +4,19 @@ data class CharacterDetails(
     val name: Name,
     val species: String,
     val characterClass: CharacterClass,
-    val level: Int,
+    val level: Level,
     val abilityScores: AbilityScores = AbilityScores.default(),
     val armourClassOverride: Int? = null,
     val speed: Int = DEFAULT_SPEED,
 ) {
     init {
-        val errors = speciesErrors(species) + levelErrors(level) +
+        val errors = speciesErrors(species) +
             armourClassOverrideErrors(armourClassOverride) + speedErrors(speed)
         require(errors.isEmpty()) { "Invalid character details: $errors" }
     }
 
     companion object {
         const val MAX_SPECIES_LENGTH = 50
-        val LEVEL_RANGE = 1..20
         val ARMOUR_CLASS_OVERRIDE_RANGE = 1..30
         const val DEFAULT_SPEED = 30
         const val SPEED_STEP = 5
@@ -33,27 +32,26 @@ data class CharacterDetails(
             speed: Int = DEFAULT_SPEED,
         ): Validated<CharacterDetails, CharacterError> {
             val validName = Name.of(name)
+            val validLevel = Level.parse(level)
             val trimmedSpecies = species.trim()
             val parsedClass = characterClass
             val errors = buildList {
                 addAll(validName.errorsOrEmpty())
                 addAll(speciesErrors(trimmedSpecies))
                 if (parsedClass == null) add(CharacterError.UnknownClass)
-                addAll(levelErrors(level))
+                if (validLevel == null) add(CharacterError.LevelOutOfRange(Level.RANGE))
                 if (abilityScores is Validated.Invalid) addAll(abilityScores.errors)
                 addAll(armourClassOverrideErrors(armourClassOverride))
                 addAll(speedErrors(speed))
             }
-            if (parsedClass == null || abilityScores !is Validated.Valid || errors.isNotEmpty()) {
-                return Validated.Invalid(errors)
-            }
+            if (errors.isNotEmpty()) return Validated.Invalid(errors)
             return Validated.Valid(
                 CharacterDetails(
                     checkNotNull(validName.valueOrNull()),
                     trimmedSpecies,
-                    parsedClass,
-                    level,
-                    abilityScores.value,
+                    checkNotNull(parsedClass),
+                    checkNotNull(validLevel),
+                    checkNotNull(abilityScores.valueOrNull()),
                     armourClassOverride,
                     speed,
                 ),
@@ -68,9 +66,6 @@ data class CharacterDetails(
             } else {
                 emptyList()
             }
-
-        private fun levelErrors(level: Int): List<CharacterError> =
-            if (level !in LEVEL_RANGE) listOf(CharacterError.LevelOutOfRange(LEVEL_RANGE)) else emptyList()
 
         private fun armourClassOverrideErrors(armourClassOverride: Int?): List<CharacterError> =
             if (armourClassOverride != null && armourClassOverride !in ARMOUR_CLASS_OVERRIDE_RANGE) {

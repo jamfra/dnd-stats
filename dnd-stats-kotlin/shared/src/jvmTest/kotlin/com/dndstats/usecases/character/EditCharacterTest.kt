@@ -8,6 +8,7 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -37,7 +38,7 @@ class EditCharacterTest {
     )
 
     private val existing = Character(
-        CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1),
+        CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)),
         weapons = listOf(longsword)
     )
 
@@ -69,7 +70,7 @@ class EditCharacterTest {
                     Name("Aria the Valiant"),
                     "Elf",
                     CharacterClass.PALADIN,
-                    5,
+                    Level(5),
                     AbilityScores(
                         AbilityScore(16),
                         AbilityScore(14),

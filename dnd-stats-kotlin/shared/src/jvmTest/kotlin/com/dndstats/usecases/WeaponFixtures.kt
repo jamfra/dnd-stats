@@ -6,6 +6,7 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -37,7 +38,7 @@ fun characterWith(vararg weapons: Weapon) = Character(
         name = Name("Aria"),
         species = "Elf",
         characterClass = CharacterClass.PALADIN,
-        level = 1,
+        level = Level(1),
     ),
     weapons = weapons.toList()
 )

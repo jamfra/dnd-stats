@@ -39,7 +39,7 @@ internal fun Character.toSheet(): CharacterSheet {
     return CharacterSheet(
         name = info.name.value,
         species = info.species,
-        level = info.level,
+        level = info.level.value,
         characterClass = info.characterClass.toOption(),
         proficiencyBonus = proficiencyBonus(),
         abilityScores = abilityScores,
@@ -56,7 +56,7 @@ internal fun Character.toSheet(): CharacterSheet {
         combat = playState.combat?.toState(),
         spellcasting = spellcasting()?.toSummary(),
         items = items.map { it.toSummary(itemCount(it)) },
-        hitDice = HitDiceSummary(hitDie().sides, info.level, remainingHitDice()),
+        hitDice = HitDiceSummary(hitDie().sides, info.level.value, remainingHitDice()),
     )
 }
 

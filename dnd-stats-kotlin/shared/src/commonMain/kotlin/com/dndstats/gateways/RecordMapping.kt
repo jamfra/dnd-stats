@@ -16,6 +16,7 @@ import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
@@ -41,7 +42,7 @@ internal fun Character.toRow(): Character_record {
         name = info.name.value,
         species = info.species,
         character_class = info.characterClass.toRecord(),
-        level = info.level.toLong(),
+        level = info.level.value.toLong(),
         strength = info.abilityScores.strength.value.toLong(),
         dexterity = info.abilityScores.dexterity.value.toLong(),
         constitution = info.abilityScores.constitution.value.toLong(),
@@ -106,7 +107,7 @@ private fun Character_record.toDetails() = CharacterDetails(
     name = Name(name),
     species = species,
     characterClass = characterClass(character_class),
-    level = level.toInt(),
+    level = Level(level.toInt()),
     abilityScores = AbilityScores(
         strength = AbilityScore(strength.toInt()),
         dexterity = AbilityScore(dexterity.toInt()),

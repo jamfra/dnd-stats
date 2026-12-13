@@ -5,6 +5,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.withPlayState
@@ -27,7 +28,7 @@ class PreviewHitPointsTest {
             Name("Aria"),
             "Human",
             CharacterClass.PALADIN,
-            1,
+            Level(1),
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )

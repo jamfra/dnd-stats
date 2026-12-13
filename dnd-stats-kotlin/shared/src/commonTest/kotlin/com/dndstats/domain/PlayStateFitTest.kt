@@ -11,7 +11,7 @@ class PlayStateFitTest {
             Name("Ilse"),
             "Human",
             CharacterClass.WIZARD,
-            3,
+            Level(3),
             AbilityScores(AbilityScore(8), AbilityScore(14), AbilityScore(12), AbilityScore(16), AbilityScore(12), AbilityScore(10))
         )
     private val surge = Feature(
@@ -32,7 +32,7 @@ class PlayStateFitTest {
 
     @Test
     fun `everything spent is capped by what the build allows`() {
-        val level1 = wizard.copy(level = 1, speed = 20)
+        val level1 = wizard.copy(level = Level(1), speed = 20)
         val state = PlayState(
             damageTaken = 50,
             spentUses = mapOf(surge.id to 3),

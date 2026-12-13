@@ -13,6 +13,6 @@ internal fun PlayState.fittedTo(details: CharacterDetails, features: List<Featur
             if (fitted > 0) level to fitted else null
         }.toMap()
     },
-    spentHitDice = spentHitDice.coerceAtMost(details.level),
+    spentHitDice = spentHitDice.coerceAtMost(details.level.value),
     itemCounts = itemCounts.filterKeys { id -> items.any { it.id == id } },
 )

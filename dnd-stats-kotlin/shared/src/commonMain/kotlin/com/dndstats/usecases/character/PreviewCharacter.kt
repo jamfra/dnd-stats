@@ -3,6 +3,7 @@ package com.dndstats.usecases.character
 import com.dndstats.domain.AbilityScore
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.CharacterRules
+import com.dndstats.domain.Level
 import com.dndstats.domain.Validated
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.toDomain
@@ -28,7 +29,7 @@ class PreviewCharacter {
             .mapNotNull { (name, score) -> AbilityScore.parse(score)?.let { name.name.lowercase() to it.modifier } }
             .toMap()
         val characterClass = character.characterClass?.toDomain()
-        val level = character.level.takeIf { it in CharacterDetails.LEVEL_RANGE }
+        val level = Level.parse(character.level)
         val calculatedArmourClass = modifiers["dexterity"]?.let(CharacterRules::armourClass)
         val validOverride = character.armourClassOverride?.takeIf { it in CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE }
         val constitution = modifiers["constitution"]
@@ -42,7 +43,7 @@ class PreviewCharacter {
             } else {
                 null
             },
-            proficiencyBonus = level?.let(CharacterRules::proficiencyBonus),
+            proficiencyBonus = level?.proficiencyBonus,
             hitDie = characterClass?.hitDie?.sides,
             savingThrowProficiencies = characterClass?.savingThrows?.map { it.toOption() }.orEmpty(),
             errors = (character.toDetails() as? Validated.Invalid)?.errors.orEmpty(),

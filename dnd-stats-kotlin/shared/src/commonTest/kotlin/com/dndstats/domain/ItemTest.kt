@@ -10,7 +10,7 @@ class ItemTest {
 
     private val id = Uuid.parse("00000000-0000-0000-0000-0000000000b1")
     private val potion = Item(id, Name("Potion of healing"), ActionCost.ACTION, Healing(Dice(2, Die.D4), 2))
-    private val brakka = Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5)).addItem(potion, count = 2)
+    private val brakka = Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, Level(5))).addItem(potion, count = 2)
 
     @Test
     fun `a valid draft builds a trimmed item, with or without healing`() {

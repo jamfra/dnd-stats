@@ -11,6 +11,7 @@ import com.dndstats.domain.Die
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
+import com.dndstats.domain.Level
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -29,7 +30,7 @@ val ariaForPlay =
             Name("Aria"),
             "Human",
             CharacterClass.PALADIN,
-            1,
+            Level(1),
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )

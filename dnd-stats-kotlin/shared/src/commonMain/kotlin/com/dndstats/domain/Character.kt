@@ -61,7 +61,7 @@ data class Character(
         buildVersion = buildVersion + 1,
     )
 
-    fun proficiencyBonus(): Int = CharacterRules.proficiencyBonus(details.level)
+    fun proficiencyBonus(): Int = details.level.proficiencyBonus
 
     fun getStat(name: ScoreName): StatResult {
         val isProficient = name in details.characterClass.savingThrows

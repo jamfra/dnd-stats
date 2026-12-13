@@ -23,7 +23,7 @@ sealed interface RestError {
 
 fun Character.hitDie(): Die = details.characterClass.hitDie
 
-fun Character.remainingHitDice(): Int = details.level - playState.spentHitDice
+fun Character.remainingHitDice(): Int = details.level.value - playState.spentHitDice
 
 fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
     val errors = shortRestErrors(rolls)
@@ -50,7 +50,7 @@ fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
 }
 
 fun Character.longRest(): Rest {
-    val recovered = minOf(playState.spentHitDice, (details.level / 2).coerceAtLeast(1))
+    val recovered = minOf(playState.spentHitDice, (details.level.value / 2).coerceAtLeast(1))
     val rested = withPlayState(
         playState.copy(
             damageTaken = 0,

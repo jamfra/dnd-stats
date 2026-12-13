@@ -17,6 +17,7 @@ import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
+import com.dndstats.domain.Level
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
@@ -60,7 +61,7 @@ abstract class CharacterStoreContractTest {
             name = Name(name),
             species = "Human",
             characterClass = CharacterClass.PALADIN,
-            level = 1,
+            level = Level(1),
         )
     )
 
@@ -133,7 +134,7 @@ abstract class CharacterStoreContractTest {
                 name = Name("Aria"),
                 species = "Elf",
                 characterClass = CharacterClass.WIZARD,
-                level = 7,
+                level = Level(7),
                 abilityScores = AbilityScores(
                     AbilityScore(8),
                     AbilityScore(14),
@@ -177,7 +178,7 @@ abstract class CharacterStoreContractTest {
                 name = Name("Aria"),
                 species = "Human",
                 characterClass = CharacterClass.PALADIN,
-                level = 5,
+                level = Level(5),
                 abilityScores = AbilityScores(
                     AbilityScore(16),
                     AbilityScore(10),
@@ -339,7 +340,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `spent spell slots round trip and survive updates`() {
         val store = createStore()
-        val bard = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.BARD, 3))
+        val bard = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.BARD, Level(3)))
         val spent = checkNotNull(checkNotNull(bard.spendSlot(1)).spendSlot(2))
         val id = store.save(spent)
 

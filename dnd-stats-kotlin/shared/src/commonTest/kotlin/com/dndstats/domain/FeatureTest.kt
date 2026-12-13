@@ -15,7 +15,7 @@ class FeatureTest {
                 Name("Brakka"),
                 "Dwarf",
                 CharacterClass.FIGHTER,
-                5,
+                Level(5),
                 AbilityScores(AbilityScore(16), AbilityScore(12), AbilityScore(15), AbilityScore(10), AbilityScore(13), AbilityScore(8))
             )
         )
@@ -125,7 +125,7 @@ class FeatureTest {
         val ki = feature(UsesFormula.CharacterLevel)
         val spent = (1..5).fold(fighter.addFeature(ki)) { character, _ -> checkNotNull(character.spendUse(ki)) }
 
-        val levelledDown = spent.withDetails(spent.details.copy(level = 3))
+        val levelledDown = spent.withDetails(spent.details.copy(level = Level(3)))
 
         assertEquals(3, levelledDown.playState.spent(id))
     }
