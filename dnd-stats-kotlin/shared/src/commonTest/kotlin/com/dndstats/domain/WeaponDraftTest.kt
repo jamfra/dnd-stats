@@ -29,18 +29,18 @@ class WeaponDraftTest {
     }
 
     @Test
-    fun `rejects blank name`() = assertEquals(listOf(NameError.Required), errorsOf(valid.copy(name = "  ")))
+    fun `rejects blank name`() = assertEquals(listOf(WeaponError.InvalidName(NameError.Required)), errorsOf(valid.copy(name = "  ")))
 
     @Test
     fun `rejects name over 50 characters`() = assertEquals(
-        listOf(NameError.TooLong(50)),
+        listOf(WeaponError.InvalidName(NameError.TooLong(50))),
         errorsOf(valid.copy(name = "a".repeat(51)))
     )
 
     @Test
     fun `rejects dice count outside 1 to 10`() {
         listOf(0, 11).forEach { count ->
-            assertEquals(listOf(DiceError.CountOutOfRange(1..10)), errorsOf(valid.copy(diceCount = count)))
+            assertEquals(listOf(WeaponError.InvalidDice(DiceError.CountOutOfRange(1..10))), errorsOf(valid.copy(diceCount = count)))
         }
     }
 
@@ -56,7 +56,7 @@ class WeaponDraftTest {
         ).forEach { size -> assertIs<Validated.Valid<Weapon>>(valid.copy(dieSize = size).validate(id)) }
         listOf(1, 3, 7, 100).forEach { size ->
             assertEquals(
-                listOf(DiceError.UnsupportedDie(Die.entries)),
+                listOf(WeaponError.InvalidDice(DiceError.UnsupportedDie(Die.entries))),
                 errorsOf(valid.copy(dieSize = size))
             )
         }
@@ -83,9 +83,9 @@ class WeaponDraftTest {
     fun `reports every invalid field in order`() {
         assertEquals(
             listOf(
-                NameError.Required,
-                DiceError.CountOutOfRange(1..10),
-                DiceError.UnsupportedDie(Die.entries),
+                WeaponError.InvalidName(NameError.Required),
+                WeaponError.InvalidDice(DiceError.CountOutOfRange(1..10)),
+                WeaponError.InvalidDice(DiceError.UnsupportedDie(Die.entries)),
                 WeaponError.UnknownDamageType,
                 WeaponError.UnknownAbility,
                 WeaponError.MagicBonusOutOfRange(0..3),

@@ -39,8 +39,8 @@ data class WeaponDraft(
     val proficient: Boolean = true,
 ) {
     fun validate(id: Uuid): Validated<Weapon, WeaponError> = validate {
-        val validName = field(Name.of(name))
-        val dice = field(Dice.of(diceCount, dieSize))
+        val validName = field(Name.of(name).mapErrors(WeaponError::InvalidName))
+        val dice = field(Dice.of(diceCount, dieSize).mapErrors(WeaponError::InvalidDice))
         val type = required(damageType, WeaponError.UnknownDamageType)
         val weaponAbility = required(ability, WeaponError.UnknownAbility)
         check(magicBonus in Weapon.MAGIC_BONUS_RANGE) { WeaponError.MagicBonusOutOfRange(Weapon.MAGIC_BONUS_RANGE) }

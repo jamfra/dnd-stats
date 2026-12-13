@@ -16,7 +16,7 @@ enum class Die(val sides: Int) {
     }
 }
 
-sealed interface DiceError : WeaponError, ItemError {
+sealed interface DiceError {
     data class CountOutOfRange(val range: IntRange) : DiceError
 
     data class UnsupportedDie(val allowed: List<Die>) : DiceError

@@ -23,16 +23,19 @@ class ItemTest {
         assertEquals(
             Validated.Invalid(
                 listOf(
-                    NameError.Required,
+                    ItemError.InvalidName(NameError.Required),
                     ItemError.CountOutOfRange(0..999),
-                    DiceError.CountOutOfRange(1..10),
-                    DiceError.UnsupportedDie(Healing.DICE),
+                    ItemError.InvalidHealingDice(DiceError.CountOutOfRange(1..10)),
+                    ItemError.InvalidHealingDice(DiceError.UnsupportedDie(Healing.DICE)),
                     ItemError.HealingBonusOutOfRange(0..20),
                 ),
             ),
             ItemDraft(" ", 1000, null, 11, 20, 21).validate(id),
         )
-        assertEquals(Validated.Invalid(listOf(NameError.TooLong(50))), ItemDraft("x".repeat(51), 1, null, null, 4, 0).validate(id))
+        assertEquals(
+            Validated.Invalid(listOf(ItemError.InvalidName(NameError.TooLong(50)))),
+            ItemDraft("x".repeat(51), 1, null, null, 4, 0).validate(id),
+        )
     }
 
     @Test

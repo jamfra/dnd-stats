@@ -30,7 +30,7 @@ data class CharacterDetails(
             armourClassOverride: Int? = null,
             speed: Int = DEFAULT_SPEED.value,
         ): Validated<CharacterDetails, CharacterError> = validate {
-            val validName = field(Name.of(name))
+            val validName = field(Name.of(name).mapErrors(CharacterError::InvalidName))
             val trimmedSpecies = species.trim()
             check(speciesErrors(trimmedSpecies))
             val validClass = required(characterClass, CharacterError.UnknownClass)

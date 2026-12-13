@@ -58,10 +58,10 @@ class FeatureTest {
     @Test
     fun `validation collects every error`() {
         assertEquals(
-            Validated.Invalid(listOf(NameError.Required, FeatureError.FixedUsesOutOfRange(1..20))),
+            Validated.Invalid(listOf(FeatureError.InvalidName(NameError.Required), FeatureError.FixedUsesOutOfRange(1..20))),
             draft(name = " ", uses = null).validate(id),
         )
-        assertEquals(Validated.Invalid(listOf(NameError.TooLong(50))), draft(name = "x".repeat(51)).validate(id))
+        assertEquals(Validated.Invalid(listOf(FeatureError.InvalidName(NameError.TooLong(50)))), draft(name = "x".repeat(51)).validate(id))
     }
 
     @Test

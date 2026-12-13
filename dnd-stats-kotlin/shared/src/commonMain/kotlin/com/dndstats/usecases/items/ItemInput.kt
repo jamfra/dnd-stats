@@ -46,10 +46,14 @@ sealed interface ItemInputError {
 }
 
 internal fun ItemError.toInputError(): ItemInputError = when (this) {
-    NameError.Required -> ItemInputError.NameRequired
-    is NameError.TooLong -> ItemInputError.NameTooLong(max)
+    is ItemError.InvalidName -> when (error) {
+        NameError.Required -> ItemInputError.NameRequired
+        is NameError.TooLong -> ItemInputError.NameTooLong(error.max)
+    }
     is ItemError.CountOutOfRange -> ItemInputError.CountOutOfRange(range)
-    is DiceError.CountOutOfRange -> ItemInputError.HealingDiceOutOfRange(range)
-    is DiceError.UnsupportedDie -> ItemInputError.UnsupportedHealingDie(allowed.map { it.sides })
+    is ItemError.InvalidHealingDice -> when (error) {
+        is DiceError.CountOutOfRange -> ItemInputError.HealingDiceOutOfRange(error.range)
+        is DiceError.UnsupportedDie -> ItemInputError.UnsupportedHealingDie(error.allowed.map { it.sides })
+    }
     is ItemError.HealingBonusOutOfRange -> ItemInputError.HealingBonusOutOfRange(range)
 }

@@ -33,11 +33,11 @@ class CharacterDetailsTest {
     }
 
     @Test
-    fun `rejects blank name`() = assertEquals(listOf(NameError.Required), errorsOf(validate(name = "   ")))
+    fun `rejects blank name`() = assertEquals(listOf(CharacterError.InvalidName(NameError.Required)), errorsOf(validate(name = "   ")))
 
     @Test
     fun `rejects name over 50 characters`() =
-        assertEquals(listOf(NameError.TooLong(50)), errorsOf(validate(name = "a".repeat(51))))
+        assertEquals(listOf(CharacterError.InvalidName(NameError.TooLong(50))), errorsOf(validate(name = "a".repeat(51))))
 
     @Test
     fun `rejects species over 50 characters`() =
@@ -82,7 +82,7 @@ class CharacterDetailsTest {
 
         assertEquals(
             listOf(
-                NameError.Required,
+                CharacterError.InvalidName(NameError.Required),
                 CharacterError.SpeciesTooLong(50),
                 CharacterError.UnknownClass,
                 CharacterError.LevelOutOfRange(1..20),

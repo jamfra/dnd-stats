@@ -37,7 +37,9 @@ sealed interface FeatureInputError {
 }
 
 internal fun FeatureError.toInputError(): FeatureInputError = when (this) {
-    NameError.Required -> FeatureInputError.NameRequired
-    is NameError.TooLong -> FeatureInputError.NameTooLong(max)
+    is FeatureError.InvalidName -> when (error) {
+        NameError.Required -> FeatureInputError.NameRequired
+        is NameError.TooLong -> FeatureInputError.NameTooLong(error.max)
+    }
     is FeatureError.FixedUsesOutOfRange -> FeatureInputError.FixedUsesOutOfRange(range)
 }

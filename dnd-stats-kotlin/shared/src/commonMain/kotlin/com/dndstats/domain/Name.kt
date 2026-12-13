@@ -2,7 +2,7 @@ package com.dndstats.domain
 
 import kotlin.jvm.JvmInline
 
-sealed interface NameError : CharacterError, FeatureError, ItemError, WeaponError {
+sealed interface NameError {
     data object Required : NameError
 
     data class TooLong(val max: Int) : NameError

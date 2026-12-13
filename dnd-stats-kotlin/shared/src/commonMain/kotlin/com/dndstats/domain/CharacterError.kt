@@ -1,6 +1,8 @@
 package com.dndstats.domain
 
 sealed interface CharacterError {
+    data class InvalidName(val error: NameError) : CharacterError
+
     data class SpeciesTooLong(val max: Int) : CharacterError
 
     data object UnknownClass : CharacterError

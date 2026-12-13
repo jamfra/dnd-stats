@@ -22,8 +22,10 @@ sealed interface CharacterInputError {
 }
 
 internal fun CharacterError.toInputError(): CharacterInputError = when (this) {
-    NameError.Required -> CharacterInputError.NameRequired
-    is NameError.TooLong -> CharacterInputError.NameTooLong(max)
+    is CharacterError.InvalidName -> when (error) {
+        NameError.Required -> CharacterInputError.NameRequired
+        is NameError.TooLong -> CharacterInputError.NameTooLong(error.max)
+    }
     is CharacterError.SpeciesTooLong -> CharacterInputError.SpeciesTooLong(max)
     CharacterError.UnknownClass -> CharacterInputError.UnknownClass
     is CharacterError.LevelOutOfRange -> CharacterInputError.LevelOutOfRange(range)
