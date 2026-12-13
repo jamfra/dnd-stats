@@ -7,14 +7,14 @@ import kotlin.test.assertIs
 
 class CharacterDetailsTest {
 
-    private val validScores: Validated<AbilityScores, CharacterError> = Validated.Valid(AbilityScores.default())
+    private val validScores = ScoreName.entries.associateWith { AbilityScores.default().get(it).value }
 
     private fun validate(
         name: String = "Aria",
         species: String = "Elf",
         characterClass: CharacterClass? = CharacterClass.PALADIN,
         level: Int = 1,
-        abilityScores: Validated<AbilityScores, CharacterError> = validScores,
+        abilityScores: Map<ScoreName, Int> = validScores,
         armourClassOverride: Int? = null,
         speed: Int = 30,
     ) = CharacterDetails.validate(name, species, characterClass, level, abilityScores, armourClassOverride, speed)
@@ -76,7 +76,7 @@ class CharacterDetailsTest {
             species = "a".repeat(51),
             characterClass = null,
             level = 25,
-            abilityScores = Validated.Invalid(listOf(scoreError)),
+            abilityScores = validScores + (ScoreName.STRENGTH to 0),
             armourClassOverride = 35,
         )
 

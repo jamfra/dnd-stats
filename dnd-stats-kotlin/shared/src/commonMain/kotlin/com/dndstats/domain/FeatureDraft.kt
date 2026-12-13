@@ -12,13 +12,9 @@ data class FeatureDraft(
     val uses: UsesFormula?,
     val recharge: Recharge,
 ) {
-    fun validate(id: Uuid): Validated<Feature, FeatureError> {
-        val validName = Name.of(name)
-        val errors = buildList {
-            addAll(validName.errorsOrEmpty())
-            if (uses == null) add(FeatureError.FixedUsesOutOfRange(UsesFormula.Fixed.RANGE))
-        }
-        if (uses == null || errors.isNotEmpty()) return Validated.Invalid(errors)
-        return Validated.Valid(Feature(id, checkNotNull(validName.valueOrNull()), actionCost, uses, recharge))
+    fun validate(id: Uuid): Validated<Feature, FeatureError> = validate {
+        val validName = field(Name.of(name))
+        val validUses = required(uses, FeatureError.FixedUsesOutOfRange(UsesFormula.Fixed.RANGE))
+        build { Feature(id, validName(), actionCost, validUses(), recharge) }
     }
 }

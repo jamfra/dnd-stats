@@ -26,35 +26,21 @@ data class CharacterDetails(
             species: String,
             characterClass: CharacterClass?,
             level: Int,
-            abilityScores: Validated<AbilityScores, CharacterError>,
+            abilityScores: Map<ScoreName, Int>,
             armourClassOverride: Int? = null,
             speed: Int = DEFAULT_SPEED.value,
-        ): Validated<CharacterDetails, CharacterError> {
-            val validName = Name.of(name)
-            val validLevel = Level.parse(level)
+        ): Validated<CharacterDetails, CharacterError> = validate {
+            val validName = field(Name.of(name))
             val trimmedSpecies = species.trim()
-            val parsedClass = characterClass
-            val errors = buildList {
-                addAll(validName.errorsOrEmpty())
-                addAll(speciesErrors(trimmedSpecies))
-                if (parsedClass == null) add(CharacterError.UnknownClass)
-                if (validLevel == null) add(CharacterError.LevelOutOfRange(Level.RANGE))
-                if (abilityScores is Validated.Invalid) addAll(abilityScores.errors)
-                addAll(armourClassOverrideErrors(armourClassOverride))
-                addAll(speedErrors(speed))
+            check(speciesErrors(trimmedSpecies))
+            val validClass = required(characterClass, CharacterError.UnknownClass)
+            val validLevel = required(Level.parse(level), CharacterError.LevelOutOfRange(Level.RANGE))
+            val validScores = field(AbilityScores.validate(abilityScores))
+            check(armourClassOverrideErrors(armourClassOverride))
+            val validSpeed = required(parseSpeed(speed), CharacterError.SpeedInvalid(SPEED_RANGE, Feet.STEP))
+            build {
+                CharacterDetails(validName(), trimmedSpecies, validClass(), validLevel(), validScores(), armourClassOverride, validSpeed())
             }
-            if (errors.isNotEmpty()) return Validated.Invalid(errors)
-            return Validated.Valid(
-                CharacterDetails(
-                    checkNotNull(validName.valueOrNull()),
-                    trimmedSpecies,
-                    checkNotNull(parsedClass),
-                    checkNotNull(validLevel),
-                    checkNotNull(abilityScores.valueOrNull()),
-                    armourClassOverride,
-                    checkNotNull(Feet.parse(speed)),
-                ),
-            )
         }
 
         private fun speciesErrors(species: String): List<CharacterError> =
@@ -73,11 +59,9 @@ data class CharacterDetails(
                 emptyList()
             }
 
+        private fun parseSpeed(speed: Int): Feet? = Feet.parse(speed)?.takeIf { speed in SPEED_RANGE }
+
         private fun speedErrors(speed: Int): List<CharacterError> =
-            if (speed in SPEED_RANGE && Feet.parse(speed) != null) {
-                emptyList()
-            } else {
-                listOf(CharacterError.SpeedInvalid(SPEED_RANGE, Feet.STEP))
-            }
+            if (parseSpeed(speed) != null) emptyList() else listOf(CharacterError.SpeedInvalid(SPEED_RANGE, Feet.STEP))
     }
 }

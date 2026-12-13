@@ -34,13 +34,10 @@ data class Dice(val count: Int, val die: Die) {
     companion object {
         val COUNT_RANGE = 1..10
 
-        fun of(count: Int, sides: Int, allowed: List<Die> = Die.entries): Validated<Dice, DiceError> {
-            val die = Die.of(sides)?.takeIf { it in allowed }
-            val errors = buildList {
-                if (count !in COUNT_RANGE) add(DiceError.CountOutOfRange(COUNT_RANGE))
-                if (die == null) add(DiceError.UnsupportedDie(allowed))
-            }
-            return if (die == null || errors.isNotEmpty()) Validated.Invalid(errors) else Validated.Valid(Dice(count, die))
+        fun of(count: Int, sides: Int, allowed: List<Die> = Die.entries): Validated<Dice, DiceError> = validate {
+            check(count in COUNT_RANGE) { DiceError.CountOutOfRange(COUNT_RANGE) }
+            val die = required(Die.of(sides)?.takeIf { it in allowed }, DiceError.UnsupportedDie(allowed))
+            build { Dice(count, die()) }
         }
     }
 }

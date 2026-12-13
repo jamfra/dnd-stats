@@ -22,14 +22,12 @@ data class AbilityScores(
 
         fun default() = DEFAULT
 
-        fun validate(scores: Map<ScoreName, Int>): Validated<AbilityScores, CharacterError> {
-            val parsed = ScoreName.entries.associateWith { name -> scores[name]?.let(AbilityScore::parse) }
-            val errors = parsed.filterValues {
-                it == null
-            }.keys.map { CharacterError.AbilityScoreOutOfRange(it, AbilityScore.RANGE) }
-            if (errors.isNotEmpty()) return Validated.Invalid(errors)
-            fun score(name: ScoreName) = checkNotNull(parsed[name])
-            return Validated.Valid(
+        fun validate(scores: Map<ScoreName, Int>): Validated<AbilityScores, CharacterError> = validate {
+            val parsed = ScoreName.entries.associateWith { name ->
+                required(scores[name]?.let(AbilityScore::parse), CharacterError.AbilityScoreOutOfRange(name, AbilityScore.RANGE))
+            }
+            fun score(name: ScoreName) = parsed.getValue(name)()
+            build {
                 AbilityScores(
                     strength = score(ScoreName.STRENGTH),
                     dexterity = score(ScoreName.DEXTERITY),
@@ -37,8 +35,8 @@ data class AbilityScores(
                     intelligence = score(ScoreName.INTELLIGENCE),
                     wisdom = score(ScoreName.WISDOM),
                     charisma = score(ScoreName.CHARISMA),
-                ),
-            )
+                )
+            }
         }
     }
 

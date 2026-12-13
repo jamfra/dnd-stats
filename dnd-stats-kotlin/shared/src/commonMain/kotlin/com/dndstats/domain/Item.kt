@@ -43,17 +43,13 @@ data class ItemDraft(
     val healingDieSize: Int,
     val healingBonus: Int,
 ) {
-    fun validate(id: Uuid): Validated<Item, ItemError> {
-        val validName = Name.of(name)
-        val healingDice = healingDiceCount?.let { Dice.of(it, healingDieSize, Healing.DICE) }
-        val errors = buildList {
-            addAll(validName.errorsOrEmpty())
-            if (count !in Item.COUNT_RANGE) add(ItemError.CountOutOfRange(Item.COUNT_RANGE))
-            if (healingDice != null) addAll(healingDice.errorsOrEmpty())
-            if (healingDice != null && healingBonus !in Healing.BONUS_RANGE) add(ItemError.HealingBonusOutOfRange(Healing.BONUS_RANGE))
+    fun validate(id: Uuid): Validated<Item, ItemError> = validate {
+        val validName = field(Name.of(name))
+        check(count in Item.COUNT_RANGE) { ItemError.CountOutOfRange(Item.COUNT_RANGE) }
+        val healingDice = healingDiceCount?.let { field(Dice.of(it, healingDieSize, Healing.DICE)) }
+        check(healingDice == null || healingBonus in Healing.BONUS_RANGE) {
+            ItemError.HealingBonusOutOfRange(Healing.BONUS_RANGE)
         }
-        if (errors.isNotEmpty()) return Validated.Invalid(errors)
-        val healing = healingDice?.valueOrNull()?.let { Healing(it, healingBonus) }
-        return Validated.Valid(Item(id, checkNotNull(validName.valueOrNull()), actionCost, healing))
+        build { Item(id, validName(), actionCost, healingDice?.let { Healing(it(), healingBonus) }) }
     }
 }

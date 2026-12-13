@@ -2,6 +2,7 @@ package com.dndstats.domain
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class CharacterPreviewTest {
@@ -29,7 +30,7 @@ class CharacterPreviewTest {
             "Dwarf",
             CharacterClass.FIGHTER,
             Level(5),
-            checkNotNull(AbilityScores.validate(scores).valueOrNull()),
+            assertIs<Validated.Valid<AbilityScores>>(AbilityScores.validate(scores)).value,
             armourClassOverride = 17,
         )
         val character = Character(details)

@@ -38,29 +38,22 @@ data class WeaponDraft(
     val magicBonus: Int,
     val proficient: Boolean = true,
 ) {
-    fun validate(id: Uuid): Validated<Weapon, WeaponError> {
-        val validName = Name.of(name)
-        val dice = Dice.of(diceCount, dieSize)
-        val type = damageType
-        val weaponAbility = ability
-        val errors = buildList {
-            addAll(validName.errorsOrEmpty())
-            addAll(dice.errorsOrEmpty())
-            if (type == null) add(WeaponError.UnknownDamageType)
-            if (weaponAbility == null) add(WeaponError.UnknownAbility)
-            if (magicBonus !in Weapon.MAGIC_BONUS_RANGE) add(WeaponError.MagicBonusOutOfRange(Weapon.MAGIC_BONUS_RANGE))
-        }
-        if (type == null || weaponAbility == null || errors.isNotEmpty()) return Validated.Invalid(errors)
-        return Validated.Valid(
+    fun validate(id: Uuid): Validated<Weapon, WeaponError> = validate {
+        val validName = field(Name.of(name))
+        val dice = field(Dice.of(diceCount, dieSize))
+        val type = required(damageType, WeaponError.UnknownDamageType)
+        val weaponAbility = required(ability, WeaponError.UnknownAbility)
+        check(magicBonus in Weapon.MAGIC_BONUS_RANGE) { WeaponError.MagicBonusOutOfRange(Weapon.MAGIC_BONUS_RANGE) }
+        build {
             Weapon(
                 id = id,
-                name = checkNotNull(validName.valueOrNull()),
-                damageDice = checkNotNull(dice.valueOrNull()),
-                damageType = type,
-                ability = weaponAbility,
+                name = validName(),
+                damageDice = dice(),
+                damageType = type(),
+                ability = weaponAbility(),
                 magicBonus = magicBonus,
                 proficient = proficient,
-            ),
-        )
+            )
+        }
     }
 }

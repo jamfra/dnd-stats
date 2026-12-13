@@ -1,7 +1,6 @@
 package com.dndstats.usecases.character
 
 import com.dndstats.domain.AbilityScore
-import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Feet
 import com.dndstats.domain.Level
@@ -50,9 +49,7 @@ data class CharacterInput(
         ScoreName.CHARISMA to abilityScores.charisma,
     )
 
-    internal fun toDetails(): Validated<CharacterDetails, CharacterInputError> {
-        val scores = AbilityScores.validate(scoresByName())
-        return CharacterDetails.validate(name, species, characterClass?.toDomain(), level, scores, armourClassOverride, speed)
+    internal fun toDetails(): Validated<CharacterDetails, CharacterInputError> =
+        CharacterDetails.validate(name, species, characterClass?.toDomain(), level, scoresByName(), armourClassOverride, speed)
             .mapErrors { it.toInputError() }
-    }
 }
