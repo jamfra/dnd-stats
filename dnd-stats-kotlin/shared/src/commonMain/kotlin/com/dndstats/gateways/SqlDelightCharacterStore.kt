@@ -165,7 +165,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         character.features.forEach { features.insertRecord(it.toRecord(owner, character.playState.spent(it.id))) }
         character.items.forEach { items.insertRecord(it.toRecord(owner, character.playState.itemCount(it.id))) }
         character.playState.spentSlots.forEach { (level, spent) ->
-            spellSlots.insert(character_id = owner, slot_level = level.toLong(), spent = spent.toLong())
+            spellSlots.insert(character_id = owner, slot_level = level.value.toLong(), spent = spent.toLong())
         }
     }
 

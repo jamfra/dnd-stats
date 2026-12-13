@@ -6,6 +6,7 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spent
 import com.dndstats.usecases.capturingUpdates
@@ -29,7 +30,7 @@ class RestoreSpellSlotTest {
 
     @Test
     fun `restores a slot`() {
-        val saved = store.capturingUpdates(id, wizard.spendSlot(1).spent())
+        val saved = store.capturingUpdates(id, wizard.spendSlot(SpellLevel(1)).spent())
 
         assertEquals(RestoreSpellSlot.Output.Restored, restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1)))
         assertTrue(saved().playState.spentSlots.isEmpty())
@@ -59,7 +60,7 @@ class RestoreSpellSlotTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, wizard.spendSlot(1).spent())
+        val saved = store.capturingUpdates(id, wizard.spendSlot(SpellLevel(1)).spent())
 
         restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1))
 

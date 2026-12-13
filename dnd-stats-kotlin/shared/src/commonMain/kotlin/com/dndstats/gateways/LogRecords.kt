@@ -8,6 +8,7 @@ import com.dndstats.domain.Feet
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
+import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.TurnSlot
 import com.dndstats.gateways.db.Log_entry
 import kotlinx.serialization.Serializable
@@ -122,7 +123,7 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
         concentrationLabel = concentration?.label,
         spentUses = spentUses.mapKeys { it.key.toString() },
         combat = combat?.let { CombatRecord(it.round, it.actionUsed, it.bonusUsed, it.reactionUsed, it.feetMoved.value) },
-        spentSlots = spentSlots.mapKeys { it.key.toString() },
+        spentSlots = spentSlots.mapKeys { it.key.value.toString() },
         spentHitDice = spentHitDice,
         session = session,
         itemCounts = itemCounts.mapKeys { it.key.toString() },
@@ -139,7 +140,7 @@ internal fun snapshot(encoded: String): PlayState {
         concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
         spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
         combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, Feet(it.feetMoved)) },
-        spentSlots = r.spentSlots.mapKeys { it.key.toInt() },
+        spentSlots = r.spentSlots.mapKeys { SpellLevel(it.key.toInt()) },
         spentHitDice = r.spentHitDice,
         session = r.session,
         itemCounts = r.itemCounts.filterValues { it > 0 }.mapKeys { Uuid.parse(it.key) },

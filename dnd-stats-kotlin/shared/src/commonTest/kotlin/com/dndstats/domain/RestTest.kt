@@ -91,11 +91,11 @@ class RestTest {
         assertEquals(true, rest.summary.combatEnded)
 
         val warlock =
-            Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, Level(3))).spendSlot(2).spent()
-        assertEquals(listOf(2), shortRest(warlock).summary.slotsRecovered)
+            Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, Level(3))).spendSlot(SpellLevel(2)).spent()
+        assertEquals(listOf(SpellLevel(2)), shortRest(warlock).summary.slotsRecovered)
         val wizard =
-            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(1).spent()
-        assertEquals(mapOf(1 to 1), shortRest(wizard).character.playState.spentSlots)
+            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3))).spendSlot(SpellLevel(1)).spent()
+        assertEquals(slotsOf(1 to 1), shortRest(wizard).character.playState.spentSlots)
     }
 
     @Test
@@ -127,12 +127,12 @@ class RestTest {
     @Test
     fun `a long rest recovers every spell slot`() {
         val wizard = Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, Level(3)))
-            .spendSlot(1).spent().spendSlot(2).spent()
+            .spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(2)).spent()
 
         val rest = wizard.longRest()
 
         assertEquals(emptyMap(), rest.character.playState.spentSlots)
-        assertEquals(listOf(1, 2), rest.summary.slotsRecovered)
+        assertEquals(listOf(SpellLevel(1), SpellLevel(2)), rest.summary.slotsRecovered)
     }
 
     @Test

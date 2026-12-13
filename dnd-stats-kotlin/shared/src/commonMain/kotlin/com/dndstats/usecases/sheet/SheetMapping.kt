@@ -105,7 +105,7 @@ internal fun Spellcasting.toSummary() = SpellcastingSummary(
     attackBonus = attackBonus,
     pactMagic = pactMagic,
     recharge = if (pactMagic) RechargeOption.SHORT_REST else RechargeOption.LONG_REST,
-    slots = slots.map { SlotSummary(it.level, it.max, it.remaining) },
+    slots = slots.map { SlotSummary(it.level.value, it.max, it.remaining) },
 )
 
 internal fun Item.toSummary(count: Int) = ItemSummary(

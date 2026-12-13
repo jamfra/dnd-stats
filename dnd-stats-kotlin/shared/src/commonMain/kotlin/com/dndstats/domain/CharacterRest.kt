@@ -7,7 +7,7 @@ data class RestSummary(
     val hitDiceSpent: Int,
     val hitDiceRecovered: Int,
     val featuresRecovered: List<String>,
-    val slotsRecovered: List<Int>,
+    val slotsRecovered: List<SpellLevel>,
     val exhaustionBefore: ExhaustionLevel,
     val exhaustionAfter: ExhaustionLevel,
     val combatEnded: Boolean,
@@ -71,7 +71,7 @@ private class Recovery(
     val hitDiceSpent: Int,
     val hitDiceRecovered: Int,
     val features: List<Feature>,
-    val slots: Set<Int>,
+    val slots: Set<SpellLevel>,
 )
 
 private fun Character.shortRestErrors(rolls: List<Int>): List<RestError> {

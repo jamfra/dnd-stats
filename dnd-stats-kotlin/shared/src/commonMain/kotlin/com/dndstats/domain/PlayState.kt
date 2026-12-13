@@ -10,7 +10,7 @@ data class PlayState(
     val concentration: Concentration? = null,
     val spentUses: Map<Uuid, Int> = emptyMap(),
     val combat: Combat? = null,
-    val spentSlots: Map<Int, Int> = emptyMap(),
+    val spentSlots: Map<SpellLevel, Int> = emptyMap(),
     val spentHitDice: Int = 0,
     val session: Int = 1,
     val itemCounts: Map<Uuid, Int> = emptyMap(),
@@ -27,11 +27,11 @@ data class PlayState(
         }
     }
 
-    fun spentSlot(level: Int): Int = spentSlots[level] ?: 0
+    fun spentSlot(level: SpellLevel): Int = spentSlots[level] ?: 0
 
-    fun spendSlot(level: Int): PlayState = copy(spentSlots = spentSlots + (level to spentSlot(level) + 1))
+    fun spendSlot(level: SpellLevel): PlayState = copy(spentSlots = spentSlots + (level to spentSlot(level) + 1))
 
-    fun restoreSlot(level: Int): PlayState {
+    fun restoreSlot(level: SpellLevel): PlayState {
         val remaining = spentSlot(level) - 1
         return copy(spentSlots = if (remaining > 0) spentSlots + (level to remaining) else spentSlots - level)
     }

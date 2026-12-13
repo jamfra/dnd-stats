@@ -25,6 +25,7 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -39,6 +40,7 @@ import com.dndstats.domain.removeFeature
 import com.dndstats.domain.removeItem
 import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
+import com.dndstats.domain.slotsOf
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spendUse
 import com.dndstats.domain.spent
@@ -345,14 +347,14 @@ abstract class CharacterStoreContractTest {
     fun `spent spell slots round trip and survive updates`() {
         val store = createStore()
         val bard = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.BARD, Level(3)))
-        val spent = bard.spendSlot(1).spent().spendSlot(2).spent()
+        val spent = bard.spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(2)).spent()
         val id = store.save(spent)
 
-        assertEquals(mapOf(1 to 1, 2 to 1), assertNotNull(store.get(id)).playState.spentSlots)
+        assertEquals(slotsOf(1 to 1, 2 to 1), assertNotNull(store.get(id)).playState.spentSlots)
         assertEquals(spent, store.getAll().single().character)
 
-        store.update(id, spent.restoreSlot(2))
-        assertEquals(mapOf(1 to 1), assertNotNull(store.get(id)).playState.spentSlots)
+        store.update(id, spent.restoreSlot(SpellLevel(2)))
+        assertEquals(slotsOf(1 to 1), assertNotNull(store.get(id)).playState.spentSlots)
     }
 
     @Test

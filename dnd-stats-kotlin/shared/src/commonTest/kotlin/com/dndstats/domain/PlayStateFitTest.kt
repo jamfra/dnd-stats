@@ -25,7 +25,7 @@ class PlayStateFitTest {
     @Test
     fun `play state that already fits is unchanged`() {
         val state =
-            PlayState(damageTaken = 2, spentUses = mapOf(surge.id to 1), spentSlots = mapOf(1 to 1), spentHitDice = 1)
+            PlayState(damageTaken = 2, spentUses = mapOf(surge.id to 1), spentSlots = slotsOf(1 to 1), spentHitDice = 1)
 
         assertEquals(state, state.fittedTo(wizard, listOf(surge), emptyList()))
     }
@@ -37,7 +37,7 @@ class PlayStateFitTest {
             damageTaken = 50,
             spentUses = mapOf(surge.id to 3),
             combat = Combat(feetMoved = Feet(30)),
-            spentSlots = mapOf(1 to 4, 2 to 2),
+            spentSlots = slotsOf(1 to 4, 2 to 2),
             spentHitDice = 3,
         )
 
@@ -46,7 +46,7 @@ class PlayStateFitTest {
         assertEquals(maxHitPoints(level1), fitted.damageTaken)
         assertEquals(mapOf(surge.id to 2), fitted.spentUses)
         assertEquals(Feet(20), fitted.combat?.feetMoved)
-        assertEquals(mapOf(1 to 2), fitted.spentSlots)
+        assertEquals(slotsOf(1 to 2), fitted.spentSlots)
         assertEquals(1, fitted.spentHitDice)
     }
 

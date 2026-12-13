@@ -22,6 +22,7 @@ import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -88,7 +89,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
             combat = combat(),
             spentHitDice = spent_hit_dice.toInt(),
             session = session.toInt(),
-            spentSlots = children.spentSlots.associate { it.slot_level.toInt() to it.spent.toInt() },
+            spentSlots = children.spentSlots.associate { SpellLevel(it.slot_level.toInt()) to it.spent.toInt() },
             spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },
             itemCounts = children.items.filter { it.count > 0 }.associate { Uuid.parse(it.id) to it.count.toInt() },
         ),

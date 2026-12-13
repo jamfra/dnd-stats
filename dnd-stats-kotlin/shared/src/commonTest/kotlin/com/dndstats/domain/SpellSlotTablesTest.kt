@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 class SpellSlotTablesTest {
 
-    private fun slots(type: CasterType, level: Int) = SpellSlotTables.slots(type, Level(level))
+    private fun slots(type: CasterType, level: Int) = SpellSlotTables.slots(type, Level(level)).mapKeys { it.key.value }
 
     @Test
     fun `full casters follow the standard table`() {

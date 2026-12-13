@@ -1,6 +1,6 @@
 package com.dndstats.domain
 
-data class SlotLevel(val level: Int, val max: Int, val remaining: Int)
+data class SlotLevel(val level: SpellLevel, val max: Int, val remaining: Int)
 
 data class Spellcasting(
     val ability: ScoreName,
@@ -12,7 +12,7 @@ data class Spellcasting(
 
 private const val SAVE_DC_BASE = 8
 
-fun Character.maxSlots(): Map<Int, Int> = maxSlots(details)
+fun Character.maxSlots(): Map<SpellLevel, Int> = maxSlots(details)
 
 fun Character.spellcasting(): Spellcasting? {
     val characterClass = details.characterClass
@@ -36,12 +36,12 @@ sealed interface SlotSpend {
     data object NoneLeft : SlotSpend
 }
 
-fun Character.spendSlot(level: Int): SlotSpend {
+fun Character.spendSlot(level: SpellLevel): SlotSpend {
     val max = maxSlots()[level] ?: return SlotSpend.NoSuchLevel
     return if (playState.spentSlot(level) < max) SlotSpend.Spent(withPlayState(playState.spendSlot(level))) else SlotSpend.NoneLeft
 }
 
-fun Character.restoreSlot(level: Int): Character = withPlayState(playState.restoreSlot(level))
+fun Character.restoreSlot(level: SpellLevel): Character = withPlayState(playState.restoreSlot(level))
 
-internal fun maxSlots(details: CharacterDetails): Map<Int, Int> =
+internal fun maxSlots(details: CharacterDetails): Map<SpellLevel, Int> =
     SpellSlotTables.slots(details.characterClass.casterType, details.level)

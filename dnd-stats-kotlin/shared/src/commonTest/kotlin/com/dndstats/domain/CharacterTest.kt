@@ -370,7 +370,13 @@ class CharacterTest {
     @Test
     fun `spell save DC and attack use the class's casting ability`() {
         assertEquals(
-            Spellcasting(ScoreName.CHARISMA, 15, 7, false, listOf(SlotLevel(1, 4, 4), SlotLevel(2, 3, 3), SlotLevel(3, 2, 2))),
+            Spellcasting(
+                ScoreName.CHARISMA,
+                15,
+                7,
+                false,
+                listOf(SlotLevel(SpellLevel(1), 4, 4), SlotLevel(SpellLevel(2), 3, 3), SlotLevel(SpellLevel(3), 2, 2)),
+            ),
             caster(CharacterClass.BARD).spellcasting()
         )
         assertEquals(13, caster(CharacterClass.CLERIC).spellcasting()?.saveDc)
@@ -391,29 +397,30 @@ class CharacterTest {
     @Test
     fun `spending stops at 0 slots and restoring stops at max`() {
         val bard = caster(CharacterClass.BARD, level = 3)
-        val spent = bard.spendSlot(2).spent().spendSlot(2).spent()
+        val spent = bard.spendSlot(SpellLevel(2)).spent().spendSlot(SpellLevel(2)).spent()
 
-        assertEquals(SlotSpend.NoneLeft, spent.spendSlot(2))
-        assertEquals(SlotSpend.NoSuchLevel, bard.spendSlot(4))
-        assertEquals(0, spent.spellcasting()?.slots?.first { it.level == 2 }?.remaining)
-        assertEquals(emptyMap(), spent.restoreSlot(2).restoreSlot(2).restoreSlot(2).playState.spentSlots)
+        assertEquals(SlotSpend.NoneLeft, spent.spendSlot(SpellLevel(2)))
+        assertEquals(SlotSpend.NoSuchLevel, bard.spendSlot(SpellLevel(4)))
+        assertEquals(0, spent.spellcasting()?.slots?.first { it.level == SpellLevel(2) }?.remaining)
+        val restored = spent.restoreSlot(SpellLevel(2)).restoreSlot(SpellLevel(2)).restoreSlot(SpellLevel(2))
+        assertEquals(emptyMap(), restored.playState.spentSlots)
     }
 
     @Test
     fun `spent slots are clamped when the character levels down`() {
         val bard = caster(CharacterClass.BARD, level = 3)
-        val spent = bard.spendSlot(1).spent().spendSlot(2).spent()
-            .spendSlot(1).spent().spendSlot(1).spent().spendSlot(1).spent()
+        val spent = bard.spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(2)).spent()
+            .spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(1)).spent()
 
         val levelOne = spent.withDetails(spent.details.copy(level = Level(1)))
 
-        assertEquals(mapOf(1 to 2), levelOne.playState.spentSlots)
+        assertEquals(slotsOf(1 to 2), levelOne.playState.spentSlots)
     }
 
     @Test
     fun `spent slots must fit the character's slots`() {
         assertFailsWith<IllegalArgumentException> {
-            caster(CharacterClass.FIGHTER).withPlayState(PlayState(spentSlots = mapOf(1 to 1)))
+            caster(CharacterClass.FIGHTER).withPlayState(PlayState(spentSlots = slotsOf(1 to 1)))
         }
     }
 }

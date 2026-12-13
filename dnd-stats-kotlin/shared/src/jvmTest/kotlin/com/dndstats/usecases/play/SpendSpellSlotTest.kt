@@ -6,6 +6,8 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.SpellLevel
+import com.dndstats.domain.slotsOf
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spent
 import com.dndstats.usecases.capturingUpdates
@@ -31,12 +33,12 @@ class SpendSpellSlotTest {
         val saved = store.capturingUpdates(id, wizard)
 
         assertEquals(SpendSpellSlot.Output.Spent, spendSpellSlot.execute(SpendSpellSlot.Input(id, 1)))
-        assertEquals(mapOf(1 to 1), saved().playState.spentSlots)
+        assertEquals(slotsOf(1 to 1), saved().playState.spentSlots)
     }
 
     @Test
     fun `reports no slots left without saving`() {
-        every { store.get(id) } returns wizard.spendSlot(1).spent().spendSlot(1).spent()
+        every { store.get(id) } returns wizard.spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(1)).spent()
 
         assertEquals(SpendSpellSlot.Output.NoSlotsLeft, spendSpellSlot.execute(SpendSpellSlot.Input(id, 1)))
         verify(exactly = 0) { store.record(any(), any(), any()) }

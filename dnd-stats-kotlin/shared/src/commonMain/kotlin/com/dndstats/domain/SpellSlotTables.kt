@@ -47,7 +47,7 @@ object SpellSlotTables {
         listOf(4, 3, 3, 3, 2),
     )
 
-    fun slots(casterType: CasterType, level: Level): Map<Int, Int> = when (casterType) {
+    fun slots(casterType: CasterType, level: Level): Map<SpellLevel, Int> = when (casterType) {
         CasterType.FULL -> FULL_CASTER[level.value - 1].byLevel()
         CasterType.HALF -> HALF_CASTER[level.value - 1].byLevel()
         CasterType.PACT -> mapOf(pactSlotLevel(level) to pactSlotCount(level))
@@ -58,9 +58,9 @@ object SpellSlotTables {
 
     private fun pactSlotCount(level: Level): Int = PACT_SLOT_COUNTS[level.value - 1]
 
-    private fun pactSlotLevel(level: Level): Int = minOf((level.value + 1) / 2, MAX_PACT_SLOT_LEVEL)
+    private fun pactSlotLevel(level: Level): SpellLevel = SpellLevel(minOf((level.value + 1) / 2, MAX_PACT_SLOT_LEVEL))
 
     private const val MAX_PACT_SLOT_LEVEL = 5
 
-    private fun List<Int>.byLevel(): Map<Int, Int> = mapIndexed { index, count -> index + 1 to count }.toMap()
+    private fun List<Int>.byLevel(): Map<SpellLevel, Int> = mapIndexed { index, count -> SpellLevel(index + 1) to count }.toMap()
 }
