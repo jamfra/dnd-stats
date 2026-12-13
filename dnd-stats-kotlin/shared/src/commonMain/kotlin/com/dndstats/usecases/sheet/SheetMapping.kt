@@ -18,7 +18,6 @@ import com.dndstats.domain.spellcasting
 import com.dndstats.domain.temporaryHitPoints
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.RechargeOption
-import com.dndstats.usecases.UsesOption
 import com.dndstats.usecases.combat.toState
 import com.dndstats.usecases.play.activeConditions
 import com.dndstats.usecases.toOption
@@ -87,11 +86,7 @@ internal fun Feature.toSummary(character: Character) = FeatureSummary(
     id = id,
     name = name.value,
     actionCost = actionCost.toOption(),
-    uses = when (uses) {
-        is UsesFormula.Fixed -> UsesOption.FIXED
-        UsesFormula.CharacterLevel -> UsesOption.CHARACTER_LEVEL
-        is UsesFormula.AbilityModifier -> UsesOption.ABILITY_MODIFIER
-    },
+    uses = uses.toOption(),
     fixedUses = (uses as? UsesFormula.Fixed)?.uses ?: 1,
     ability = (uses as? UsesFormula.AbilityModifier)?.ability?.toOption() ?: AbilityOption.CHARISMA,
     recharge = recharge.toOption(),

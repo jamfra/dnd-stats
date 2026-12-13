@@ -14,6 +14,8 @@ sealed interface UsesFormula {
 
         companion object {
             val RANGE = 1..20
+
+            fun parse(uses: Int): Fixed? = if (uses in RANGE) Fixed(uses) else null
         }
     }
 
@@ -35,5 +37,3 @@ data class Feature(
         is UsesFormula.AbilityModifier -> details.abilityScores.get(uses.ability).modifier.coerceAtLeast(1)
     }
 }
-
-enum class UsesKind { FIXED, CHARACTER_LEVEL, ABILITY_MODIFIER }
