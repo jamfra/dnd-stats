@@ -39,7 +39,7 @@ class AddWeaponTest {
         assertEquals(existing, weapons[0])
         val added = weapons[1]
         assertEquals(output.weaponId, added.id)
-        assertEquals("Longsword", added.name)
+        assertEquals("Longsword", added.name.value)
         assertEquals(DamageDice(1, 8), added.damageDice)
         assertEquals(DamageType.SLASHING, added.damageType)
         assertEquals(WeaponAbility.STRENGTH, added.ability)

@@ -4,6 +4,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.withPlayState
@@ -24,7 +25,7 @@ class HealTest {
     private val store = mockStore()
     private val useCase = Heal(store, fixedClock)
     private val id = Uuid.random()
-    private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
+    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
         .withPlayState(PlayState(damageTaken = 4, temporaryHitPoints = 2))
 
     @Test

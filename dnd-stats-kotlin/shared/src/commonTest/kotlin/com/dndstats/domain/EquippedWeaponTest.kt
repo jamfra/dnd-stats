@@ -9,14 +9,14 @@ import kotlin.uuid.Uuid
 class EquippedWeaponTest {
 
     private val scores = AbilityScores(15, 8, 13, 10, 12, 14)
-    private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, scores))
+    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, scores))
 
     private fun weapon(
         name: String = "Longsword",
         ability: WeaponAbility = WeaponAbility.STRENGTH,
         magicBonus: Int = 0,
         proficient: Boolean = true,
-    ) = Weapon(Uuid.random(), name, DamageDice(1, 8), DamageType.SLASHING, ability, magicBonus, proficient)
+    ) = Weapon(Uuid.random(), Name(name), DamageDice(1, 8), DamageType.SLASHING, ability, magicBonus, proficient)
 
     @Test
     fun `nothing is equipped by default`() {

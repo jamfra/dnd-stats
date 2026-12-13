@@ -58,7 +58,7 @@ class UseItem(private val store: CharacterStore, private val clock: Clock = syst
             ItemUse.SlotSpent -> Output.SlotSpent
             is ItemUse.Used -> {
                 val healed = if (item.healing != null) used.character.currentHitPoints() - character.currentHitPoints() else null
-                val played = Played(used.character, PlayEvent.ItemUsed(item.name, healed))
+                val played = Played(used.character, PlayEvent.ItemUsed(item.name.value, healed))
                 if (store.recordPlay(characterId, character, played, clock)) Output.Used else Output.NotFound
             }
         }

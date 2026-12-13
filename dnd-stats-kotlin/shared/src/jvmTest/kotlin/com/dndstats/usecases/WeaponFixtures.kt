@@ -5,6 +5,7 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Name
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.weapons.WeaponInput
@@ -22,7 +23,7 @@ val validWeaponInput = WeaponInput(
 
 fun weaponWithId(id: Uuid, name: String = "Longsword") = Weapon(
     id = id,
-    name = name,
+    name = Name(name),
     damageDice = DamageDice(1, 8),
     damageType = DamageType.SLASHING,
     ability = WeaponAbility.STRENGTH,
@@ -32,7 +33,7 @@ fun weaponWithId(id: Uuid, name: String = "Longsword") = Weapon(
 
 fun characterWith(vararg weapons: Weapon) = Character(
     CharacterDetails(
-        name = "Aria",
+        name = Name("Aria"),
         species = "Elf",
         characterClass = CharacterClass.PALADIN,
         level = 1,

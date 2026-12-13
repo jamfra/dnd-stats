@@ -29,7 +29,7 @@ class ListCharacters(private val store: CharacterStore) {
             val info = character.details
             CharacterSummary(
                 id = stored.id,
-                name = info.name,
+                name = info.name.value,
                 species = info.species,
                 characterClass = info.characterClass.toOption(),
                 level = info.level,

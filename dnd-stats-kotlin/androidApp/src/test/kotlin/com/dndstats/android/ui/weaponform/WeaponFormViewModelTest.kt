@@ -171,7 +171,7 @@ class WeaponFormViewModelTest {
 
         assertTrue(vm.uiState.value.saved)
         val weapon = assertNotNull(store.get(characterId)).weapons.single()
-        assertEquals("Shortbow", weapon.name)
+        assertEquals("Shortbow", weapon.name.value)
         assertEquals("1d6", weapon.damageDice.toString())
         assertEquals(2, weapon.magicBonus)
         assertFalse(weapon.proficient)
@@ -219,7 +219,7 @@ class WeaponFormViewModelTest {
         assertTrue(vm.uiState.value.saved)
         val weapon = assertNotNull(store.get(characterId)).weapons.single()
         assertEquals(weaponId, weapon.id)
-        assertEquals("Greatsword", weapon.name)
+        assertEquals("Greatsword", weapon.name.value)
         assertEquals("2d6", weapon.damageDice.toString())
     }
 

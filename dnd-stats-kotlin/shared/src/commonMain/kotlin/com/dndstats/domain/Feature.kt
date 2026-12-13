@@ -24,23 +24,15 @@ sealed interface UsesFormula {
 
 data class Feature(
     val id: Uuid,
-    val name: String,
+    val name: Name,
     val actionCost: ActionCost,
     val uses: UsesFormula,
     val recharge: Recharge,
 ) {
-    init {
-        require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid feature name: $name" }
-    }
-
     fun maxUses(details: CharacterDetails): Int = when (uses) {
         is UsesFormula.Fixed -> uses.uses
         UsesFormula.CharacterLevel -> details.level
         is UsesFormula.AbilityModifier -> details.abilityScores.get(uses.ability).modifier.coerceAtLeast(1)
-    }
-
-    companion object {
-        const val MAX_NAME_LENGTH = 50
     }
 }
 

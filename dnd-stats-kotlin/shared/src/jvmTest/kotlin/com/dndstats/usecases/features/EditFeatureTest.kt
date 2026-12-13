@@ -28,7 +28,7 @@ class EditFeatureTest {
         val output = editFeature.execute(EditFeature.Input(id, actionSurge.id, actionSurgeInput.copy(name = "Surge", fixedUses = 1)))
 
         assertEquals(EditFeature.Output.Edited, output)
-        assertEquals("Surge", saved().features.single().name)
+        assertEquals("Surge", saved().features.single().name.value)
         assertEquals(UsesFormula.Fixed(1), saved().features.single().uses)
         assertEquals(1, saved().playState.spent(actionSurge.id))
     }

@@ -9,6 +9,7 @@ import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
 import com.dndstats.domain.LogEntry
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
@@ -20,7 +21,7 @@ import io.mockk.slot
 import kotlin.uuid.Uuid
 
 val ariaForPlay =
-    Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
+    Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14)))
 
 class Saved(private val character: CapturingSlot<Character>, private val entry: CapturingSlot<LogEntry>) {
     operator fun invoke(): Character = character.captured
@@ -52,7 +53,7 @@ val actionSurgeInput =
 
 val actionSurge = Feature(
     Uuid.parse("00000000-0000-0000-0000-0000000000a5"),
-    "Action Surge",
+    Name("Action Surge"),
     ActionCost.FREE,
     UsesFormula.Fixed(2),
     Recharge.SHORT_REST,
@@ -62,7 +63,7 @@ val potionInput = ItemInput("Potion of healing", 2, ActionCostOption.ACTION, 2, 
 
 val potion = Item(
     Uuid.parse("00000000-0000-0000-0000-0000000000b1"),
-    "Potion of healing",
+    Name("Potion of healing"),
     ActionCost.ACTION,
     Healing(2, 4, 2),
 )

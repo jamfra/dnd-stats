@@ -2,6 +2,7 @@ package com.dndstats.usecases.items
 
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addItem
@@ -41,7 +42,7 @@ class UseItemTest {
 
     @Test
     fun `using an item without healing just counts it down`() {
-        val torch = Item(Uuid.random(), "Torch", com.dndstats.domain.ActionCost.ACTION)
+        val torch = Item(Uuid.random(), Name("Torch"), com.dndstats.domain.ActionCost.ACTION)
         val saved = store.capturingUpdates(id, ariaForPlay.addItem(torch, count = 3))
 
         assertEquals(UseItem.Output.Used, useItem.execute(UseItem.Input(id, torch.id)))

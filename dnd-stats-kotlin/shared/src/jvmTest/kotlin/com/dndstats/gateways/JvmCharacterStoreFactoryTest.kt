@@ -3,6 +3,7 @@ package com.dndstats.gateways
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.currentHitPoints
 import org.junit.jupiter.api.io.TempDir
@@ -20,7 +21,7 @@ class JvmCharacterStoreFactoryTest {
     lateinit var tempDir: File
 
     private val character =
-        Character(CharacterDetails(name = "Bob", species = "Human", characterClass = CharacterClass.FIGHTER, level = 3))
+        Character(CharacterDetails(name = Name("Bob"), species = "Human", characterClass = CharacterClass.FIGHTER, level = 3))
 
     @Test
     fun `creates the database file and schema when none exists`() {

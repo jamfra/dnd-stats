@@ -15,6 +15,7 @@ import com.dndstats.domain.Healing
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
 import com.dndstats.domain.LogEntry
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
@@ -53,7 +54,7 @@ abstract class CharacterStoreContractTest {
 
     private fun createCharacter(name: String) = Character(
         CharacterDetails(
-            name = name,
+            name = Name(name),
             species = "Human",
             characterClass = CharacterClass.PALADIN,
             level = 1,
@@ -76,11 +77,11 @@ abstract class CharacterStoreContractTest {
         val all = store.getAll()
         assertEquals(3, all.size)
         assertEquals(id1, all[0].id)
-        assertEquals("Aria", all[0].character.details.name)
+        assertEquals("Aria", all[0].character.details.name.value)
         assertEquals(id2, all[1].id)
-        assertEquals("Borin", all[1].character.details.name)
+        assertEquals("Borin", all[1].character.details.name.value)
         assertEquals(id3, all[2].id)
-        assertEquals("Cass", all[2].character.details.name)
+        assertEquals("Cass", all[2].character.details.name.value)
     }
 
     @Test
@@ -110,7 +111,7 @@ abstract class CharacterStoreContractTest {
         val result = store.update(id, updatedCharacter)
 
         assertTrue(result)
-        assertEquals("Aria the Great", assertNotNull(store.get(id)).details.name)
+        assertEquals("Aria the Great", assertNotNull(store.get(id)).details.name.value)
     }
 
     @Test
@@ -126,7 +127,7 @@ abstract class CharacterStoreContractTest {
         val store = createStore()
         val character = Character(
             CharacterDetails(
-                name = "Aria",
+                name = Name("Aria"),
                 species = "Elf",
                 characterClass = CharacterClass.WIZARD,
                 level = 7,
@@ -163,7 +164,7 @@ abstract class CharacterStoreContractTest {
         val id = store.save(createCharacter("Aria"))
         val updated = Character(
             CharacterDetails(
-                name = "Aria",
+                name = Name("Aria"),
                 species = "Human",
                 characterClass = CharacterClass.PALADIN,
                 level = 5,
@@ -179,7 +180,7 @@ abstract class CharacterStoreContractTest {
 
     private fun weapon(name: String, proficient: Boolean = true) = Weapon(
         id = Uuid.random(),
-        name = name,
+        name = Name(name),
         damageDice = DamageDice(2, 6),
         damageType = DamageType.PIERCING,
         ability = WeaponAbility.DEXTERITY,
@@ -207,9 +208,9 @@ abstract class CharacterStoreContractTest {
         val character = createCharacter("Aria").addWeapon(bow).addWeapon(dagger)
         val id = store.save(character)
 
-        store.update(id, character.removeWeapon(bow.id).replaceWeapon(dagger.copy(name = "Stiletto")))
+        store.update(id, character.removeWeapon(bow.id).replaceWeapon(dagger.copy(name = Name("Stiletto"))))
 
-        assertEquals(listOf(dagger.copy(name = "Stiletto")), assertNotNull(store.get(id)).weapons)
+        assertEquals(listOf(dagger.copy(name = Name("Stiletto"))), assertNotNull(store.get(id)).weapons)
     }
 
     @Test
@@ -284,15 +285,16 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `features and spent uses round trip and survive updates`() {
         val store = createStore()
-        val surge = Feature(Uuid.random(), "Action Surge", ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
+        val surge =
+            Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
         val inspiration = Feature(
             Uuid.random(),
-            "Bardic Inspiration",
+            Name("Bardic Inspiration"),
             ActionCost.BONUS_ACTION,
             UsesFormula.AbilityModifier(ScoreName.CHARISMA),
             Recharge.LONG_REST,
         )
-        val ki = Feature(Uuid.random(), "Ki", ActionCost.ACTION, UsesFormula.CharacterLevel, Recharge.SHORT_REST)
+        val ki = Feature(Uuid.random(), Name("Ki"), ActionCost.ACTION, UsesFormula.CharacterLevel, Recharge.SHORT_REST)
         val character =
             checkNotNull(createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).spendUse(surge))
         val id = store.save(character)
@@ -320,7 +322,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `spent spell slots round trip and survive updates`() {
         val store = createStore()
-        val bard = Character(CharacterDetails("Aria", "Human", CharacterClass.BARD, 3))
+        val bard = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.BARD, 3))
         val spent = checkNotNull(checkNotNull(bard.spendSlot(1)).spendSlot(2))
         val id = store.save(spent)
 
@@ -334,8 +336,8 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `items round trip and survive updates`() {
         val store = createStore()
-        val potion = Item(Uuid.random(), "Potion of healing", ActionCost.ACTION, Healing(2, 4, 2))
-        val rope = Item(Uuid.random(), "Rope")
+        val potion = Item(Uuid.random(), Name("Potion of healing"), ActionCost.ACTION, Healing(2, 4, 2))
+        val rope = Item(Uuid.random(), Name("Rope"))
         val packed = createCharacter("Aria").addItem(potion, count = 2).addItem(rope, count = 1)
         val id = store.save(packed)
 
@@ -372,7 +374,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `recording saves the character and appends the entry together`() {
         val store = createStore()
-        val aria = createCharacter("Aria").addItem(Item(Uuid.random(), "Rope"), count = 2).startCombat()
+        val aria = createCharacter("Aria").addItem(Item(Uuid.random(), Name("Rope")), count = 2).startCombat()
         val id = store.save(aria)
         val hurt = aria.takeDamage(HitPointAmount(3)).addCondition(Condition.PRONE).startConcentrating(Concentration("Bless"))
         val damage = entry(PlayEvent.Damage(3), aria, hurt)
@@ -464,11 +466,11 @@ abstract class CharacterStoreContractTest {
 
         val result = store.atomically {
             val character = assertNotNull(store.get(id))
-            store.update(id, character.withDetails(character.details.copy(name = "Aria the Bold")))
+            store.update(id, character.withDetails(character.details.copy(name = Name("Aria the Bold"))))
         }
 
         assertTrue(result)
-        assertEquals("Aria the Bold", assertNotNull(store.get(id)).details.name)
+        assertEquals("Aria the Bold", assertNotNull(store.get(id)).details.name.value)
     }
 
     @Test
@@ -477,7 +479,7 @@ abstract class CharacterStoreContractTest {
 
         val id = store.atomically { store.atomically { store.save(createCharacter("Aria")) } }
 
-        assertEquals("Aria", assertNotNull(store.get(id)).details.name)
+        assertEquals("Aria", assertNotNull(store.get(id)).details.name.value)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.dndstats.usecases.weapons
 
+import com.dndstats.domain.NameError
 import com.dndstats.domain.WeaponError
 
 sealed interface WeaponInputError {
@@ -19,8 +20,8 @@ sealed interface WeaponInputError {
 }
 
 internal fun WeaponError.toInputError(): WeaponInputError = when (this) {
-    WeaponError.NameRequired -> WeaponInputError.NameRequired
-    is WeaponError.NameTooLong -> WeaponInputError.NameTooLong(max)
+    NameError.Required -> WeaponInputError.NameRequired
+    is NameError.TooLong -> WeaponInputError.NameTooLong(max)
     is WeaponError.DiceCountOutOfRange -> WeaponInputError.DiceCountOutOfRange(range)
     is WeaponError.UnsupportedDieSize -> WeaponInputError.UnsupportedDieSize(allowed)
     WeaponError.UnknownDamageType -> WeaponInputError.UnknownDamageType

@@ -9,7 +9,7 @@ import kotlin.uuid.Uuid
 
 class CombatTest {
 
-    private val fighter = Character(CharacterDetails("Brakka", "Dwarf", CharacterClass.FIGHTER, 5, speed = 25))
+    private val fighter = Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5, speed = 25))
 
     private fun inCombat() = fighter.startCombat()
 
@@ -82,7 +82,7 @@ class CombatTest {
     @Test
     fun `combat survives adding features`() {
         val feature =
-            Feature(Uuid.random(), "Second Wind", ActionCost.BONUS_ACTION, UsesFormula.Fixed(1), Recharge.SHORT_REST)
+            Feature(Uuid.random(), Name("Second Wind"), ActionCost.BONUS_ACTION, UsesFormula.Fixed(1), Recharge.SHORT_REST)
         assertEquals(Combat(), inCombat().addFeature(feature).playState.combat)
     }
 }

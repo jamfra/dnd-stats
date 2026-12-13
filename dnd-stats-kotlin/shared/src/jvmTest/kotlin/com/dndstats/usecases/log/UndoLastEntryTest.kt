@@ -2,6 +2,7 @@ package com.dndstats.usecases.log
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.HitPointAmount
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.longRest
 import com.dndstats.domain.takeDamage
@@ -62,7 +63,7 @@ class UndoLastEntryTest {
         every { store.log(id) } returns listOf(first.copy(snapshot = null))
         assertEquals(UndoLastEntry.Output.NothingToUndo, undoLastEntry.execute(UndoLastEntry.Input(id)))
 
-        every { store.get(id) } returns once.withDetails(once.details.copy(name = "Ari"))
+        every { store.get(id) } returns once.withDetails(once.details.copy(name = Name("Ari")))
         every { store.log(id) } returns listOf(first)
         assertEquals(UndoLastEntry.Output.NothingToUndo, undoLastEntry.execute(UndoLastEntry.Input(id)))
 

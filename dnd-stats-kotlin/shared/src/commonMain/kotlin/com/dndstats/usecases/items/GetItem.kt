@@ -21,6 +21,6 @@ class GetItem(private val store: CharacterStore) {
     fun execute(input: Input): Output {
         val character = store.get(input.characterId) ?: return Output.CharacterNotFound
         val item = character.item(input.itemId) ?: return Output.ItemNotFound
-        return Output.Found(item.toSummary(character.itemCount(item)), character.details.name)
+        return Output.Found(item.toSummary(character.itemCount(item)), character.details.name.value)
     }
 }

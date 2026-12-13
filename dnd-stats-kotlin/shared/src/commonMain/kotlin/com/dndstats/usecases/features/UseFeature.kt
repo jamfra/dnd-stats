@@ -41,7 +41,7 @@ class UseFeature(private val store: CharacterStore, private val clock: Clock = s
             Tick.SlotSpent -> return Output.SlotSpent
             is Tick.Ticked -> tick.character
         }
-        val played = Played(ticked, PlayEvent.FeatureUsed(feature.name))
+        val played = Played(ticked, PlayEvent.FeatureUsed(feature.name.value))
         return if (store.recordPlay(characterId, character, played, clock)) Output.Used else Output.NotFound
     }
 }

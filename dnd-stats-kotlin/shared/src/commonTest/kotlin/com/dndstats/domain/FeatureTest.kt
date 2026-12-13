@@ -10,7 +10,7 @@ class FeatureTest {
 
     private val id = Uuid.parse("00000000-0000-0000-0000-0000000000f1")
     private val fighter =
-        Character(CharacterDetails("Brakka", "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(16, 12, 15, 10, 13, 8)))
+        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(16, 12, 15, 10, 13, 8)))
 
     private fun draft(
         name: String = "Action Surge",
@@ -21,17 +21,23 @@ class FeatureTest {
         recharge: Recharge = Recharge.SHORT_REST,
     ) = FeatureDraft(name, actionCost, uses, fixedUses, ability, recharge)
 
-    private fun feature(uses: UsesFormula) = Feature(id, "Feature", ActionCost.ACTION, uses, Recharge.LONG_REST)
+    private fun feature(uses: UsesFormula) = Feature(id, Name("Feature"), ActionCost.ACTION, uses, Recharge.LONG_REST)
 
     @Test
     fun `a valid draft builds a trimmed feature`() {
         assertEquals(
-            Validated.Valid(Feature(id, "Action Surge", ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)),
+            Validated.Valid(Feature(id, Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)),
             draft(name = "  Action Surge ").validate(id),
         )
         assertEquals(
             Validated.Valid(
-                Feature(id, "Inspiration", ActionCost.BONUS_ACTION, UsesFormula.AbilityModifier(ScoreName.CHARISMA), Recharge.LONG_REST)
+                Feature(
+                    id,
+                    Name("Inspiration"),
+                    ActionCost.BONUS_ACTION,
+                    UsesFormula.AbilityModifier(ScoreName.CHARISMA),
+                    Recharge.LONG_REST
+                )
             ),
             draft(
                 name = "Inspiration",
@@ -47,16 +53,16 @@ class FeatureTest {
     @Test
     fun `validation collects every error`() {
         assertEquals(
-            Validated.Invalid(listOf(FeatureError.NameRequired, FeatureError.FixedUsesOutOfRange(1..20))),
+            Validated.Invalid(listOf(NameError.Required, FeatureError.FixedUsesOutOfRange(1..20))),
             draft(name = " ", fixedUses = 0).validate(id),
         )
-        assertEquals(Validated.Invalid(listOf(FeatureError.NameTooLong(50))), draft(name = "x".repeat(51)).validate(id))
+        assertEquals(Validated.Invalid(listOf(NameError.TooLong(50))), draft(name = "x".repeat(51)).validate(id))
     }
 
     @Test
     fun `fixed uses only matter for fixed features`() {
         assertEquals(
-            Validated.Valid(Feature(id, "Rage", ActionCost.FREE, UsesFormula.CharacterLevel, Recharge.SHORT_REST)),
+            Validated.Valid(Feature(id, Name("Rage"), ActionCost.FREE, UsesFormula.CharacterLevel, Recharge.SHORT_REST)),
             draft(name = "Rage", uses = UsesKind.CHARACTER_LEVEL, fixedUses = 0).validate(id),
         )
     }

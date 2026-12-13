@@ -37,7 +37,7 @@ internal fun Character.toSheet(): CharacterSheet {
     }
 
     return CharacterSheet(
-        name = info.name,
+        name = info.name.value,
         species = info.species,
         level = info.level,
         characterClass = info.characterClass.toOption(),
@@ -62,7 +62,7 @@ internal fun Character.toSheet(): CharacterSheet {
 
 internal fun Attack.toWeaponSummary() = WeaponSummary(
     id = weapon.id,
-    name = weapon.name,
+    name = weapon.name.value,
     diceCount = weapon.damageDice.count,
     dieSize = weapon.damageDice.dieSize,
     damageDice = weapon.damageDice.toString(),
@@ -76,7 +76,7 @@ internal fun Attack.toWeaponSummary() = WeaponSummary(
 
 internal fun Attack.toEquippedWeapon() = EquippedWeapon(
     weaponId = weapon.id,
-    name = weapon.name,
+    name = weapon.name.value,
     attackBonus = attackBonus,
     damageDice = weapon.damageDice.toString(),
     damageBonus = damageBonus,
@@ -85,7 +85,7 @@ internal fun Attack.toEquippedWeapon() = EquippedWeapon(
 
 internal fun Feature.toSummary(character: Character) = FeatureSummary(
     id = id,
-    name = name,
+    name = name.value,
     actionCost = actionCost.toOption(),
     uses = when (uses) {
         is UsesFormula.Fixed -> UsesOption.FIXED
@@ -110,7 +110,7 @@ internal fun Spellcasting.toSummary() = SpellcastingSummary(
 
 internal fun Item.toSummary(count: Int) = ItemSummary(
     id = id,
-    name = name,
+    name = name.value,
     count = count,
     actionCost = actionCost?.toOption(),
     healing = healing?.toString(),

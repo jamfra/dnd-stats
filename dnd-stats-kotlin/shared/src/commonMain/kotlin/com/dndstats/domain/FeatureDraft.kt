@@ -3,10 +3,6 @@ package com.dndstats.domain
 import kotlin.uuid.Uuid
 
 sealed interface FeatureError {
-    data object NameRequired : FeatureError
-
-    data class NameTooLong(val max: Int) : FeatureError
-
     data class FixedUsesOutOfRange(val range: IntRange) : FeatureError
 }
 
@@ -19,15 +15,14 @@ data class FeatureDraft(
     val recharge: Recharge,
 ) {
     fun validate(id: Uuid): Validated<Feature, FeatureError> {
-        val trimmedName = name.trim()
+        val validName = Name.of(name)
         val formula = formula()
-        val max = Feature.MAX_NAME_LENGTH
         val errors = buildList {
-            addAll(nameErrors(trimmedName, max, FeatureError.NameRequired, FeatureError.NameTooLong(max)))
+            addAll(validName.errorsOrEmpty())
             if (formula == null) add(FeatureError.FixedUsesOutOfRange(UsesFormula.Fixed.RANGE))
         }
         if (errors.isNotEmpty()) return Validated.Invalid(errors)
-        return Validated.Valid(Feature(id, trimmedName, actionCost, checkNotNull(formula), recharge))
+        return Validated.Valid(Feature(id, checkNotNull(validName.valueOrNull()), actionCost, checkNotNull(formula), recharge))
     }
 
     private fun formula(): UsesFormula? = when (uses) {

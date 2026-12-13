@@ -10,3 +10,7 @@ fun <T, E, F> Validated<T, E>.mapErrors(transform: (E) -> F): Validated<T, F> = 
     is Validated.Valid -> this
     is Validated.Invalid -> Validated.Invalid(errors.map(transform))
 }
+
+fun <E> Validated<*, E>.errorsOrEmpty(): List<E> = (this as? Validated.Invalid)?.errors.orEmpty()
+
+fun <T> Validated<T, *>.valueOrNull(): T? = (this as? Validated.Valid)?.value

@@ -1,7 +1,7 @@
 package com.dndstats.domain
 
 data class CharacterDetails(
-    val name: String,
+    val name: Name,
     val species: String,
     val characterClass: CharacterClass,
     val level: Int,
@@ -10,14 +10,12 @@ data class CharacterDetails(
     val speed: Int = DEFAULT_SPEED,
 ) {
     init {
-        require(name == name.trim()) { "Character name must be trimmed: $name" }
-        val errors = characterNameErrors(name) + speciesErrors(species) + levelErrors(level) +
+        val errors = speciesErrors(species) + levelErrors(level) +
             armourClassOverrideErrors(armourClassOverride) + speedErrors(speed)
         require(errors.isEmpty()) { "Invalid character details: $errors" }
     }
 
     companion object {
-        const val MAX_NAME_LENGTH = 50
         const val MAX_SPECIES_LENGTH = 50
         val LEVEL_RANGE = 1..20
         val ARMOUR_CLASS_OVERRIDE_RANGE = 1..30
@@ -34,11 +32,11 @@ data class CharacterDetails(
             armourClassOverride: Int? = null,
             speed: Int = DEFAULT_SPEED,
         ): Validated<CharacterDetails, CharacterError> {
-            val trimmedName = name.trim()
+            val validName = Name.of(name)
             val trimmedSpecies = species.trim()
             val parsedClass = characterClass
             val errors = buildList {
-                addAll(characterNameErrors(trimmedName))
+                addAll(validName.errorsOrEmpty())
                 addAll(speciesErrors(trimmedSpecies))
                 if (parsedClass == null) add(CharacterError.UnknownClass)
                 addAll(levelErrors(level))
@@ -51,7 +49,7 @@ data class CharacterDetails(
             }
             return Validated.Valid(
                 CharacterDetails(
-                    trimmedName,
+                    checkNotNull(validName.valueOrNull()),
                     trimmedSpecies,
                     parsedClass,
                     level,
@@ -61,9 +59,6 @@ data class CharacterDetails(
                 ),
             )
         }
-
-        private fun characterNameErrors(name: String): List<CharacterError> =
-            nameErrors(name, MAX_NAME_LENGTH, CharacterError.NameRequired, CharacterError.NameTooLong(MAX_NAME_LENGTH))
 
         private fun speciesErrors(species: String): List<CharacterError> =
             if (species.length > MAX_SPECIES_LENGTH) {

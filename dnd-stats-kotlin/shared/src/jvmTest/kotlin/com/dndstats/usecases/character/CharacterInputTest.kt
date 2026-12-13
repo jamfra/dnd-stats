@@ -3,6 +3,7 @@ package com.dndstats.usecases.character
 import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Name
 import com.dndstats.domain.Validated
 import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.validCharacterInput
@@ -22,7 +23,7 @@ class CharacterInputTest {
 
         assertEquals(
             Validated.Valid(
-                CharacterDetails("Aria", "Human", CharacterClass.WIZARD, 1, AbilityScores(1, 2, 3, 4, 5, 6), 17, 25)
+                CharacterDetails(Name("Aria"), "Human", CharacterClass.WIZARD, 1, AbilityScores(1, 2, 3, 4, 5, 6), 17, 25)
             ),
             input.toDetails(),
         )

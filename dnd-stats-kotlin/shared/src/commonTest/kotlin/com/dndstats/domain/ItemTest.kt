@@ -9,13 +9,13 @@ import kotlin.uuid.Uuid
 class ItemTest {
 
     private val id = Uuid.parse("00000000-0000-0000-0000-0000000000b1")
-    private val potion = Item(id, "Potion of healing", ActionCost.ACTION, Healing(2, 4, 2))
-    private val brakka = Character(CharacterDetails("Brakka", "Dwarf", CharacterClass.FIGHTER, 5)).addItem(potion, count = 2)
+    private val potion = Item(id, Name("Potion of healing"), ActionCost.ACTION, Healing(2, 4, 2))
+    private val brakka = Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5)).addItem(potion, count = 2)
 
     @Test
     fun `a valid draft builds a trimmed item, with or without healing`() {
         assertEquals(Validated.Valid(potion), ItemDraft(" Potion of healing ", 2, ActionCost.ACTION, 2, 4, 2).validate(id))
-        assertEquals(Validated.Valid(Item(id, "Rope")), ItemDraft("Rope", 1, null, null, 4, 0).validate(id))
+        assertEquals(Validated.Valid(Item(id, Name("Rope"))), ItemDraft("Rope", 1, null, null, 4, 0).validate(id))
     }
 
     @Test
@@ -23,7 +23,7 @@ class ItemTest {
         assertEquals(
             Validated.Invalid(
                 listOf(
-                    ItemError.NameRequired,
+                    NameError.Required,
                     ItemError.CountOutOfRange(0..999),
                     ItemError.HealingDiceOutOfRange(1..10),
                     ItemError.UnsupportedHealingDie(listOf(4, 6, 8, 10, 12)),
@@ -32,7 +32,7 @@ class ItemTest {
             ),
             ItemDraft(" ", 1000, null, 11, 20, 21).validate(id),
         )
-        assertEquals(Validated.Invalid(listOf(ItemError.NameTooLong(50))), ItemDraft("x".repeat(51), 1, null, null, 4, 0).validate(id))
+        assertEquals(Validated.Invalid(listOf(NameError.TooLong(50))), ItemDraft("x".repeat(51), 1, null, null, 4, 0).validate(id))
     }
 
     @Test
@@ -65,7 +65,7 @@ class ItemTest {
     @Test
     fun `using with none left or without an action cost is an outcome`() {
         assertEquals(ItemUse.NoneLeft, brakka.replaceItem(potion, count = 0).useItem(potion))
-        val rope = Item(Uuid.random(), "Rope")
+        val rope = Item(Uuid.random(), Name("Rope"))
         assertEquals(ItemUse.NotUsable, brakka.addItem(rope, count = 1).useItem(rope))
     }
 
@@ -89,8 +89,8 @@ class ItemTest {
 
     @Test
     fun `items can be replaced and removed`() {
-        val replaced = brakka.replaceItem(potion.copy(name = "Greater healing"), count = 5)
-        assertEquals("Greater healing", replaced.item(id)?.name)
+        val replaced = brakka.replaceItem(potion.copy(name = Name("Greater healing")), count = 5)
+        assertEquals("Greater healing", replaced.item(id)?.name?.value)
         assertEquals(5, replaced.itemCount(potion))
         val removed = brakka.removeItem(id)
         assertEquals(emptyList(), removed.items)

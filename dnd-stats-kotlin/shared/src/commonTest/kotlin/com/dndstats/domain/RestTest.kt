@@ -10,11 +10,11 @@ import kotlin.uuid.Uuid
 class RestTest {
 
     private val fighter =
-        Character(CharacterDetails("Brakka", "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(16, 12, 15, 10, 13, 8)))
+        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5, AbilityScores(16, 12, 15, 10, 13, 8)))
     private val surge =
-        Feature(Uuid.random(), "Action Surge", ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)
+        Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(1), Recharge.SHORT_REST)
     private val indomitable =
-        Feature(Uuid.random(), "Indomitable", ActionCost.FREE, UsesFormula.Fixed(1), Recharge.LONG_REST)
+        Feature(Uuid.random(), Name("Indomitable"), ActionCost.FREE, UsesFormula.Fixed(1), Recharge.LONG_REST)
 
     private fun shortRest(character: Character, vararg rolls: Int) = assertIs<Validated.Valid<Rest>>(
         character.shortRest(rolls.toList())
@@ -40,7 +40,7 @@ class RestTest {
 
     @Test
     fun `a negative constitution never heals below 0 per die`() {
-        val frail = Character(CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 6, 16, 12, 10)))
+        val frail = Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 6, 16, 12, 10)))
             .takeDamage(HitPointAmount(5))
 
         assertEquals(listOf(0, 3), shortRest(frail, 1, 5).summary.hitDieHealing)
@@ -75,9 +75,10 @@ class RestTest {
         assertEquals(true, rest.summary.combatEnded)
 
         val warlock =
-            checkNotNull(Character(CharacterDetails("Vex", "Tiefling", CharacterClass.WARLOCK, 3)).spendSlot(2))
+            checkNotNull(Character(CharacterDetails(Name("Vex"), "Tiefling", CharacterClass.WARLOCK, 3)).spendSlot(2))
         assertEquals(listOf(2), shortRest(warlock).summary.slotsRecovered)
-        val wizard = checkNotNull(Character(CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 3)).spendSlot(1))
+        val wizard =
+            checkNotNull(Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3)).spendSlot(1))
         assertEquals(mapOf(1 to 1), shortRest(wizard).character.playState.spentSlots)
     }
 
@@ -102,7 +103,7 @@ class RestTest {
         val spentFive = shortRest(fighter, 1, 1, 1, 1, 1).character
         assertEquals(2, spentFive.longRest().summary.hitDiceRecovered)
 
-        val level1 = Character(CharacterDetails("Pip", "Halfling", CharacterClass.ROGUE, 1))
+        val level1 = Character(CharacterDetails(Name("Pip"), "Halfling", CharacterClass.ROGUE, 1))
         assertEquals(1, shortRest(level1, 1).character.longRest().summary.hitDiceRecovered)
 
         assertEquals(0, fighter.longRest().summary.hitDiceRecovered)
@@ -111,7 +112,7 @@ class RestTest {
     @Test
     fun `a long rest recovers every spell slot`() {
         val wizard = checkNotNull(
-            Character(CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 3)).spendSlot(1)
+            Character(CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3)).spendSlot(1)
         ).let { checkNotNull(it.spendSlot(2)) }
 
         val rest = wizard.longRest()

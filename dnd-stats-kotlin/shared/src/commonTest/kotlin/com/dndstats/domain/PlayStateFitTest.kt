@@ -7,10 +7,10 @@ import kotlin.uuid.Uuid
 class PlayStateFitTest {
 
     private val wizard =
-        CharacterDetails("Ilse", "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 12, 16, 12, 10))
+        CharacterDetails(Name("Ilse"), "Human", CharacterClass.WIZARD, 3, AbilityScores(8, 14, 12, 16, 12, 10))
     private val surge = Feature(
         Uuid.parse("00000000-0000-0000-0000-0000000000f1"),
-        "Surge",
+        Name("Surge"),
         ActionCost.FREE,
         UsesFormula.Fixed(3),
         Recharge.SHORT_REST
@@ -51,7 +51,7 @@ class PlayStateFitTest {
 
     @Test
     fun `counts of items that are gone are dropped`() {
-        val rope = Item(Uuid.random(), "Rope")
+        val rope = Item(Uuid.random(), Name("Rope"))
         val state = PlayState(itemCounts = mapOf(rope.id to 2, Uuid.random() to 1))
 
         assertEquals(mapOf(rope.id to 2), state.fittedTo(wizard, emptyList(), listOf(rope)).itemCounts)

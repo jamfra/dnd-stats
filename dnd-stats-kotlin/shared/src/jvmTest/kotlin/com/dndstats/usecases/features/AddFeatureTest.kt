@@ -25,7 +25,7 @@ class AddFeatureTest {
 
         val feature = saved().features.single()
         assertEquals(output.featureId, feature.id)
-        assertEquals("Action Surge", feature.name)
+        assertEquals("Action Surge", feature.name.value)
     }
 
     @Test

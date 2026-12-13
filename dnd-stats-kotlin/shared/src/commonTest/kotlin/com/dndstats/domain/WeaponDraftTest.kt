@@ -23,17 +23,17 @@ class WeaponDraftTest {
         ).value
 
         assertEquals(
-            Weapon(id, "Longsword", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 1, true),
+            Weapon(id, Name("Longsword"), DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 1, true),
             weapon
         )
     }
 
     @Test
-    fun `rejects blank name`() = assertEquals(listOf(WeaponError.NameRequired), errorsOf(valid.copy(name = "  ")))
+    fun `rejects blank name`() = assertEquals(listOf(NameError.Required), errorsOf(valid.copy(name = "  ")))
 
     @Test
     fun `rejects name over 50 characters`() = assertEquals(
-        listOf(WeaponError.NameTooLong(50)),
+        listOf(NameError.TooLong(50)),
         errorsOf(valid.copy(name = "a".repeat(51)))
     )
 
@@ -83,7 +83,7 @@ class WeaponDraftTest {
     fun `reports every invalid field in order`() {
         assertEquals(
             listOf(
-                WeaponError.NameRequired,
+                NameError.Required,
                 WeaponError.DiceCountOutOfRange(1..10),
                 WeaponError.UnsupportedDieSize(listOf(4, 6, 8, 10, 12, 20)),
                 WeaponError.UnknownDamageType,
@@ -99,13 +99,7 @@ class WeaponDraftTest {
         assertFailsWith<IllegalArgumentException> { DamageDice(0, 8) }
         assertFailsWith<IllegalArgumentException> { DamageDice(1, 7) }
         assertFailsWith<IllegalArgumentException> {
-            Weapon(id, " ", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 0, true)
-        }
-        assertFailsWith<IllegalArgumentException> {
-            Weapon(id, " Sword", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 0, true)
-        }
-        assertFailsWith<IllegalArgumentException> {
-            Weapon(id, "Sword", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 4, true)
+            Weapon(id, Name("Sword"), DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 4, true)
         }
     }
 }

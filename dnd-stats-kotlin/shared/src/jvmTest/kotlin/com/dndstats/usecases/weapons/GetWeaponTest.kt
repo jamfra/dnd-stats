@@ -25,7 +25,7 @@ class GetWeaponTest {
         val found = output as GetWeapon.Output.Found
         assertEquals("Sword", found.weapon.name)
         assertEquals(sword.id, found.weapon.id)
-        assertEquals(character.details.name, found.characterName)
+        assertEquals(character.details.name.value, found.characterName)
     }
 
     @Test

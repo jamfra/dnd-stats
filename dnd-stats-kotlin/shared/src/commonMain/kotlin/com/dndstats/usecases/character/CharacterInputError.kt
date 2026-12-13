@@ -1,6 +1,7 @@
 package com.dndstats.usecases.character
 
 import com.dndstats.domain.CharacterError
+import com.dndstats.domain.NameError
 
 sealed interface CharacterInputError {
     data object NameRequired : CharacterInputError
@@ -21,8 +22,8 @@ sealed interface CharacterInputError {
 }
 
 internal fun CharacterError.toInputError(): CharacterInputError = when (this) {
-    CharacterError.NameRequired -> CharacterInputError.NameRequired
-    is CharacterError.NameTooLong -> CharacterInputError.NameTooLong(max)
+    NameError.Required -> CharacterInputError.NameRequired
+    is NameError.TooLong -> CharacterInputError.NameTooLong(max)
     is CharacterError.SpeciesTooLong -> CharacterInputError.SpeciesTooLong(max)
     CharacterError.UnknownClass -> CharacterInputError.UnknownClass
     is CharacterError.LevelOutOfRange -> CharacterInputError.LevelOutOfRange(range)

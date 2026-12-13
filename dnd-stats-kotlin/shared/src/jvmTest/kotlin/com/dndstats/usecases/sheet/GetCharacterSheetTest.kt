@@ -9,6 +9,7 @@ import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.Feature
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
@@ -40,7 +41,7 @@ class GetCharacterSheetTest {
     private val store = mockStore()
     private val getCharacterSheet = GetCharacterSheet(store)
     private val mockCharacter = Character(
-        CharacterDetails("test", "human", CharacterClass.PALADIN, 1, AbilityScores.default())
+        CharacterDetails(Name("test"), "human", CharacterClass.PALADIN, 1, AbilityScores.default())
     )
 
     @Test
@@ -106,7 +107,8 @@ class GetCharacterSheetTest {
 
     @Test
     fun `lists features with max and remaining uses`() {
-        val surge = Feature(Uuid.random(), "Action Surge", ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
+        val surge =
+            Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
         every { store.get(any()) } returns checkNotNull(mockCharacter.addFeature(surge).spendUse(surge))
 
         val features = assertIs<GetCharacterSheet.Output.Found>(
@@ -144,7 +146,7 @@ class GetCharacterSheetTest {
     fun `includes armour class override when present`() {
         val characterWithOverride = Character(
             CharacterDetails(
-                "test",
+                Name("test"),
                 "human",
                 CharacterClass.PALADIN,
                 1,

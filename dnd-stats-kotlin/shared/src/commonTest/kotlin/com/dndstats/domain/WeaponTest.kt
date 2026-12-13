@@ -10,7 +10,7 @@ class WeaponTest {
 
     private fun weapon(name: String) = Weapon(
         id = Uuid.random(),
-        name = name,
+        name = Name(name),
         damageDice = DamageDice(1, 8),
         damageType = DamageType.SLASHING,
         ability = WeaponAbility.STRENGTH,
@@ -18,7 +18,7 @@ class WeaponTest {
         proficient = true,
     )
 
-    private val aria = Character(CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1))
+    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1))
 
     @Test
     fun `damage dice displays as count d size`() {
@@ -55,7 +55,7 @@ class WeaponTest {
     fun `replaceWeapon swaps the weapon with the same id in place`() {
         val sword = weapon("Sword")
         val bow = weapon("Bow")
-        val renamed = sword.copy(name = "Flame Tongue", magicBonus = 2)
+        val renamed = sword.copy(name = Name("Flame Tongue"), magicBonus = 2)
 
         val armed = aria.addWeapon(sword).addWeapon(bow).replaceWeapon(renamed)
 
@@ -80,7 +80,7 @@ class WeaponTest {
 
         val edited = aria.addWeapon(
             sword
-        ).withDetails(CharacterDetails("Aria", "Elf", CharacterClass.BARD, 4, AbilityScores.default(), 14))
+        ).withDetails(CharacterDetails(Name("Aria"), "Elf", CharacterClass.BARD, 4, AbilityScores.default(), 14))
 
         assertEquals(listOf(sword), edited.weapons)
         assertEquals(CharacterClass.BARD, edited.details.characterClass)

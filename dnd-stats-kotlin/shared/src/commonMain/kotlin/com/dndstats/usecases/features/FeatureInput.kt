@@ -3,6 +3,7 @@ package com.dndstats.usecases.features
 import com.dndstats.domain.Feature
 import com.dndstats.domain.FeatureDraft
 import com.dndstats.domain.FeatureError
+import com.dndstats.domain.NameError
 import com.dndstats.domain.Validated
 import com.dndstats.domain.mapErrors
 import com.dndstats.usecases.AbilityOption
@@ -35,7 +36,7 @@ sealed interface FeatureInputError {
 }
 
 internal fun FeatureError.toInputError(): FeatureInputError = when (this) {
-    FeatureError.NameRequired -> FeatureInputError.NameRequired
-    is FeatureError.NameTooLong -> FeatureInputError.NameTooLong(max)
+    NameError.Required -> FeatureInputError.NameRequired
+    is NameError.TooLong -> FeatureInputError.NameTooLong(max)
     is FeatureError.FixedUsesOutOfRange -> FeatureInputError.FixedUsesOutOfRange(range)
 }

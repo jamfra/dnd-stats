@@ -44,7 +44,7 @@ class EditWeaponTest {
         val weapons = captured.captured.weapons
         assertEquals(listOf(swordId, bow.id), weapons.map { it.id })
         val edited = weapons[0]
-        assertEquals("Greatsword", edited.name)
+        assertEquals("Greatsword", edited.name.value)
         assertEquals(DamageDice(2, 6), edited.damageDice)
         assertEquals(DamageType.SLASHING, edited.damageType)
         assertEquals(WeaponAbility.DEXTERITY, edited.ability)

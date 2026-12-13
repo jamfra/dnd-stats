@@ -6,6 +6,7 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Name
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.ClassOption
@@ -25,7 +26,7 @@ class EditCharacterTest {
 
     private val longsword = Weapon(
         id = Uuid.random(),
-        name = "Longsword",
+        name = Name("Longsword"),
         damageDice = DamageDice(1, 8),
         damageType = DamageType.SLASHING,
         ability = WeaponAbility.STRENGTH,
@@ -34,7 +35,7 @@ class EditCharacterTest {
     )
 
     private val existing = Character(
-        CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1),
+        CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1),
         weapons = listOf(longsword)
     )
 
@@ -63,7 +64,7 @@ class EditCharacterTest {
         assertEquals(
             Character(
                 CharacterDetails(
-                    "Aria the Valiant",
+                    Name("Aria the Valiant"),
                     "Elf",
                     CharacterClass.PALADIN,
                     5,

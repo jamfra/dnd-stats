@@ -328,7 +328,7 @@ class CharacterFormViewModelTest {
         advanceUntilIdle()
 
         assertNull(viewModel.uiState.value.submittedId)
-        assertEquals("Gandalf", assertNotNull(store.get(id)).details.name)
+        assertEquals("Gandalf", assertNotNull(store.get(id)).details.name.value)
     }
 
     @Test

@@ -13,6 +13,7 @@ import com.dndstats.domain.DamageType
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
+import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
@@ -34,7 +35,7 @@ internal fun Character.toRow(): Character_record {
     return Character_record(
         seq = 0,
         id = "",
-        name = info.name,
+        name = info.name.value,
         species = info.species,
         character_class = info.characterClass.toRecord(),
         level = info.level.toLong(),
@@ -99,7 +100,7 @@ private fun Character_record.combat(): Combat? =
     }
 
 private fun Character_record.toDetails() = CharacterDetails(
-    name = name,
+    name = Name(name),
     species = species,
     characterClass = characterClass(character_class),
     level = level.toInt(),
@@ -119,7 +120,7 @@ internal fun Weapon.toRecord(characterId: String) = Weapon_record(
     seq = 0,
     id = id.toString(),
     character_id = characterId,
-    name = name,
+    name = name.value,
     dice_count = damageDice.count.toLong(),
     die_size = damageDice.dieSize.toLong(),
     damage_type = damageType.name,
@@ -130,7 +131,7 @@ internal fun Weapon.toRecord(characterId: String) = Weapon_record(
 
 private fun Weapon_record.toDomain() = Weapon(
     id = Uuid.parse(id),
-    name = name,
+    name = Name(name),
     damageDice = DamageDice(dice_count.toInt(), die_size.toInt()),
     damageType = DamageType.valueOf(damage_type),
     ability = WeaponAbility.valueOf(ability),
@@ -142,7 +143,7 @@ internal fun Feature.toRecord(characterId: String, spent: Int) = Feature_record(
     seq = 0,
     id = id.toString(),
     character_id = characterId,
-    name = name,
+    name = name.value,
     action_cost = actionCost.name,
     uses_kind = when (uses) {
         is UsesFormula.Fixed -> USES_FIXED
@@ -157,7 +158,7 @@ internal fun Feature.toRecord(characterId: String, spent: Int) = Feature_record(
 
 private fun Feature_record.toDomain() = Feature(
     id = Uuid.parse(id),
-    name = name,
+    name = Name(name),
     actionCost = ActionCost.valueOf(action_cost),
     uses = when (uses_kind) {
         USES_FIXED -> UsesFormula.Fixed(checkNotNull(fixed_uses) { "Fixed feature $id has no uses" }.toInt())
@@ -172,7 +173,7 @@ internal fun Item.toRecord(characterId: String, count: Int) = Item_record(
     seq = 0,
     id = id.toString(),
     character_id = characterId,
-    name = name,
+    name = name.value,
     count = count.toLong(),
     action_cost = actionCost?.name,
     healing_dice_count = healing?.diceCount?.toLong(),
@@ -182,7 +183,7 @@ internal fun Item.toRecord(characterId: String, count: Int) = Item_record(
 
 private fun Item_record.toDomain() = Item(
     id = Uuid.parse(id),
-    name = name,
+    name = Name(name),
     actionCost = action_cost?.let { ActionCost.valueOf(it) },
     healing = healing_dice_count?.let {
         Healing(it.toInt(), checkNotNull(healing_die_size).toInt(), checkNotNull(healing_bonus).toInt())

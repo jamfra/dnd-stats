@@ -4,6 +4,7 @@ import com.dndstats.domain.AbilityScores
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Name
 import com.dndstats.usecases.mockStore
 import com.dndstats.usecases.validCharacterInput
 import io.mockk.every
@@ -29,7 +30,7 @@ class CreateCharacterTest {
 
         assertEquals(
             Character(
-                CharacterDetails("Aria", "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14), 16)
+                CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, 1, AbilityScores(15, 8, 13, 10, 12, 14), 16)
             ),
             captured.captured,
         )

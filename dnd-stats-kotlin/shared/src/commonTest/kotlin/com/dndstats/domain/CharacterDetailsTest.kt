@@ -27,17 +27,17 @@ class CharacterDetailsTest {
         val result = validate(name = "  Aria ", species = " Elf ", armourClassOverride = 16)
 
         assertEquals(
-            CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, AbilityScores.default(), 16),
+            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1, AbilityScores.default(), 16),
             assertIs<Validated.Valid<CharacterDetails>>(result).value,
         )
     }
 
     @Test
-    fun `rejects blank name`() = assertEquals(listOf(CharacterError.NameRequired), errorsOf(validate(name = "   ")))
+    fun `rejects blank name`() = assertEquals(listOf(NameError.Required), errorsOf(validate(name = "   ")))
 
     @Test
     fun `rejects name over 50 characters`() =
-        assertEquals(listOf(CharacterError.NameTooLong(50)), errorsOf(validate(name = "a".repeat(51))))
+        assertEquals(listOf(NameError.TooLong(50)), errorsOf(validate(name = "a".repeat(51))))
 
     @Test
     fun `rejects species over 50 characters`() =
@@ -82,7 +82,7 @@ class CharacterDetailsTest {
 
         assertEquals(
             listOf(
-                CharacterError.NameRequired,
+                NameError.Required,
                 CharacterError.SpeciesTooLong(50),
                 CharacterError.UnknownClass,
                 CharacterError.LevelOutOfRange(1..20),
@@ -95,16 +95,14 @@ class CharacterDetailsTest {
 
     @Test
     fun `cannot be constructed with invalid values`() {
-        assertFailsWith<IllegalArgumentException> { CharacterDetails("", "Elf", CharacterClass.PALADIN, 1) }
-        assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria ", "Elf", CharacterClass.PALADIN, 1) }
-        assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 0) }
+        assertFailsWith<IllegalArgumentException> { CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 0) }
         assertFailsWith<IllegalArgumentException> {
-            CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, armourClassOverride = 31)
+            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1, armourClassOverride = 31)
         }
     }
 
     @Test
-    fun `speed defaults to 30 feet`() = assertEquals(30, CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1).speed)
+    fun `speed defaults to 30 feet`() = assertEquals(30, CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1).speed)
 
     @Test
     fun `speed is a multiple of 5 between 0 and 120`() {
@@ -113,6 +111,8 @@ class CharacterDetailsTest {
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 33)))
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 125)))
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = -5)))
-        assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, speed = 31) }
+        assertFailsWith<IllegalArgumentException> {
+            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, 1, speed = 31)
+        }
     }
 }

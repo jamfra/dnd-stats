@@ -4,6 +4,7 @@ import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
 import com.dndstats.domain.ItemDraft
 import com.dndstats.domain.ItemError
+import com.dndstats.domain.NameError
 import com.dndstats.domain.Validated
 import com.dndstats.domain.mapErrors
 import com.dndstats.usecases.ActionCostOption
@@ -44,8 +45,8 @@ sealed interface ItemInputError {
 }
 
 internal fun ItemError.toInputError(): ItemInputError = when (this) {
-    ItemError.NameRequired -> ItemInputError.NameRequired
-    is ItemError.NameTooLong -> ItemInputError.NameTooLong(max)
+    NameError.Required -> ItemInputError.NameRequired
+    is NameError.TooLong -> ItemInputError.NameTooLong(max)
     is ItemError.CountOutOfRange -> ItemInputError.CountOutOfRange(range)
     is ItemError.HealingDiceOutOfRange -> ItemInputError.HealingDiceOutOfRange(range)
     is ItemError.UnsupportedHealingDie -> ItemInputError.UnsupportedHealingDie(allowed)

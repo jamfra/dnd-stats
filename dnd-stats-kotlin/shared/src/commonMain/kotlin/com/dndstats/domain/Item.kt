@@ -22,25 +22,16 @@ data class Healing(val diceCount: Int, val dieSize: Int, val bonus: Int) {
 
 data class Item(
     val id: Uuid,
-    val name: String,
+    val name: Name,
     val actionCost: ActionCost? = null,
     val healing: Healing? = null,
 ) {
-    init {
-        require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid item name: $name" }
-    }
-
     companion object {
-        const val MAX_NAME_LENGTH = 50
         val COUNT_RANGE = 0..999
     }
 }
 
 sealed interface ItemError {
-    data object NameRequired : ItemError
-
-    data class NameTooLong(val max: Int) : ItemError
-
     data class CountOutOfRange(val range: IntRange) : ItemError
 
     data class HealingDiceOutOfRange(val range: IntRange) : ItemError
@@ -59,16 +50,15 @@ data class ItemDraft(
     val healingBonus: Int,
 ) {
     fun validate(id: Uuid): Validated<Item, ItemError> {
-        val trimmedName = name.trim()
-        val max = Item.MAX_NAME_LENGTH
+        val validName = Name.of(name)
         val errors = buildList {
-            addAll(nameErrors(trimmedName, max, ItemError.NameRequired, ItemError.NameTooLong(max)))
+            addAll(validName.errorsOrEmpty())
             if (count !in Item.COUNT_RANGE) add(ItemError.CountOutOfRange(Item.COUNT_RANGE))
             if (healingDiceCount != null) addAll(healingErrors(healingDiceCount))
         }
         if (errors.isNotEmpty()) return Validated.Invalid(errors)
         val healing = healingDiceCount?.let { Healing(it, healingDieSize, healingBonus) }
-        return Validated.Valid(Item(id, trimmedName, actionCost, healing))
+        return Validated.Valid(Item(id, checkNotNull(validName.valueOrNull()), actionCost, healing))
     }
 
     private fun healingErrors(diceCount: Int): List<ItemError> = buildList {

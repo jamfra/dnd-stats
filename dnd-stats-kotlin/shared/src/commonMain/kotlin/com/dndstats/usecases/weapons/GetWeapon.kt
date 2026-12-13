@@ -20,6 +20,6 @@ class GetWeapon(private val store: CharacterStore) {
     fun execute(input: Input): Output {
         val character = store.get(input.characterId) ?: return Output.CharacterNotFound
         val weapon = character.weapons.firstOrNull { it.id == input.weaponId } ?: return Output.WeaponNotFound
-        return Output.Found(character.attackWith(weapon).toWeaponSummary(), character.details.name)
+        return Output.Found(character.attackWith(weapon).toWeaponSummary(), character.details.name.value)
     }
 }

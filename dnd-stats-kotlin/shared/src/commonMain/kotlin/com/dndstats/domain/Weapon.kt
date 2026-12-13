@@ -26,7 +26,7 @@ data class DamageDice(val count: Int, val dieSize: Int) {
 
 data class Weapon(
     val id: Uuid,
-    val name: String,
+    val name: Name,
     val damageDice: DamageDice,
     val damageType: DamageType,
     val ability: WeaponAbility,
@@ -34,12 +34,10 @@ data class Weapon(
     val proficient: Boolean,
 ) {
     init {
-        require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid weapon name: $name" }
         require(magicBonus in MAGIC_BONUS_RANGE) { "Invalid magic bonus: $magicBonus" }
     }
 
     companion object {
-        const val MAX_NAME_LENGTH = 50
         val MAGIC_BONUS_RANGE = 0..3
     }
 }
@@ -54,12 +52,11 @@ data class WeaponDraft(
     val proficient: Boolean = true,
 ) {
     fun validate(id: Uuid): Validated<Weapon, WeaponError> {
-        val trimmedName = name.trim()
+        val validName = Name.of(name)
         val type = damageType
         val weaponAbility = ability
-        val max = Weapon.MAX_NAME_LENGTH
         val errors = buildList {
-            addAll(nameErrors(trimmedName, max, WeaponError.NameRequired, WeaponError.NameTooLong(max)))
+            addAll(validName.errorsOrEmpty())
             if (diceCount !in DamageDice.COUNT_RANGE) add(WeaponError.DiceCountOutOfRange(DamageDice.COUNT_RANGE))
             if (dieSize !in DamageDice.DIE_SIZES) add(WeaponError.UnsupportedDieSize(DamageDice.DIE_SIZES))
             if (type == null) add(WeaponError.UnknownDamageType)
@@ -68,7 +65,7 @@ data class WeaponDraft(
         }
         if (type == null || weaponAbility == null || errors.isNotEmpty()) return Validated.Invalid(errors)
         return Validated.Valid(
-            Weapon(id, trimmedName, DamageDice(diceCount, dieSize), type, weaponAbility, magicBonus, proficient),
+            Weapon(id, checkNotNull(validName.valueOrNull()), DamageDice(diceCount, dieSize), type, weaponAbility, magicBonus, proficient),
         )
     }
 }
