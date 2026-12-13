@@ -96,6 +96,7 @@ class CharacterDetailsTest {
     @Test
     fun `cannot be constructed with invalid values`() {
         assertFailsWith<IllegalArgumentException> { CharacterDetails("", "Elf", CharacterClass.PALADIN, 1) }
+        assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria ", "Elf", CharacterClass.PALADIN, 1) }
         assertFailsWith<IllegalArgumentException> { CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 0) }
         assertFailsWith<IllegalArgumentException> {
             CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1, armourClassOverride = 31)

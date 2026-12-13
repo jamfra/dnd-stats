@@ -28,7 +28,7 @@ data class Item(
     val healing: Healing? = null,
 ) {
     init {
-        require(name.isNotBlank() && name == name.trim() && name.length <= MAX_NAME_LENGTH) { "Invalid item name: $name" }
+        require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid item name: $name" }
         require(count in COUNT_RANGE) { "Invalid item count: $count" }
     }
 
@@ -62,11 +62,9 @@ data class ItemDraft(
 ) {
     fun validate(id: Uuid): Validated<Item, ItemError> {
         val trimmedName = name.trim()
+        val max = Item.MAX_NAME_LENGTH
         val errors = buildList {
-            when {
-                trimmedName.isEmpty() -> add(ItemError.NameRequired)
-                trimmedName.length > Item.MAX_NAME_LENGTH -> add(ItemError.NameTooLong(Item.MAX_NAME_LENGTH))
-            }
+            addAll(nameErrors(trimmedName, max, ItemError.NameRequired, ItemError.NameTooLong(max)))
             if (count !in Item.COUNT_RANGE) add(ItemError.CountOutOfRange(Item.COUNT_RANGE))
             if (healingDiceCount != null) addAll(healingErrors(healingDiceCount))
         }

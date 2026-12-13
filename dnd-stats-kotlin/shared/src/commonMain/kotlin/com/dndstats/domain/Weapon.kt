@@ -34,7 +34,7 @@ data class Weapon(
     val proficient: Boolean,
 ) {
     init {
-        require(name.isNotBlank() && name.length <= MAX_NAME_LENGTH) { "Invalid weapon name: $name" }
+        require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid weapon name: $name" }
         require(magicBonus in MAGIC_BONUS_RANGE) { "Invalid magic bonus: $magicBonus" }
     }
 
@@ -57,11 +57,9 @@ data class WeaponDraft(
         val trimmedName = name.trim()
         val type = damageType
         val weaponAbility = ability
+        val max = Weapon.MAX_NAME_LENGTH
         val errors = buildList {
-            when {
-                trimmedName.isBlank() -> add(WeaponError.NameRequired)
-                trimmedName.length > Weapon.MAX_NAME_LENGTH -> add(WeaponError.NameTooLong(Weapon.MAX_NAME_LENGTH))
-            }
+            addAll(nameErrors(trimmedName, max, WeaponError.NameRequired, WeaponError.NameTooLong(max)))
             if (diceCount !in DamageDice.COUNT_RANGE) add(WeaponError.DiceCountOutOfRange(DamageDice.COUNT_RANGE))
             if (dieSize !in DamageDice.DIE_SIZES) add(WeaponError.UnsupportedDieSize(DamageDice.DIE_SIZES))
             if (type == null) add(WeaponError.UnknownDamageType)

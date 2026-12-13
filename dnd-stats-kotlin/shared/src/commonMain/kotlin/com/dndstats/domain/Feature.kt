@@ -30,7 +30,7 @@ data class Feature(
     val recharge: Recharge,
 ) {
     init {
-        require(name.isNotBlank() && name == name.trim() && name.length <= MAX_NAME_LENGTH) { "Invalid feature name: $name" }
+        require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid feature name: $name" }
     }
 
     fun maxUses(details: CharacterDetails): Int = when (uses) {

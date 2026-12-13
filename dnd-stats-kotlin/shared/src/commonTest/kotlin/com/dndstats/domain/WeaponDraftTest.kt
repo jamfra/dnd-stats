@@ -102,6 +102,9 @@ class WeaponDraftTest {
             Weapon(id, " ", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 0, true)
         }
         assertFailsWith<IllegalArgumentException> {
+            Weapon(id, " Sword", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 0, true)
+        }
+        assertFailsWith<IllegalArgumentException> {
             Weapon(id, "Sword", DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 4, true)
         }
     }

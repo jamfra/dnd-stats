@@ -21,11 +21,9 @@ data class FeatureDraft(
     fun validate(id: Uuid): Validated<Feature, FeatureError> {
         val trimmedName = name.trim()
         val formula = formula()
+        val max = Feature.MAX_NAME_LENGTH
         val errors = buildList {
-            when {
-                trimmedName.isEmpty() -> add(FeatureError.NameRequired)
-                trimmedName.length > Feature.MAX_NAME_LENGTH -> add(FeatureError.NameTooLong(Feature.MAX_NAME_LENGTH))
-            }
+            addAll(nameErrors(trimmedName, max, FeatureError.NameRequired, FeatureError.NameTooLong(max)))
             if (formula == null) add(FeatureError.FixedUsesOutOfRange(UsesFormula.Fixed.RANGE))
         }
         if (errors.isNotEmpty()) return Validated.Invalid(errors)

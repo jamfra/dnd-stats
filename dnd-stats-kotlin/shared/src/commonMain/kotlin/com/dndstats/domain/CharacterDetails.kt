@@ -10,7 +10,8 @@ data class CharacterDetails(
     val speed: Int = DEFAULT_SPEED,
 ) {
     init {
-        val errors = nameErrors(name) + speciesErrors(species) + levelErrors(level) +
+        require(name == name.trim()) { "Character name must be trimmed: $name" }
+        val errors = characterNameErrors(name) + speciesErrors(species) + levelErrors(level) +
             armourClassOverrideErrors(armourClassOverride) + speedErrors(speed)
         require(errors.isEmpty()) { "Invalid character details: $errors" }
     }
@@ -37,7 +38,7 @@ data class CharacterDetails(
             val trimmedSpecies = species.trim()
             val parsedClass = characterClass
             val errors = buildList {
-                addAll(nameErrors(trimmedName))
+                addAll(characterNameErrors(trimmedName))
                 addAll(speciesErrors(trimmedSpecies))
                 if (parsedClass == null) add(CharacterError.UnknownClass)
                 addAll(levelErrors(level))
@@ -61,11 +62,8 @@ data class CharacterDetails(
             )
         }
 
-        private fun nameErrors(name: String): List<CharacterError> = when {
-            name.isBlank() -> listOf(CharacterError.NameRequired)
-            name.length > MAX_NAME_LENGTH -> listOf(CharacterError.NameTooLong(MAX_NAME_LENGTH))
-            else -> emptyList()
-        }
+        private fun characterNameErrors(name: String): List<CharacterError> =
+            nameErrors(name, MAX_NAME_LENGTH, CharacterError.NameRequired, CharacterError.NameTooLong(MAX_NAME_LENGTH))
 
         private fun speciesErrors(species: String): List<CharacterError> =
             if (species.length > MAX_SPECIES_LENGTH) {
