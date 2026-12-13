@@ -1,6 +1,7 @@
 package com.dndstats.usecases.weapons
 
 import com.dndstats.domain.DamageDice
+import com.dndstats.domain.Name
 import com.dndstats.domain.Validated
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponDraft
@@ -21,6 +22,9 @@ data class WeaponInput(
 ) {
     companion object {
         val AVAILABLE_DIE_SIZES: List<Int> = DamageDice.DIE_SIZES
+        val MAX_NAME_LENGTH: Int = Name.MAX_LENGTH
+        val DICE_COUNT_RANGE: IntRange = DamageDice.COUNT_RANGE
+        val MAGIC_BONUS_RANGE: IntRange = Weapon.MAGIC_BONUS_RANGE
     }
 
     internal fun toWeapon(id: Uuid): Validated<Weapon, WeaponInputError> =

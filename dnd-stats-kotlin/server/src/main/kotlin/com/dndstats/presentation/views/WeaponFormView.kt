@@ -8,12 +8,9 @@ import com.dndstats.usecases.weapons.WeaponInput
 import kotlinx.html.*
 import kotlin.uuid.Uuid
 
-private const val MAX_NAME_LENGTH = 50
-private val DICE_COUNT_RANGE = 1..10
-private val MAGIC_BONUS_RANGE = 0..3
 private val ABILITY_OPTIONS = WeaponAbilityOption.entries.map { it.label() to it.label().take(3).uppercase() }
 private val DAMAGE_TYPES = DamageTypeOption.entries.map { it.label() }
-private val MAGIC_BONUS_OPTIONS = MAGIC_BONUS_RANGE.map { bonus -> "$bonus" to if (bonus == 0) "0" else "+$bonus" }
+private val MAGIC_BONUS_OPTIONS = WeaponInput.MAGIC_BONUS_RANGE.map { bonus -> "$bonus" to if (bonus == 0) "0" else "+$bonus" }
 
 fun HTML.weaponFormPage(
     characterId: Uuid,
@@ -29,7 +26,7 @@ fun HTML.weaponFormPage(
         h1 { +title }
         errorList(errors)
         form(action = action, method = FormMethod.post, classes = "weapon-form") {
-            textField("name", "Name", values.name, MAX_NAME_LENGTH)
+            textField("name", "Name", values.name, WeaponInput.MAX_NAME_LENGTH)
             div(classes = "field-row") {
                 damageDiceField(values)
                 selectField("damageType", "Damage type", DAMAGE_TYPES, values.damageType, "Select a damage type")
@@ -48,8 +45,8 @@ private fun FlowContent.damageDiceField(values: WeaponFormValues) = div(classes 
     div(classes = "dice") {
         numberInput(name = "diceCount") {
             id = "diceCount"
-            min = "${DICE_COUNT_RANGE.first}"
-            max = "${DICE_COUNT_RANGE.last}"
+            min = "${WeaponInput.DICE_COUNT_RANGE.first}"
+            max = "${WeaponInput.DICE_COUNT_RANGE.last}"
             value = values.diceCount
             attributes["aria-label"] = "Number of dice"
         }
