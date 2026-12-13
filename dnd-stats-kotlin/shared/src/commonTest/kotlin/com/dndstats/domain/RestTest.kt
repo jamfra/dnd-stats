@@ -30,7 +30,7 @@ class RestTest {
 
     @Test
     fun `hit dice match the level and class`() {
-        assertEquals(10, fighter.hitDieSize())
+        assertEquals(Die.D10, fighter.hitDie())
         assertEquals(5, fighter.remainingHitDice())
         assertFailsWith<IllegalArgumentException> { fighter.withPlayState(PlayState(spentHitDice = 6)) }
     }

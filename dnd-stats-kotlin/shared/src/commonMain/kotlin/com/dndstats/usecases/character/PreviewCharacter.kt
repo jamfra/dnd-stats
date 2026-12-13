@@ -43,7 +43,7 @@ class PreviewCharacter {
                 null
             },
             proficiencyBonus = level?.let(CharacterRules::proficiencyBonus),
-            hitDie = characterClass?.hitDie,
+            hitDie = characterClass?.hitDie?.sides,
             savingThrowProficiencies = characterClass?.savingThrows?.map { it.toOption() }.orEmpty(),
             errors = (character.toDetails() as? Validated.Invalid)?.errors.orEmpty(),
         )

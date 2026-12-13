@@ -10,8 +10,8 @@ object CharacterRules {
 
     fun armourClass(dexterityModifier: Int): Int = BASE_ARMOUR_CLASS + dexterityModifier
 
-    fun hitPoints(hitDie: Int, level: Int, constitutionModifier: Int): Int {
-        val perLevelAfterFirst = maxOf(MIN_HIT_POINTS_PER_LEVEL, hitDie / 2 + 1 + constitutionModifier)
-        return hitDie + constitutionModifier + perLevelAfterFirst * (level - 1)
+    fun hitPoints(hitDie: Die, level: Int, constitutionModifier: Int): Int {
+        val perLevelAfterFirst = maxOf(MIN_HIT_POINTS_PER_LEVEL, hitDie.sides / 2 + 1 + constitutionModifier)
+        return hitDie.sides + constitutionModifier + perLevelAfterFirst * (level - 1)
     }
 }

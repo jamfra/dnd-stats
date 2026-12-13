@@ -21,7 +21,7 @@ sealed interface RestError {
     data class NotEnoughHitDice(val remaining: Int) : RestError
 }
 
-fun Character.hitDieSize(): Int = details.characterClass.hitDie
+fun Character.hitDie(): Die = details.characterClass.hitDie
 
 fun Character.remainingHitDice(): Int = details.level - playState.spentHitDice
 
@@ -75,7 +75,7 @@ private class Recovery(
 )
 
 private fun Character.shortRestErrors(rolls: List<Int>): List<RestError> {
-    val range = 1..hitDieSize()
+    val range = 1..hitDie().sides
     val rollErrors = rolls.mapIndexedNotNull { index, roll -> if (roll in range) null else RestError.RollOutOfRange(index, range) }
     return when {
         rollErrors.isNotEmpty() -> rollErrors
