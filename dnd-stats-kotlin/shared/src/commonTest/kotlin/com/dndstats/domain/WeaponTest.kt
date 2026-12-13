@@ -11,7 +11,7 @@ class WeaponTest {
     private fun weapon(name: String) = Weapon(
         id = Uuid.random(),
         name = Name(name),
-        damageDice = DamageDice(1, 8),
+        damageDice = Dice(1, Die.D8),
         damageType = DamageType.SLASHING,
         ability = WeaponAbility.STRENGTH,
         magicBonus = 0,
@@ -22,7 +22,7 @@ class WeaponTest {
 
     @Test
     fun `damage dice displays as count d size`() {
-        assertEquals("2d6", DamageDice(2, 6).toString())
+        assertEquals("2d6", Dice(2, Die.D6).toString())
     }
 
     @Test

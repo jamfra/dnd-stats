@@ -1,8 +1,9 @@
 package com.dndstats.usecases.weapons
 
 import com.dndstats.domain.Character
-import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.characterWith
 import com.dndstats.usecases.mockStore
@@ -40,7 +41,7 @@ class AddWeaponTest {
         val added = weapons[1]
         assertEquals(output.weaponId, added.id)
         assertEquals("Longsword", added.name.value)
-        assertEquals(DamageDice(1, 8), added.damageDice)
+        assertEquals(Dice(1, Die.D8), added.damageDice)
         assertEquals(DamageType.SLASHING, added.damageType)
         assertEquals(WeaponAbility.STRENGTH, added.ability)
         assertEquals(1, added.magicBonus)

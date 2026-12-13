@@ -6,6 +6,8 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
@@ -74,7 +76,7 @@ val potion = Item(
     Uuid.parse("00000000-0000-0000-0000-0000000000b1"),
     Name("Potion of healing"),
     ActionCost.ACTION,
-    Healing(2, 4, 2),
+    Healing(Dice(2, Die.D4), 2),
 )
 
 fun logEntry(event: PlayEvent, before: Character, after: Character = before, at: Long = 0) = LogEntry(

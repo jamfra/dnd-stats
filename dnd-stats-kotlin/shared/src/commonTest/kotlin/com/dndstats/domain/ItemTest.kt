@@ -9,7 +9,7 @@ import kotlin.uuid.Uuid
 class ItemTest {
 
     private val id = Uuid.parse("00000000-0000-0000-0000-0000000000b1")
-    private val potion = Item(id, Name("Potion of healing"), ActionCost.ACTION, Healing(2, 4, 2))
+    private val potion = Item(id, Name("Potion of healing"), ActionCost.ACTION, Healing(Dice(2, Die.D4), 2))
     private val brakka = Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, 5)).addItem(potion, count = 2)
 
     @Test
@@ -25,8 +25,8 @@ class ItemTest {
                 listOf(
                     NameError.Required,
                     ItemError.CountOutOfRange(0..999),
-                    ItemError.HealingDiceOutOfRange(1..10),
-                    ItemError.UnsupportedHealingDie(listOf(4, 6, 8, 10, 12)),
+                    DiceError.CountOutOfRange(1..10),
+                    DiceError.UnsupportedDie(Healing.DICE),
                     ItemError.HealingBonusOutOfRange(0..20),
                 ),
             ),
@@ -37,10 +37,10 @@ class ItemTest {
 
     @Test
     fun `the healing average rounds down`() {
-        assertEquals(7, Healing(2, 4, 2).average())
-        assertEquals(3, Healing(1, 6, 0).average())
-        assertEquals("2d4 + 2", Healing(2, 4, 2).toString())
-        assertEquals("1d6", Healing(1, 6, 0).toString())
+        assertEquals(7, Healing(Dice(2, Die.D4), 2).average())
+        assertEquals(3, Healing(Dice(1, Die.D6), 0).average())
+        assertEquals("2d4 + 2", Healing(Dice(2, Die.D4), 2).toString())
+        assertEquals("1d6", Healing(Dice(1, Die.D6), 0).toString())
     }
 
     @Test

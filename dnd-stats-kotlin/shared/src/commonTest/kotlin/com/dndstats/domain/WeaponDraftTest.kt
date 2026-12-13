@@ -23,7 +23,7 @@ class WeaponDraftTest {
         ).value
 
         assertEquals(
-            Weapon(id, Name("Longsword"), DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 1, true),
+            Weapon(id, Name("Longsword"), Dice(1, Die.D8), DamageType.SLASHING, WeaponAbility.STRENGTH, 1, true),
             weapon
         )
     }
@@ -40,7 +40,7 @@ class WeaponDraftTest {
     @Test
     fun `rejects dice count outside 1 to 10`() {
         listOf(0, 11).forEach { count ->
-            assertEquals(listOf(WeaponError.DiceCountOutOfRange(1..10)), errorsOf(valid.copy(diceCount = count)))
+            assertEquals(listOf(DiceError.CountOutOfRange(1..10)), errorsOf(valid.copy(diceCount = count)))
         }
     }
 
@@ -56,7 +56,7 @@ class WeaponDraftTest {
         ).forEach { size -> assertIs<Validated.Valid<Weapon>>(valid.copy(dieSize = size).validate(id)) }
         listOf(1, 3, 7, 100).forEach { size ->
             assertEquals(
-                listOf(WeaponError.UnsupportedDieSize(listOf(4, 6, 8, 10, 12, 20))),
+                listOf(DiceError.UnsupportedDie(Die.entries)),
                 errorsOf(valid.copy(dieSize = size))
             )
         }
@@ -84,8 +84,8 @@ class WeaponDraftTest {
         assertEquals(
             listOf(
                 NameError.Required,
-                WeaponError.DiceCountOutOfRange(1..10),
-                WeaponError.UnsupportedDieSize(listOf(4, 6, 8, 10, 12, 20)),
+                DiceError.CountOutOfRange(1..10),
+                DiceError.UnsupportedDie(Die.entries),
                 WeaponError.UnknownDamageType,
                 WeaponError.UnknownAbility,
                 WeaponError.MagicBonusOutOfRange(0..3),
@@ -96,10 +96,9 @@ class WeaponDraftTest {
 
     @Test
     fun `weapons and dice cannot be constructed with invalid values`() {
-        assertFailsWith<IllegalArgumentException> { DamageDice(0, 8) }
-        assertFailsWith<IllegalArgumentException> { DamageDice(1, 7) }
+        assertFailsWith<IllegalArgumentException> { Dice(0, Die.D8) }
         assertFailsWith<IllegalArgumentException> {
-            Weapon(id, Name("Sword"), DamageDice(1, 8), DamageType.SLASHING, WeaponAbility.STRENGTH, 4, true)
+            Weapon(id, Name("Sword"), Dice(1, Die.D8), DamageType.SLASHING, WeaponAbility.STRENGTH, 4, true)
         }
     }
 }

@@ -17,7 +17,7 @@ class EquippedWeaponTest {
         ability: WeaponAbility = WeaponAbility.STRENGTH,
         magicBonus: Int = 0,
         proficient: Boolean = true,
-    ) = Weapon(Uuid.random(), Name(name), DamageDice(1, 8), DamageType.SLASHING, ability, magicBonus, proficient)
+    ) = Weapon(Uuid.random(), Name(name), Dice(1, Die.D8), DamageType.SLASHING, ability, magicBonus, proficient)
 
     @Test
     fun `nothing is equipped by default`() {

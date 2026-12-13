@@ -1,8 +1,9 @@
 package com.dndstats.usecases.weapons
 
 import com.dndstats.domain.Character
-import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.DamageTypeOption
 import com.dndstats.usecases.WeaponAbilityOption
@@ -45,7 +46,7 @@ class EditWeaponTest {
         assertEquals(listOf(swordId, bow.id), weapons.map { it.id })
         val edited = weapons[0]
         assertEquals("Greatsword", edited.name.value)
-        assertEquals(DamageDice(2, 6), edited.damageDice)
+        assertEquals(Dice(2, Die.D6), edited.damageDice)
         assertEquals(DamageType.SLASHING, edited.damageType)
         assertEquals(WeaponAbility.DEXTERITY, edited.ability)
         assertEquals(3, edited.magicBonus)

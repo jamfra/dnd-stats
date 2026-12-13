@@ -9,8 +9,9 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
-import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
@@ -197,7 +198,7 @@ abstract class CharacterStoreContractTest {
     private fun weapon(name: String, proficient: Boolean = true) = Weapon(
         id = Uuid.random(),
         name = Name(name),
-        damageDice = DamageDice(2, 6),
+        damageDice = Dice(2, Die.D6),
         damageType = DamageType.PIERCING,
         ability = WeaponAbility.DEXTERITY,
         magicBonus = 2,
@@ -352,7 +353,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `items round trip and survive updates`() {
         val store = createStore()
-        val potion = Item(Uuid.random(), Name("Potion of healing"), ActionCost.ACTION, Healing(2, 4, 2))
+        val potion = Item(Uuid.random(), Name("Potion of healing"), ActionCost.ACTION, Healing(Dice(2, Die.D4), 2))
         val rope = Item(Uuid.random(), Name("Rope"))
         val packed = createCharacter("Aria").addItem(potion, count = 2).addItem(rope, count = 1)
         val id = store.save(packed)

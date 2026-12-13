@@ -9,8 +9,9 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Combat
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
-import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.ExhaustionLevel
 import com.dndstats.domain.Feature
 import com.dndstats.domain.Healing
@@ -124,7 +125,7 @@ internal fun Weapon.toRecord(characterId: String) = Weapon_record(
     character_id = characterId,
     name = name.value,
     dice_count = damageDice.count.toLong(),
-    die_size = damageDice.dieSize.toLong(),
+    die_size = damageDice.die.sides.toLong(),
     damage_type = damageType.name,
     ability = ability.name,
     magic_bonus = magicBonus.toLong(),
@@ -134,7 +135,7 @@ internal fun Weapon.toRecord(characterId: String) = Weapon_record(
 private fun Weapon_record.toDomain() = Weapon(
     id = Uuid.parse(id),
     name = Name(name),
-    damageDice = DamageDice(dice_count.toInt(), die_size.toInt()),
+    damageDice = dice(dice_count, die_size),
     damageType = DamageType.valueOf(damage_type),
     ability = WeaponAbility.valueOf(ability),
     magicBonus = magic_bonus.toInt(),
@@ -178,8 +179,8 @@ internal fun Item.toRecord(characterId: String, count: Int) = Item_record(
     name = name.value,
     count = count.toLong(),
     action_cost = actionCost?.name,
-    healing_dice_count = healing?.diceCount?.toLong(),
-    healing_die_size = healing?.dieSize?.toLong(),
+    healing_dice_count = healing?.dice?.count?.toLong(),
+    healing_die_size = healing?.dice?.die?.sides?.toLong(),
     healing_bonus = healing?.bonus?.toLong(),
 )
 
@@ -188,9 +189,12 @@ private fun Item_record.toDomain() = Item(
     name = Name(name),
     actionCost = action_cost?.let { ActionCost.valueOf(it) },
     healing = healing_dice_count?.let {
-        Healing(it.toInt(), checkNotNull(healing_die_size).toInt(), checkNotNull(healing_bonus).toInt())
+        Healing(dice(it, checkNotNull(healing_die_size)), checkNotNull(healing_bonus).toInt())
     },
 )
+
+private fun dice(count: Long, sides: Long) =
+    Dice(count.toInt(), checkNotNull(Die.of(sides.toInt())) { "Unknown die in database: d$sides" })
 
 private fun CharacterClass.toRecord(): String = name.lowercase().replaceFirstChar { it.uppercase() }
 

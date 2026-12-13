@@ -1,5 +1,6 @@
 package com.dndstats.usecases.items
 
+import com.dndstats.domain.DiceError
 import com.dndstats.domain.Healing
 import com.dndstats.domain.Item
 import com.dndstats.domain.ItemDraft
@@ -16,11 +17,11 @@ data class ItemInput(
     val count: Int,
     val actionCost: ActionCostOption? = null,
     val healingDiceCount: Int? = null,
-    val healingDieSize: Int = Healing.DIE_SIZES.first(),
+    val healingDieSize: Int = Healing.DICE.first().sides,
     val healingBonus: Int = 0,
 ) {
     companion object {
-        val AVAILABLE_HEALING_DIE_SIZES: List<Int> = Healing.DIE_SIZES
+        val AVAILABLE_HEALING_DIE_SIZES: List<Int> = Healing.DICE.map { it.sides }
         val COUNT_RANGE: IntRange = Item.COUNT_RANGE
     }
 
@@ -48,7 +49,7 @@ internal fun ItemError.toInputError(): ItemInputError = when (this) {
     NameError.Required -> ItemInputError.NameRequired
     is NameError.TooLong -> ItemInputError.NameTooLong(max)
     is ItemError.CountOutOfRange -> ItemInputError.CountOutOfRange(range)
-    is ItemError.HealingDiceOutOfRange -> ItemInputError.HealingDiceOutOfRange(range)
-    is ItemError.UnsupportedHealingDie -> ItemInputError.UnsupportedHealingDie(allowed)
+    is DiceError.CountOutOfRange -> ItemInputError.HealingDiceOutOfRange(range)
+    is DiceError.UnsupportedDie -> ItemInputError.UnsupportedHealingDie(allowed.map { it.sides })
     is ItemError.HealingBonusOutOfRange -> ItemInputError.HealingBonusOutOfRange(range)
 }

@@ -8,8 +8,9 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Condition
-import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.Feature
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
@@ -43,7 +44,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
     private val longsword = Weapon(
         id = Uuid.random(),
         name = Name("Longsword"),
-        damageDice = DamageDice(1, 8),
+        damageDice = Dice(1, Die.D8),
         damageType = DamageType.SLASHING,
         ability = WeaponAbility.STRENGTH,
         magicBonus = 1,

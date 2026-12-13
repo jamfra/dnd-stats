@@ -3,8 +3,9 @@ package com.dndstats.usecases
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
-import com.dndstats.domain.DamageDice
 import com.dndstats.domain.DamageType
+import com.dndstats.domain.Dice
+import com.dndstats.domain.Die
 import com.dndstats.domain.Name
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -24,7 +25,7 @@ val validWeaponInput = WeaponInput(
 fun weaponWithId(id: Uuid, name: String = "Longsword") = Weapon(
     id = id,
     name = Name(name),
-    damageDice = DamageDice(1, 8),
+    damageDice = Dice(1, Die.D8),
     damageType = DamageType.SLASHING,
     ability = WeaponAbility.STRENGTH,
     magicBonus = 1,
