@@ -2,6 +2,7 @@ package com.dndstats.usecases.play
 
 import com.dndstats.domain.Concentration
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.Timestamp
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock
@@ -57,7 +58,7 @@ class StartConcentratingTest {
         startConcentrating.execute(StartConcentrating.Input(id, "Bless"))
 
         assertEquals(PlayEvent.ConcentrationStarted("Bless"), saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

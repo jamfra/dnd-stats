@@ -2,7 +2,7 @@ package com.dndstats.gateways
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.LogEntry
-import com.dndstats.domain.seals
+import com.dndstats.domain.isSealedBy
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.StoredCharacter
 import kotlin.uuid.Uuid
@@ -54,4 +54,4 @@ class InMemoryCharacterStore : CharacterStore {
     override fun <R> atomically(block: () -> R): R = locked(this, block)
 }
 
-private fun LogEntry.sealedBy(next: LogEntry): LogEntry = if (next.seals(session, buildVersion)) copy(snapshot = null) else this
+private fun LogEntry.sealedBy(next: LogEntry): LogEntry = if (isSealedBy(next)) copy(snapshot = null) else this

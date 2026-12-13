@@ -48,7 +48,7 @@ sealed interface PlayEvent {
 
 data class LogEntry(
     val id: Uuid,
-    val at: Long,
+    val at: Timestamp,
     val round: Int?,
     val event: PlayEvent,
     val snapshot: PlayState?,
@@ -56,8 +56,10 @@ data class LogEntry(
     val buildVersion: Int,
 )
 
-fun LogEntry.seals(session: Int, buildVersion: Int): Boolean =
+fun LogEntry.sealsEntryAt(session: Int, buildVersion: Int): Boolean =
     session < this.session || buildVersion < this.buildVersion
+
+fun LogEntry.isSealedBy(next: LogEntry): Boolean = next.sealsEntryAt(session, buildVersion)
 
 fun List<LogEntry>.undoable(character: Character): LogEntry? = lastOrNull()?.takeIf {
     it.snapshot != null && it.session == character.playState.session && it.buildVersion == character.buildVersion

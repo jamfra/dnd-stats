@@ -9,6 +9,7 @@ import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.Saved
 import com.dndstats.usecases.capturingUpdates
@@ -81,7 +82,7 @@ class GainTemporaryHitPointsTest {
         useCase.execute(GainTemporaryHitPoints.Input(id, 6))
 
         assertEquals(PlayEvent.TemporaryHitPointsGained(6), saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

@@ -2,6 +2,7 @@ package com.dndstats.usecases.rest
 
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.takeDamage
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
@@ -44,7 +45,7 @@ class LongRestTest {
         longRest.execute(LongRest.Input(id))
 
         assertEquals(PlayEvent.LongRested, saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

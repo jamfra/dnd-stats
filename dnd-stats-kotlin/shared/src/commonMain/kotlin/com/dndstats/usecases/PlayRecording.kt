@@ -2,6 +2,7 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.LogEntry
+import com.dndstats.domain.Timestamp
 import kotlin.uuid.Uuid
 
 internal fun CharacterStore.recordPlay(id: Uuid, before: Character, played: Played, clock: Clock): Boolean {
@@ -9,7 +10,7 @@ internal fun CharacterStore.recordPlay(id: Uuid, before: Character, played: Play
     if (after.playState == before.playState) return true
     val entry = LogEntry(
         id = Uuid.random(),
-        at = clock.now(),
+        at = Timestamp(clock.now()),
         round = after.playState.combat?.round,
         event = played.event,
         snapshot = before.playState,

@@ -26,6 +26,7 @@ import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.SpellLevel
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -387,7 +388,7 @@ abstract class CharacterStoreContractTest {
 
     private fun entry(event: PlayEvent, before: Character, after: Character) = LogEntry(
         id = Uuid.random(),
-        at = 1_700_000_000_000,
+        at = Timestamp(1_700_000_000_000),
         round = after.playState.combat?.round,
         event = event,
         snapshot = before.playState,

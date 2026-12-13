@@ -2,6 +2,7 @@ package com.dndstats.usecases.combat
 
 import com.dndstats.domain.Combat
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.changed
 import com.dndstats.domain.startCombat
@@ -53,7 +54,7 @@ class StartTurnTest {
         startTurn.execute(StartTurn.Input(id))
 
         assertEquals(PlayEvent.TurnStarted(2), saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

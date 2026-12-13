@@ -2,6 +2,7 @@ package com.dndstats.usecases.play
 
 import com.dndstats.domain.Condition
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.addCondition
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
@@ -60,7 +61,7 @@ class AddConditionTest {
         addCondition.execute(AddCondition.Input(id, "Poisoned"))
 
         assertEquals(PlayEvent.ConditionAdded("Poisoned"), saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

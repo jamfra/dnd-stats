@@ -7,6 +7,7 @@ import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.SpellLevel
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spent
 import com.dndstats.usecases.capturingUpdates
@@ -65,7 +66,7 @@ class RestoreSpellSlotTest {
         restoreSpellSlot.execute(RestoreSpellSlot.Input(id, 1))
 
         assertEquals(PlayEvent.SlotRestored(1), saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

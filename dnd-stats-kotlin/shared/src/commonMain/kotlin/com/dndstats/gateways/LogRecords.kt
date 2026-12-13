@@ -9,6 +9,7 @@ import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.SpellLevel
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
 import com.dndstats.gateways.db.Log_entry
 import kotlinx.serialization.Serializable
@@ -149,7 +150,7 @@ internal fun snapshot(encoded: String): PlayState {
 
 internal fun Log_entry.toDomain() = LogEntry(
     id = Uuid.parse(id),
-    at = at,
+    at = Timestamp(at),
     round = round?.toInt(),
     event = event(event_kind, event_json),
     snapshot = snapshot_json?.let { snapshot(it) },

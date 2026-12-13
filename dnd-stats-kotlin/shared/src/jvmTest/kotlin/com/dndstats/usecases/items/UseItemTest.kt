@@ -4,6 +4,7 @@ import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Item
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addItem
 import com.dndstats.domain.changed
@@ -89,7 +90,7 @@ class UseItemTest {
         useItem.execute(UseItem.Input(id, potion.id, healAmount = 6))
 
         assertEquals(PlayEvent.ItemUsed("Potion of healing", 6), saved.event)
-        assertEquals(1_700_000_000_000, saved.logEntry.at)
+        assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

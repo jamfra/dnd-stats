@@ -25,8 +25,8 @@ class GetLog(private val store: CharacterStore) {
             Session(
                 number = number,
                 current = number == character.playState.session,
-                endedAt = bySession[number + 1]?.firstOrNull()?.at,
-                lines = bySession.getValue(number).reversed().map { Line(it.id, it.at, it.round, it.event.toLogEvent()) },
+                endedAt = bySession[number + 1]?.firstOrNull()?.at?.epochMillis,
+                lines = bySession.getValue(number).reversed().map { Line(it.id, it.at.epochMillis, it.round, it.event.toLogEvent()) },
             )
         }
         return Output.Found(sessions, entries.undoable(character)?.id)

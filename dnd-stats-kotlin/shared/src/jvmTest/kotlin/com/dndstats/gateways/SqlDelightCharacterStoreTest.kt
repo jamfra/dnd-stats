@@ -17,6 +17,7 @@ import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
@@ -106,7 +107,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         val aria = Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)))
         val id = store.save(aria)
 
-        ALL_EVENTS.forEach { (_, event) -> store.record(id, aria, LogEntry(Uuid.random(), 0, null, event, null, 1, 0)) }
+        ALL_EVENTS.forEach { (_, event) -> store.record(id, aria, LogEntry(Uuid.random(), Timestamp(0), null, event, null, 1, 0)) }
 
         assertEquals(ALL_EVENTS.map { it.second }, store.log(id).map { it.event })
         val rows = DndStatsDatabase(driver).logEntryQueries.selectByCharacter(id.toString()).executeAsList()
@@ -122,7 +123,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         val log = DndStatsDatabase(driver).logEntryQueries
         val aria = Character(CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)))
         val id = store.save(aria)
-        store.record(id, aria, LogEntry(Uuid.random(), 0, null, PlayEvent.CombatStarted, aria.playState, 1, 0))
+        store.record(id, aria, LogEntry(Uuid.random(), Timestamp(0), null, PlayEvent.CombatStarted, aria.playState, 1, 0))
         assertEquals(1, log.count().executeAsOne())
 
         store.delete(id)

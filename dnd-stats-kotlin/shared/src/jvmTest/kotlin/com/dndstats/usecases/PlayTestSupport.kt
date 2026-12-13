@@ -16,6 +16,7 @@ import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
+import com.dndstats.domain.Timestamp
 import com.dndstats.domain.UsesFormula
 import com.dndstats.usecases.features.FeatureInput
 import com.dndstats.usecases.items.ItemInput
@@ -82,7 +83,7 @@ val potion = Item(
 
 fun logEntry(event: PlayEvent, before: Character, after: Character = before, at: Long = 0) = LogEntry(
     id = Uuid.random(),
-    at = at,
+    at = Timestamp(at),
     round = after.playState.combat?.round,
     event = event,
     snapshot = before.playState,
