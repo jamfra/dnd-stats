@@ -50,13 +50,4 @@ data class AbilityScores(
         ScoreName.WISDOM -> wisdom
         ScoreName.CHARISMA -> charisma
     }
-
-    fun addScores(other: AbilityScores) = AbilityScores(
-        strength = strength + other.strength,
-        dexterity = dexterity + other.dexterity,
-        constitution = constitution + other.constitution,
-        intelligence = intelligence + other.intelligence,
-        wisdom = wisdom + other.wisdom,
-        charisma = charisma + other.charisma,
-    )
 }

@@ -8,44 +8,6 @@ import kotlin.test.assertIs
 class AbilityScoresTest {
 
     @Test
-    fun `adds scores together`() {
-        val scores = AbilityScores(
-            AbilityScore(10),
-            AbilityScore(10),
-            AbilityScore(10),
-            AbilityScore(10),
-            AbilityScore(10),
-            AbilityScore(10)
-        )
-        val result = scores.addScores(
-            AbilityScores(AbilityScore(1), AbilityScore(2), AbilityScore(3), AbilityScore(4), AbilityScore(5), AbilityScore(6))
-        )
-        assertEquals(
-            AbilityScores(AbilityScore(11), AbilityScore(12), AbilityScore(13), AbilityScore(14), AbilityScore(15), AbilityScore(16)),
-            result
-        )
-    }
-
-    @Test
-    fun `caps scores at 30`() {
-        val scores = AbilityScores(
-            AbilityScore(30),
-            AbilityScore(30),
-            AbilityScore(30),
-            AbilityScore(30),
-            AbilityScore(30),
-            AbilityScore(30)
-        )
-        val result = scores.addScores(
-            AbilityScores(AbilityScore(1), AbilityScore(1), AbilityScore(1), AbilityScore(1), AbilityScore(1), AbilityScore(1))
-        )
-        assertEquals(
-            AbilityScores(AbilityScore(30), AbilityScore(30), AbilityScore(30), AbilityScore(30), AbilityScore(30), AbilityScore(30)),
-            result
-        )
-    }
-
-    @Test
     fun `returns value and modifier`() {
         val scores = AbilityScores.default()
         assertEquals(AbilityScore(15), scores.get(ScoreName.STRENGTH))

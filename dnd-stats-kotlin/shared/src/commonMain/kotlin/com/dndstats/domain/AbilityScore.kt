@@ -10,8 +10,6 @@ value class AbilityScore(val value: Int) {
 
     val modifier: Int get() = (value - BASE).floorDiv(2)
 
-    operator fun plus(other: AbilityScore): AbilityScore = AbilityScore(minOf(value + other.value, RANGE.last))
-
     override fun toString(): String = value.toString()
 
     companion object {
