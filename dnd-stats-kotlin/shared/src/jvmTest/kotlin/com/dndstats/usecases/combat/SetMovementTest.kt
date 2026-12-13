@@ -32,7 +32,7 @@ class SetMovementTest {
         setMovement.execute(SetMovement.Input(id, 15))
 
         assertEquals(PlayEvent.Moved(0, 15), saved.event)
-        assertEquals(0, saved.logEntry.snapshot?.playState?.combat?.feetMoved)
+        assertEquals(0, saved.logEntry.snapshot?.combat?.feetMoved)
     }
 
     @Test

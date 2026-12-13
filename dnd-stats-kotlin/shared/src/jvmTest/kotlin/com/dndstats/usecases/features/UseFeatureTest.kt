@@ -4,7 +4,6 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addFeature
-import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendUse
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.withSlot
@@ -82,6 +81,6 @@ class UseFeatureTest {
 
         assertEquals(PlayEvent.FeatureUsed("Action Surge"), saved.event)
         assertEquals(1_700_000_000_000, saved.logEntry.at)
-        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
+        assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

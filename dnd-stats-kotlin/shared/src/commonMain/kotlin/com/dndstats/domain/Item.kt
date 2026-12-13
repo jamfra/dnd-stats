@@ -23,13 +23,11 @@ data class Healing(val diceCount: Int, val dieSize: Int, val bonus: Int) {
 data class Item(
     val id: Uuid,
     val name: String,
-    val count: Int,
     val actionCost: ActionCost? = null,
     val healing: Healing? = null,
 ) {
     init {
         require(isValidName(name, MAX_NAME_LENGTH)) { "Invalid item name: $name" }
-        require(count in COUNT_RANGE) { "Invalid item count: $count" }
     }
 
     companion object {
@@ -70,7 +68,7 @@ data class ItemDraft(
         }
         if (errors.isNotEmpty()) return Validated.Invalid(errors)
         val healing = healingDiceCount?.let { Healing(it, healingDieSize, healingBonus) }
-        return Validated.Valid(Item(id, trimmedName, count, actionCost, healing))
+        return Validated.Valid(Item(id, trimmedName, actionCost, healing))
     }
 
     private fun healingErrors(diceCount: Int): List<ItemError> = buildList {

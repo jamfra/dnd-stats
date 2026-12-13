@@ -4,16 +4,22 @@ import kotlin.uuid.Uuid
 
 fun Character.item(id: Uuid): Item? = items.firstOrNull { it.id == id }
 
-fun Character.addItem(item: Item): Character = rebuild(items = items + item)
+fun Character.itemCount(item: Item): Int = playState.itemCount(item.id)
 
-fun Character.replaceItem(item: Item): Character = rebuild(items = items.map { if (it.id == item.id) item else it })
+fun Character.addItem(item: Item, count: Int): Character =
+    rebuild(items = items + item, playState = playState.withItemCount(item.id, count))
+
+fun Character.replaceItem(item: Item, count: Int): Character = rebuild(
+    items = items.map { if (it.id == item.id) item else it },
+    playState = playState.withItemCount(item.id, count),
+)
 
 fun Character.removeItem(id: Uuid): Character = rebuild(items = items.filterNot { it.id == id })
 
 fun Character.adjustItemCount(item: Item, delta: Int): Character =
-    withItem(item.copy(count = (item.count + delta).coerceIn(Item.COUNT_RANGE)))
+    withItemCount(item, (itemCount(item) + delta).coerceIn(Item.COUNT_RANGE))
 
-private fun Character.withItem(item: Item): Character = copy(items = items.map { if (it.id == item.id) item else it })
+private fun Character.withItemCount(item: Item, count: Int): Character = withPlayState(playState.withItemCount(item.id, count))
 
 sealed interface ItemUse {
     data class Used(val character: Character) : ItemUse
@@ -27,12 +33,12 @@ sealed interface ItemUse {
 
 fun Character.useItem(item: Item, healAmount: HitPointAmount? = null): ItemUse {
     val cost = item.actionCost ?: return ItemUse.NotUsable
-    if (item.count == 0) return ItemUse.NoneLeft
+    if (itemCount(item) == 0) return ItemUse.NoneLeft
     val ticked = when (val tick = tick(cost)) {
         Tick.SlotSpent -> return ItemUse.SlotSpent
         is Tick.Ticked -> tick.character
     }
-    val counted = ticked.withItem(item.copy(count = item.count - 1))
+    val counted = ticked.withItemCount(item, itemCount(item) - 1)
     val healing = item.healing?.let { healAmount ?: HitPointAmount(it.average()) }
     return ItemUse.Used(healing?.let { counted.heal(it) } ?: counted)
 }

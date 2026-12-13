@@ -84,6 +84,7 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
             session = session.toInt(),
             spentSlots = children.spentSlots.associate { it.slot_level.toInt() to it.spent.toInt() },
             spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },
+            itemCounts = children.items.filter { it.count > 0 }.associate { Uuid.parse(it.id) to it.count.toInt() },
         ),
     )
 }
@@ -167,7 +168,7 @@ private fun Feature_record.toDomain() = Feature(
     recharge = Recharge.valueOf(recharge),
 )
 
-internal fun Item.toRecord(characterId: String) = Item_record(
+internal fun Item.toRecord(characterId: String, count: Int) = Item_record(
     seq = 0,
     id = id.toString(),
     character_id = characterId,
@@ -182,7 +183,6 @@ internal fun Item.toRecord(characterId: String) = Item_record(
 private fun Item_record.toDomain() = Item(
     id = Uuid.parse(id),
     name = name,
-    count = count.toInt(),
     actionCost = action_cost?.let { ActionCost.valueOf(it) },
     healing = healing_dice_count?.let {
         Healing(it.toInt(), checkNotNull(healing_die_size).toInt(), checkNotNull(healing_bonus).toInt())

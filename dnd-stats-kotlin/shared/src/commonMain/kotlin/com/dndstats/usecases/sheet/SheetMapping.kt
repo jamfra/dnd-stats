@@ -10,6 +10,7 @@ import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.attackWith
 import com.dndstats.domain.currentHitPoints
 import com.dndstats.domain.hitDieSize
+import com.dndstats.domain.itemCount
 import com.dndstats.domain.maxUses
 import com.dndstats.domain.remainingHitDice
 import com.dndstats.domain.remainingUses
@@ -54,7 +55,7 @@ internal fun Character.toSheet(): CharacterSheet {
         features = features.map { it.toSummary(this) },
         combat = playState.combat?.toState(),
         spellcasting = spellcasting()?.toSummary(),
-        items = items.map { it.toSummary() },
+        items = items.map { it.toSummary(itemCount(it)) },
         hitDice = HitDiceSummary(hitDieSize(), info.level, remainingHitDice()),
     )
 }
@@ -107,7 +108,7 @@ internal fun Spellcasting.toSummary() = SpellcastingSummary(
     slots = slots.map { SlotSummary(it.level, it.max, it.remaining) },
 )
 
-internal fun Item.toSummary() = ItemSummary(
+internal fun Item.toSummary(count: Int) = ItemSummary(
     id = id,
     name = name,
     count = count,

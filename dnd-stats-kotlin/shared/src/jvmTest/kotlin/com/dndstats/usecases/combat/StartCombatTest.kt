@@ -2,7 +2,6 @@ package com.dndstats.usecases.combat
 
 import com.dndstats.domain.Combat
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.snapshot
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock
@@ -42,6 +41,6 @@ class StartCombatTest {
 
         assertEquals(PlayEvent.CombatStarted, saved.event)
         assertEquals(1_700_000_000_000, saved.logEntry.at)
-        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
+        assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

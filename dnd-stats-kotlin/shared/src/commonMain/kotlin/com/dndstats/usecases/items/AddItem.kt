@@ -20,9 +20,9 @@ class AddItem(private val store: CharacterStore) {
 
     fun execute(input: Input): Output = when (val item = input.item.toItem(Uuid.random())) {
         is Validated.Invalid -> Output.Invalid(item.errors)
-        is Validated.Valid -> add(input.characterId, item.value)
+        is Validated.Valid -> add(input.characterId, item.value, input.item.count)
     }
 
-    private fun add(characterId: Uuid, item: Item): Output =
-        if (store.change(characterId) { it.addItem(item) }) Output.Added(item.id) else Output.CharacterNotFound
+    private fun add(characterId: Uuid, item: Item, count: Int): Output =
+        if (store.change(characterId) { it.addItem(item, count) }) Output.Added(item.id) else Output.CharacterNotFound
 }

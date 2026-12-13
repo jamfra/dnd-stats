@@ -2,18 +2,17 @@ package com.dndstats.usecases
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.LogEntry
-import com.dndstats.domain.snapshot
 import kotlin.uuid.Uuid
 
 internal fun CharacterStore.recordPlay(id: Uuid, before: Character, played: Played, clock: Clock): Boolean {
     val after = played.character
-    if (after.snapshot() == before.snapshot()) return true
+    if (after.playState == before.playState) return true
     val entry = LogEntry(
         id = Uuid.random(),
         at = clock.now(),
         round = after.playState.combat?.round,
         event = played.event,
-        snapshot = before.snapshot(),
+        snapshot = before.playState,
         session = after.playState.session,
         buildVersion = after.buildVersion,
     )

@@ -1,7 +1,7 @@
 package com.dndstats.usecases.log
 
-import com.dndstats.domain.restore
 import com.dndstats.domain.undoable
+import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.CharacterStore
 import kotlin.uuid.Uuid
 
@@ -21,7 +21,7 @@ class UndoLastEntry(private val store: CharacterStore) {
     private fun attempt(input: Input): Output {
         val character = store.get(input.id) ?: return Output.NotFound
         val entry = store.log(input.id).undoable(character) ?: return Output.NothingToUndo
-        val restored = character.restore(checkNotNull(entry.snapshot))
+        val restored = character.withPlayState(checkNotNull(entry.snapshot))
         return if (store.undo(input.id, restored, entry.id)) Output.Undone(entry.event.toLogEvent()) else Output.NotFound
     }
 }

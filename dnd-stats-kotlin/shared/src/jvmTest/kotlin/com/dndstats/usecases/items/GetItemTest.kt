@@ -17,7 +17,7 @@ class GetItemTest {
 
     @Test
     fun `finds an item and the character's name`() {
-        every { store.get(id) } returns ariaForPlay.addItem(potion)
+        every { store.get(id) } returns ariaForPlay.addItem(potion, count = 2)
 
         val found = getItem.execute(GetItem.Input(id, potion.id)) as GetItem.Output.Found
 

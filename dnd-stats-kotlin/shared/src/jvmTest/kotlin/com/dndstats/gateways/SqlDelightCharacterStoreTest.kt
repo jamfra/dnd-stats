@@ -19,7 +19,6 @@ import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addCondition
 import com.dndstats.domain.addFeature
-import com.dndstats.domain.snapshot
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterStore
 import org.junit.jupiter.api.io.TempDir
@@ -116,7 +115,7 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
         val log = DndStatsDatabase(driver).logEntryQueries
         val aria = Character(CharacterDetails("Aria", "Elf", CharacterClass.PALADIN, 1))
         val id = store.save(aria)
-        store.record(id, aria, LogEntry(Uuid.random(), 0, null, PlayEvent.CombatStarted, aria.snapshot(), 1, 0))
+        store.record(id, aria, LogEntry(Uuid.random(), 0, null, PlayEvent.CombatStarted, aria.playState, 1, 0))
         assertEquals(1, log.count().executeAsOne())
 
         store.delete(id)

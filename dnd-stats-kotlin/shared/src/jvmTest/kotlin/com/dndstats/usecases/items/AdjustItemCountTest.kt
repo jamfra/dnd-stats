@@ -2,7 +2,7 @@ package com.dndstats.usecases.items
 
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.addItem
-import com.dndstats.domain.snapshot
+import com.dndstats.domain.itemCount
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock
@@ -23,18 +23,18 @@ class AdjustItemCountTest {
 
     @Test
     fun `adds and removes one within range`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion))
+        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion, count = 2))
 
         assertEquals(AdjustItemCount.Output.Adjusted, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1)))
-        assertEquals(3, saved().items.single().count)
+        assertEquals(3, saved().itemCount(potion))
 
         adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, -5))
-        assertEquals(0, saved().items.single().count)
+        assertEquals(0, saved().itemCount(potion))
     }
 
     @Test
     fun `adjusting past the limit logs nothing`() {
-        store.capturingUpdates(id, ariaForPlay.addItem(potion.copy(count = 0)))
+        store.capturingUpdates(id, ariaForPlay.addItem(potion, count = 0))
 
         assertEquals(AdjustItemCount.Output.Adjusted, adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, -1)))
         verify(exactly = 0) { store.record(any(), any(), any()) }
@@ -51,12 +51,12 @@ class AdjustItemCountTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion))
+        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion, count = 2))
 
         adjustItemCount.execute(AdjustItemCount.Input(id, potion.id, 1))
 
         assertEquals(PlayEvent.ItemCountChanged("Potion of healing", 2, 3), saved.event)
         assertEquals(1_700_000_000_000, saved.logEntry.at)
-        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
+        assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

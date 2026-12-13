@@ -46,25 +46,15 @@ sealed interface PlayEvent {
     data class TurnSlotChanged(val slot: TurnSlot, val used: Boolean) : PlayEvent
 }
 
-data class PlaySnapshot(val playState: PlayState, val itemCounts: Map<Uuid, Int>)
-
 data class LogEntry(
     val id: Uuid,
     val at: Long,
     val round: Int?,
     val event: PlayEvent,
-    val snapshot: PlaySnapshot?,
+    val snapshot: PlayState?,
     val session: Int,
     val buildVersion: Int,
 )
-
-fun Character.snapshot(): PlaySnapshot = PlaySnapshot(playState, items.associate { it.id to it.count })
-
-fun Character.restore(snapshot: PlaySnapshot): Character {
-    val counted =
-        copy(items = items.map { item -> snapshot.itemCounts[item.id]?.let { item.copy(count = it) } ?: item })
-    return counted.withPlayState(snapshot.playState)
-}
 
 fun LogEntry.seals(session: Int, buildVersion: Int): Boolean =
     session < this.session || buildVersion < this.buildVersion

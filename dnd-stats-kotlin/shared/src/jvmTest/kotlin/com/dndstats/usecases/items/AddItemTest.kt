@@ -1,5 +1,6 @@
 package com.dndstats.usecases.items
 
+import com.dndstats.domain.itemCount
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.mockStore
@@ -24,7 +25,7 @@ class AddItemTest {
         val output = assertIs<AddItem.Output.Added>(addItem.execute(AddItem.Input(id, potionInput)))
 
         assertEquals(output.itemId, saved().items.single().id)
-        assertEquals(2, saved().items.single().count)
+        assertEquals(2, saved().itemCount(saved().items.single()))
     }
 
     @Test

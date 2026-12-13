@@ -12,7 +12,6 @@ import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
-import com.dndstats.domain.snapshot
 import com.dndstats.usecases.features.FeatureInput
 import com.dndstats.usecases.items.ItemInput
 import io.mockk.CapturingSlot
@@ -64,7 +63,6 @@ val potionInput = ItemInput("Potion of healing", 2, ActionCostOption.ACTION, 2, 
 val potion = Item(
     Uuid.parse("00000000-0000-0000-0000-0000000000b1"),
     "Potion of healing",
-    2,
     ActionCost.ACTION,
     Healing(2, 4, 2),
 )
@@ -74,7 +72,7 @@ fun logEntry(event: PlayEvent, before: Character, after: Character = before, at:
     at = at,
     round = after.playState.combat?.round,
     event = event,
-    snapshot = before.snapshot(),
+    snapshot = before.playState,
     session = after.playState.session,
     buildVersion = after.buildVersion,
 )

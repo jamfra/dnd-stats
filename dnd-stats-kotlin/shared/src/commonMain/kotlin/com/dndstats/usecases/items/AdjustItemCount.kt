@@ -3,6 +3,7 @@ package com.dndstats.usecases.items
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.adjustItemCount
 import com.dndstats.domain.item
+import com.dndstats.domain.itemCount
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.Clock
 import com.dndstats.usecases.Played
@@ -25,8 +26,8 @@ class AdjustItemCount(private val store: CharacterStore, private val clock: Cloc
         val character = store.get(input.characterId)
         val item = character?.item(input.itemId) ?: return Output.NotFound
         val adjusted = character.adjustItemCount(item, input.delta)
-        val count = adjusted.item(item.id)?.count ?: item.count
-        val played = Played(adjusted, PlayEvent.ItemCountChanged(item.name, item.count, count))
+        val event = PlayEvent.ItemCountChanged(item.name, character.itemCount(item), adjusted.itemCount(item))
+        val played = Played(adjusted, event)
         return if (store.recordPlay(input.characterId, character, played, clock)) Output.Adjusted else Output.NotFound
     }
 }

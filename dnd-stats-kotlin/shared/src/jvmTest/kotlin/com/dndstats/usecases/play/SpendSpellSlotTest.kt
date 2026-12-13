@@ -4,7 +4,6 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock
@@ -62,6 +61,6 @@ class SpendSpellSlotTest {
 
         assertEquals(PlayEvent.SlotSpent(1), saved.event)
         assertEquals(1_700_000_000_000, saved.logEntry.at)
-        assertEquals(store.get(id)?.snapshot(), saved.logEntry.snapshot)
+        assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }
 }

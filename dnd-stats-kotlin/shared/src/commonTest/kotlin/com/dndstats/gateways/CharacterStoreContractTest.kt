@@ -25,13 +25,13 @@ import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addCondition
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.addItem
+import com.dndstats.domain.adjustItemCount
+import com.dndstats.domain.itemCount
 import com.dndstats.domain.longRest
 import com.dndstats.domain.removeFeature
 import com.dndstats.domain.removeItem
-import com.dndstats.domain.replaceItem
 import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
-import com.dndstats.domain.snapshot
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spendUse
 import com.dndstats.domain.startCombat
@@ -334,16 +334,21 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `items round trip and survive updates`() {
         val store = createStore()
-        val potion = Item(Uuid.random(), "Potion of healing", 2, ActionCost.ACTION, Healing(2, 4, 2))
-        val rope = Item(Uuid.random(), "Rope", 1)
-        val packed = createCharacter("Aria").addItem(potion).addItem(rope)
+        val potion = Item(Uuid.random(), "Potion of healing", ActionCost.ACTION, Healing(2, 4, 2))
+        val rope = Item(Uuid.random(), "Rope")
+        val packed = createCharacter("Aria").addItem(potion, count = 2).addItem(rope, count = 1)
         val id = store.save(packed)
 
         assertEquals(packed, store.get(id))
         assertEquals(packed, store.getAll().single().character)
 
-        store.update(id, packed.removeItem(rope.id).replaceItem(potion.copy(count = 1)))
-        assertEquals(listOf(potion.copy(count = 1)), assertNotNull(store.get(id)).items)
+        store.update(id, packed.removeItem(rope.id).adjustItemCount(potion, -1))
+        val updated = assertNotNull(store.get(id))
+        assertEquals(listOf(potion), updated.items)
+        assertEquals(mapOf(potion.id to 1), updated.playState.itemCounts)
+
+        store.update(id, updated.adjustItemCount(potion, -1))
+        assertEquals(0, assertNotNull(store.get(id)).itemCount(potion))
     }
 
     @Test
@@ -359,7 +364,7 @@ abstract class CharacterStoreContractTest {
         at = 1_700_000_000_000,
         round = after.playState.combat?.round,
         event = event,
-        snapshot = before.snapshot(),
+        snapshot = before.playState,
         session = after.playState.session,
         buildVersion = after.buildVersion,
     )
@@ -367,7 +372,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `recording saves the character and appends the entry together`() {
         val store = createStore()
-        val aria = createCharacter("Aria").addItem(Item(Uuid.random(), "Rope", 2)).startCombat()
+        val aria = createCharacter("Aria").addItem(Item(Uuid.random(), "Rope"), count = 2).startCombat()
         val id = store.save(aria)
         val hurt = aria.takeDamage(HitPointAmount(3)).addCondition(Condition.PRONE).startConcentrating(Concentration("Bless"))
         val damage = entry(PlayEvent.Damage(3), aria, hurt)
@@ -417,7 +422,7 @@ abstract class CharacterStoreContractTest {
 
         store.record(id, rested, entry(PlayEvent.LongRested, hurt, rested))
 
-        assertEquals(listOf(null, hurt.snapshot()), store.log(id).map { it.snapshot })
+        assertEquals(listOf(null, hurt.playState), store.log(id).map { it.snapshot })
     }
 
     @Test

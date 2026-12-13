@@ -105,7 +105,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
                 build_version = entry.buildVersion.toLong(),
                 event_kind = event.kind,
                 event_json = event.json,
-                snapshot_json = entry.snapshot?.toJson(),
+                snapshot_json = entry.snapshot?.toSnapshotJson(),
             )
         }
         updated
@@ -163,7 +163,7 @@ class SqlDelightCharacterStore(driver: SqlDriver) : CharacterStore {
         character.weapons.forEach { weapons.insertRecord(it.toRecord(owner)) }
         character.playState.conditions.forEach { conditions.insert(character_id = owner, condition = it.name) }
         character.features.forEach { features.insertRecord(it.toRecord(owner, character.playState.spent(it.id))) }
-        character.items.forEach { items.insertRecord(it.toRecord(owner)) }
+        character.items.forEach { items.insertRecord(it.toRecord(owner, character.playState.itemCount(it.id))) }
         character.playState.spentSlots.forEach { (level, spent) ->
             spellSlots.insert(character_id = owner, slot_level = level.toLong(), spent = spent.toLong())
         }

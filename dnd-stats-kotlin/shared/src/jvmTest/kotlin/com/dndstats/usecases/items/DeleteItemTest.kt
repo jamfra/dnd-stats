@@ -19,7 +19,7 @@ class DeleteItemTest {
 
     @Test
     fun `deletes the item`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion))
+        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion, count = 2))
 
         assertEquals(DeleteItem.Output.Deleted, deleteItem.execute(DeleteItem.Input(id, potion.id)))
         assertTrue(saved().items.isEmpty())

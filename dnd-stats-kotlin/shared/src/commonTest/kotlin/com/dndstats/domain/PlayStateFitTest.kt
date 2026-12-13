@@ -21,7 +21,7 @@ class PlayStateFitTest {
         val state =
             PlayState(damageTaken = 2, spentUses = mapOf(surge.id to 1), spentSlots = mapOf(1 to 1), spentHitDice = 1)
 
-        assertEquals(state, state.fittedTo(wizard, listOf(surge)))
+        assertEquals(state, state.fittedTo(wizard, listOf(surge), emptyList()))
     }
 
     @Test
@@ -35,7 +35,7 @@ class PlayStateFitTest {
             spentHitDice = 3,
         )
 
-        val fitted = state.fittedTo(level1, listOf(surge.copy(uses = UsesFormula.Fixed(2))))
+        val fitted = state.fittedTo(level1, listOf(surge.copy(uses = UsesFormula.Fixed(2))), emptyList())
 
         assertEquals(maxHitPoints(level1), fitted.damageTaken)
         assertEquals(mapOf(surge.id to 2), fitted.spentUses)
@@ -46,6 +46,14 @@ class PlayStateFitTest {
 
     @Test
     fun `uses of features that are gone are dropped`() {
-        assertEquals(emptyMap(), PlayState(spentUses = mapOf(surge.id to 1)).fittedTo(wizard, emptyList()).spentUses)
+        assertEquals(emptyMap(), PlayState(spentUses = mapOf(surge.id to 1)).fittedTo(wizard, emptyList(), emptyList()).spentUses)
+    }
+
+    @Test
+    fun `counts of items that are gone are dropped`() {
+        val rope = Item(Uuid.random(), "Rope")
+        val state = PlayState(itemCounts = mapOf(rope.id to 2, Uuid.random() to 1))
+
+        assertEquals(mapOf(rope.id to 2), state.fittedTo(wizard, emptyList(), listOf(rope)).itemCounts)
     }
 }

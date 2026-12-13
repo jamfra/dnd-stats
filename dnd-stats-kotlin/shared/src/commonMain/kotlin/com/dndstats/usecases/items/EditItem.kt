@@ -24,12 +24,12 @@ class EditItem(private val store: CharacterStore) {
 
     private fun attempt(input: Input): Output = when (val item = input.item.toItem(input.itemId)) {
         is Validated.Invalid -> Output.Invalid(item.errors)
-        is Validated.Valid -> replace(input.characterId, item.value)
+        is Validated.Valid -> replace(input.characterId, item.value, input.item.count)
     }
 
-    private fun replace(characterId: Uuid, item: Item): Output {
+    private fun replace(characterId: Uuid, item: Item, count: Int): Output {
         val character = store.get(characterId) ?: return Output.CharacterNotFound
         if (character.item(item.id) == null) return Output.ItemNotFound
-        return if (store.update(characterId, character.replaceItem(item))) Output.Edited else Output.CharacterNotFound
+        return if (store.update(characterId, character.replaceItem(item, count))) Output.Edited else Output.CharacterNotFound
     }
 }

@@ -9,13 +9,13 @@ import kotlin.uuid.Uuid
 class ItemTest {
 
     private val id = Uuid.parse("00000000-0000-0000-0000-0000000000b1")
-    private val potion = Item(id, "Potion of healing", 2, ActionCost.ACTION, Healing(2, 4, 2))
-    private val brakka = Character(CharacterDetails("Brakka", "Dwarf", CharacterClass.FIGHTER, 5)).addItem(potion)
+    private val potion = Item(id, "Potion of healing", ActionCost.ACTION, Healing(2, 4, 2))
+    private val brakka = Character(CharacterDetails("Brakka", "Dwarf", CharacterClass.FIGHTER, 5)).addItem(potion, count = 2)
 
     @Test
     fun `a valid draft builds a trimmed item, with or without healing`() {
         assertEquals(Validated.Valid(potion), ItemDraft(" Potion of healing ", 2, ActionCost.ACTION, 2, 4, 2).validate(id))
-        assertEquals(Validated.Valid(Item(id, "Rope", 1)), ItemDraft("Rope", 1, null, null, 4, 0).validate(id))
+        assertEquals(Validated.Valid(Item(id, "Rope")), ItemDraft("Rope", 1, null, null, 4, 0).validate(id))
     }
 
     @Test
@@ -49,7 +49,7 @@ class ItemTest {
 
         val used = assertIs<ItemUse.Used>(hurt.useItem(potion, HitPointAmount(5))).character
 
-        assertEquals(1, used.item(id)?.count)
+        assertEquals(1, used.itemCount(potion))
         assertEquals(hurt.currentHitPoints() + 5, used.currentHitPoints())
     }
 
@@ -64,10 +64,9 @@ class ItemTest {
 
     @Test
     fun `using with none left or without an action cost is an outcome`() {
-        val empty = potion.copy(count = 0)
-        assertEquals(ItemUse.NoneLeft, brakka.replaceItem(empty).useItem(empty))
-        val rope = Item(Uuid.random(), "Rope", 1)
-        assertEquals(ItemUse.NotUsable, brakka.addItem(rope).useItem(rope))
+        assertEquals(ItemUse.NoneLeft, brakka.replaceItem(potion, count = 0).useItem(potion))
+        val rope = Item(Uuid.random(), "Rope")
+        assertEquals(ItemUse.NotUsable, brakka.addItem(rope, count = 1).useItem(rope))
     }
 
     @Test
@@ -82,15 +81,25 @@ class ItemTest {
 
     @Test
     fun `counts stay between 0 and 999`() {
-        assertEquals(0, brakka.adjustItemCount(potion, -5).item(id)?.count)
-        assertEquals(999, brakka.adjustItemCount(potion, 2000).item(id)?.count)
-        assertEquals(3, brakka.adjustItemCount(potion, 1).item(id)?.count)
-        assertFailsWith<IllegalArgumentException> { potion.copy(count = 1000) }
+        assertEquals(0, brakka.adjustItemCount(potion, -5).itemCount(potion))
+        assertEquals(999, brakka.adjustItemCount(potion, 2000).itemCount(potion))
+        assertEquals(3, brakka.adjustItemCount(potion, 1).itemCount(potion))
+        assertFailsWith<IllegalArgumentException> { brakka.replaceItem(potion, count = 1000) }
     }
 
     @Test
     fun `items can be replaced and removed`() {
-        assertEquals("Greater healing", brakka.replaceItem(potion.copy(name = "Greater healing")).item(id)?.name)
-        assertEquals(emptyList(), brakka.removeItem(id).items)
+        val replaced = brakka.replaceItem(potion.copy(name = "Greater healing"), count = 5)
+        assertEquals("Greater healing", replaced.item(id)?.name)
+        assertEquals(5, replaced.itemCount(potion))
+        val removed = brakka.removeItem(id)
+        assertEquals(emptyList(), removed.items)
+        assertEquals(emptyMap(), removed.playState.itemCounts)
+    }
+
+    @Test
+    fun `changing an item count is play, not a change to the build`() {
+        assertEquals(brakka.buildVersion, brakka.adjustItemCount(potion, 1).buildVersion)
+        assertEquals(brakka.buildVersion + 1, brakka.replaceItem(potion, count = 3).buildVersion)
     }
 }

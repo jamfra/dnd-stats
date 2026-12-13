@@ -13,7 +13,7 @@ data class Character(
 ) {
     init {
         require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
-        require(playState == playState.fittedTo(details, features)) { "Play state $playState does not fit the build" }
+        require(playState == playState.fittedTo(details, features, items)) { "Play state $playState does not fit the build" }
     }
 
     data class StatResult(
@@ -49,13 +49,14 @@ data class Character(
         equippedWeaponId: Uuid? = this.equippedWeaponId,
         features: List<Feature> = this.features,
         items: List<Item> = this.items,
+        playState: PlayState = this.playState,
     ): Character = copy(
         details = details,
         weapons = weapons,
         equippedWeaponId = equippedWeaponId,
         features = features,
         items = items,
-        playState = playState.fittedTo(details, features),
+        playState = playState.fittedTo(details, features, items),
         buildVersion = buildVersion + 1,
     )
 

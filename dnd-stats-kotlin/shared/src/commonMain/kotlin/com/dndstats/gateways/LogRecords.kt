@@ -5,7 +5,6 @@ import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.LogEntry
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.PlaySnapshot
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.TurnSlot
 import com.dndstats.gateways.db.Log_entry
@@ -111,39 +110,37 @@ private fun EventRecord.from(): Int = checkNotNull(from) { "Log event has no fro
 
 private fun EventRecord.to(): Int = checkNotNull(to) { "Log event has no to" }
 
-internal fun PlaySnapshot.toJson(): String = json.encodeToString(
+internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
     SnapshotRecord(
-        damageTaken = playState.damageTaken,
-        temporaryHitPoints = playState.temporaryHitPoints,
-        conditions = playState.conditions.map { it.name },
-        exhaustionLevel = playState.exhaustionLevel,
-        concentrating = playState.concentration != null,
-        concentrationLabel = playState.concentration?.label,
-        spentUses = playState.spentUses.mapKeys { it.key.toString() },
-        combat = playState.combat?.let { CombatRecord(it.round, it.actionUsed, it.bonusUsed, it.reactionUsed, it.feetMoved) },
-        spentSlots = playState.spentSlots.mapKeys { it.key.toString() },
-        spentHitDice = playState.spentHitDice,
-        session = playState.session,
+        damageTaken = damageTaken,
+        temporaryHitPoints = temporaryHitPoints,
+        conditions = conditions.map { it.name },
+        exhaustionLevel = exhaustionLevel,
+        concentrating = concentration != null,
+        concentrationLabel = concentration?.label,
+        spentUses = spentUses.mapKeys { it.key.toString() },
+        combat = combat?.let { CombatRecord(it.round, it.actionUsed, it.bonusUsed, it.reactionUsed, it.feetMoved) },
+        spentSlots = spentSlots.mapKeys { it.key.toString() },
+        spentHitDice = spentHitDice,
+        session = session,
         itemCounts = itemCounts.mapKeys { it.key.toString() },
     ),
 )
 
-internal fun snapshot(encoded: String): PlaySnapshot {
+internal fun snapshot(encoded: String): PlayState {
     val r = json.decodeFromString<SnapshotRecord>(encoded)
-    return PlaySnapshot(
-        playState = PlayState(
-            damageTaken = r.damageTaken,
-            temporaryHitPoints = r.temporaryHitPoints,
-            conditions = r.conditions.map { Condition.valueOf(it) }.toSet(),
-            exhaustionLevel = r.exhaustionLevel,
-            concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
-            spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
-            combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, it.feetMoved) },
-            spentSlots = r.spentSlots.mapKeys { it.key.toInt() },
-            spentHitDice = r.spentHitDice,
-            session = r.session,
-        ),
-        itemCounts = r.itemCounts.mapKeys { Uuid.parse(it.key) },
+    return PlayState(
+        damageTaken = r.damageTaken,
+        temporaryHitPoints = r.temporaryHitPoints,
+        conditions = r.conditions.map { Condition.valueOf(it) }.toSet(),
+        exhaustionLevel = r.exhaustionLevel,
+        concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
+        spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
+        combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, it.feetMoved) },
+        spentSlots = r.spentSlots.mapKeys { it.key.toInt() },
+        spentHitDice = r.spentHitDice,
+        session = r.session,
+        itemCounts = r.itemCounts.filterValues { it > 0 }.mapKeys { Uuid.parse(it.key) },
     )
 }
 

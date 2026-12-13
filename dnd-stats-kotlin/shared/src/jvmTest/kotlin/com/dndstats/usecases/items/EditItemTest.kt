@@ -1,6 +1,7 @@
 package com.dndstats.usecases.items
 
 import com.dndstats.domain.addItem
+import com.dndstats.domain.itemCount
 import com.dndstats.usecases.ariaForPlay
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.mockStore
@@ -19,10 +20,10 @@ class EditItemTest {
 
     @Test
     fun `replaces the item`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion))
+        val saved = store.capturingUpdates(id, ariaForPlay.addItem(potion, count = 2))
 
         assertEquals(EditItem.Output.Edited, editItem.execute(EditItem.Input(id, potion.id, potionInput.copy(count = 5))))
-        assertEquals(5, saved().items.single().count)
+        assertEquals(5, saved().itemCount(saved().items.single()))
     }
 
     @Test

@@ -33,7 +33,7 @@ class SetTurnSlotTest {
         setTurnSlot.execute(SetTurnSlot.Input(id, Slot.REACTION, true))
 
         assertEquals(PlayEvent.TurnSlotChanged(TurnSlot.REACTION, true), saved.event)
-        assertEquals(false, saved.logEntry.snapshot?.playState?.combat?.reactionUsed)
+        assertEquals(false, saved.logEntry.snapshot?.combat?.reactionUsed)
     }
 
     @Test
