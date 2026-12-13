@@ -113,4 +113,13 @@ class SharedConventionsTest {
             ("store.play(" in text || "store.recordPlay(" in text) && "store.update(" !in text && "store.change(" !in text
         }
     }
+
+    @Test
+    fun `use cases change characters only through domain operations`() {
+        val bypass = Regex("""withPlayState\(|(Character|\.copy)\([^)]*\b(playState|buildVersion)\s*=""")
+        Konsist.scopeFromProduction()
+            .files
+            .withPackage("com.dndstats.usecases..")
+            .assertFalse { file -> bypass.containsMatchIn(file.text) }
+    }
 }

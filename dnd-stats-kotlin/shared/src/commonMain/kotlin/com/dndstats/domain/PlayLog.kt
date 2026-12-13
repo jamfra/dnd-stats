@@ -64,3 +64,15 @@ fun LogEntry.isSealedBy(next: LogEntry): Boolean = next.sealsEntryAt(session, bu
 fun List<LogEntry>.undoable(character: Character): LogEntry? = lastOrNull()?.takeIf {
     it.snapshot != null && it.session == character.playState.session && it.buildVersion == character.buildVersion
 }
+
+sealed interface Undo {
+    data class Undone(val character: Character, val entry: LogEntry) : Undo
+
+    data object NothingToUndo : Undo
+}
+
+fun Character.undo(log: List<LogEntry>): Undo {
+    val entry = log.undoable(this) ?: return Undo.NothingToUndo
+    val snapshot = entry.snapshot ?: return Undo.NothingToUndo
+    return Undo.Undone(withPlayState(snapshot), entry)
+}

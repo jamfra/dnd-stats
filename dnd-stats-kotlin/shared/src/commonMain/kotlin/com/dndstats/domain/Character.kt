@@ -2,7 +2,8 @@ package com.dndstats.domain
 
 import kotlin.uuid.Uuid
 
-data class Character(
+@ConsistentCopyVisibility
+data class Character internal constructor(
     val details: CharacterDetails,
     val weapons: List<Weapon> = emptyList(),
     val equippedWeaponId: Uuid? = null,
@@ -15,6 +16,8 @@ data class Character(
         require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
         require(playState == playState.fittedTo(details, features, items)) { "Play state $playState does not fit the build" }
     }
+
+    constructor(details: CharacterDetails) : this(details, weapons = emptyList())
 
     data class StatResult(
         val score: AbilityScore,
