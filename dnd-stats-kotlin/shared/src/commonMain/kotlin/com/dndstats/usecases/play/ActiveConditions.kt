@@ -17,7 +17,7 @@ data class ActiveConditions(
 }
 
 internal fun PlayState.activeConditions() = ActiveConditions(
-    conditions = conditions.sortedBy { it.ordinal }.map { it.displayName },
+    conditions = conditions.sortedBy { it.ordinal }.map { it.label },
     exhaustionLevel = exhaustionLevel.value,
     concentrating = concentration != null,
     concentrationLabel = concentration?.label,

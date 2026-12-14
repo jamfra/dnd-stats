@@ -126,6 +126,12 @@ class SqlDelightCharacterStoreTest : CharacterStoreContractTest() {
     }
 
     @Test
+    fun `log events store condition names and still read older display names`() {
+        assertEquals("""{"name":"POISONED"}""", PlayEvent.ConditionAdded(Condition.POISONED).encode().json)
+        assertEquals(PlayEvent.ConditionAdded(Condition.POISONED), event("CONDITION_ADDED", """{"name":"Poisoned"}"""))
+    }
+
+    @Test
     fun `deleting a character removes its log entries`() {
         val driver = createJvmSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         DndStatsDatabase.Schema.create(driver)

@@ -3,6 +3,7 @@ package com.dndstats.usecases.log
 import com.dndstats.domain.PlayEvent
 import com.dndstats.usecases.combat.Slot
 import com.dndstats.usecases.combat.toSlot
+import com.dndstats.usecases.play.label
 
 sealed interface LogEvent {
     data class Damage(val amount: Int) : LogEvent
@@ -52,8 +53,8 @@ internal fun PlayEvent.toLogEvent(): LogEvent = when (this) {
     is PlayEvent.Damage -> LogEvent.Damage(amount.value)
     is PlayEvent.Healed -> LogEvent.Healed(amount.value)
     is PlayEvent.TemporaryHitPointsGained -> LogEvent.TemporaryHitPointsGained(amount.value)
-    is PlayEvent.ConditionAdded -> LogEvent.ConditionAdded(condition.displayName)
-    is PlayEvent.ConditionRemoved -> LogEvent.ConditionRemoved(condition.displayName)
+    is PlayEvent.ConditionAdded -> LogEvent.ConditionAdded(condition.label)
+    is PlayEvent.ConditionRemoved -> LogEvent.ConditionRemoved(condition.label)
     is PlayEvent.ExhaustionChanged -> LogEvent.ExhaustionChanged(from.value, to.value)
     is PlayEvent.ConcentrationStarted -> LogEvent.ConcentrationStarted(concentration.label)
     PlayEvent.ConcentrationStopped -> LogEvent.ConcentrationStopped

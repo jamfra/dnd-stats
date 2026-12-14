@@ -17,8 +17,10 @@ sealed interface ConditionInputError {
 }
 
 object Conditions {
-    val AVAILABLE: List<String> = Condition.entries.map { it.displayName }
+    val AVAILABLE: List<String> = Condition.entries.map { it.label }
 }
+
+internal val Condition.label: String get() = name.lowercase().replaceFirstChar { it.uppercase() }
 
 internal fun condition(name: String): Validated<Condition, ConditionInputError> {
     val condition = Condition.parse(name.trim()) ?: return Validated.Invalid(listOf(ConditionInputError.UnknownCondition))
