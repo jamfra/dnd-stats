@@ -131,7 +131,7 @@ class FeatureTest {
         val surge = feature(UsesFormula.Fixed(2))
         val used = fighter.addFeature(surge).startCombat().useFeature(surge.id).used()
 
-        assertEquals(true, used.playState.combat?.actionUsed)
+        assertEquals(true, used.playState.combat?.isUsed(TurnSlot.ACTION))
         assertEquals(1, used.playState.spent(id))
     }
 

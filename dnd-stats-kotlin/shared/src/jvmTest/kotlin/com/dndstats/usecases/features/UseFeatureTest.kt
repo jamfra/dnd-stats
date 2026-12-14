@@ -62,7 +62,7 @@ class UseFeatureTest {
         val saved = store.capturingUpdates(id, ariaForPlay.addFeature(secondWind).startCombat())
 
         assertEquals(UseFeature.Output.Used, useFeature.execute(UseFeature.Input(id, secondWind.id)))
-        assertEquals(true, saved().playState.combat?.bonusUsed)
+        assertEquals(true, saved().playState.combat?.isUsed(TurnSlot.BONUS_ACTION))
         assertEquals(1, saved().playState.spent(secondWind.id))
     }
 

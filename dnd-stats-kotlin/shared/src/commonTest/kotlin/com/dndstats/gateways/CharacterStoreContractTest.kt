@@ -28,6 +28,7 @@ import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.Timestamp
+import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -342,7 +343,7 @@ abstract class CharacterStoreContractTest {
     fun `combat state round trips and survives updates`() {
         val store = createStore()
         val fighting =
-            PlayState(combat = Combat(round = 3, actionUsed = true, reactionUsed = true, feetMoved = Feet(15)))
+            PlayState(combat = Combat(round = 3, usedSlots = setOf(TurnSlot.ACTION, TurnSlot.REACTION), feetMoved = Feet(15)))
         val id = store.save(createCharacter("Aria").withPlayState(fighting))
 
         assertEquals(fighting, assertNotNull(store.get(id)).playState)

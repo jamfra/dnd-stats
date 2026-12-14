@@ -78,7 +78,7 @@ class ItemTest {
 
         val used = assertIs<ItemUse.Used>(fighting.useItem(potion.id)).character
 
-        assertEquals(true, used.playState.combat?.actionUsed)
+        assertEquals(true, used.playState.combat?.isUsed(TurnSlot.ACTION))
         assertEquals(ItemUse.SlotSpent, used.useItem(id))
     }
 

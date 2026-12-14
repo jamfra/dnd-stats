@@ -129,7 +129,7 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
         concentrating = concentration != null,
         concentrationLabel = concentration?.label,
         spentUses = spentUses.mapKeys { it.key.toString() },
-        combat = combat?.let { CombatRecord(it.round, it.actionUsed, it.bonusUsed, it.reactionUsed, it.feetMoved.value) },
+        combat = combat?.toRecord(),
         spentSlots = spentSlots.mapKeys { it.key.value.toString() },
         spentHitDice = spentHitDice,
         session = session,
@@ -146,7 +146,7 @@ internal fun snapshot(encoded: String): PlayState {
         exhaustionLevel = ExhaustionLevel(r.exhaustionLevel),
         concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
         spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
-        combat = r.combat?.let { Combat(it.round, it.action, it.bonus, it.reaction, Feet(it.feetMoved)) },
+        combat = r.combat?.let { Combat(it.round, usedSlots(it.action, it.bonus, it.reaction), Feet(it.feetMoved)) },
         spentSlots = r.spentSlots.mapKeys { SpellLevel(it.key.toInt()) },
         spentHitDice = r.spentHitDice,
         session = r.session,
@@ -163,3 +163,12 @@ internal fun Log_entry.toDomain() = LogEntry(
     session = session.toInt(),
     buildVersion = build_version.toInt(),
 )
+
+private fun Combat.toRecord() =
+    CombatRecord(round, isUsed(TurnSlot.ACTION), isUsed(TurnSlot.BONUS_ACTION), isUsed(TurnSlot.REACTION), feetMoved.value)
+
+internal fun usedSlots(action: Boolean, bonus: Boolean, reaction: Boolean): Set<TurnSlot> = buildSet {
+    if (action) add(TurnSlot.ACTION)
+    if (bonus) add(TurnSlot.BONUS_ACTION)
+    if (reaction) add(TurnSlot.REACTION)
+}

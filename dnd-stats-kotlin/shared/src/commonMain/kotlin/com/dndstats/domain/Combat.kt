@@ -4,26 +4,16 @@ enum class TurnSlot { ACTION, BONUS_ACTION, REACTION }
 
 data class Combat(
     val round: Int = 1,
-    val actionUsed: Boolean = false,
-    val bonusUsed: Boolean = false,
-    val reactionUsed: Boolean = false,
+    val usedSlots: Set<TurnSlot> = emptySet(),
     val feetMoved: Feet = Feet.ZERO,
 ) {
     init {
         require(round >= 1) { "Round must be at least 1: $round" }
     }
 
-    fun isUsed(slot: TurnSlot): Boolean = when (slot) {
-        TurnSlot.ACTION -> actionUsed
-        TurnSlot.BONUS_ACTION -> bonusUsed
-        TurnSlot.REACTION -> reactionUsed
-    }
+    fun isUsed(slot: TurnSlot): Boolean = slot in usedSlots
 
-    fun withSlot(slot: TurnSlot, used: Boolean): Combat = when (slot) {
-        TurnSlot.ACTION -> copy(actionUsed = used)
-        TurnSlot.BONUS_ACTION -> copy(bonusUsed = used)
-        TurnSlot.REACTION -> copy(reactionUsed = used)
-    }
+    fun withSlot(slot: TurnSlot, used: Boolean): Combat = copy(usedSlots = if (used) usedSlots + slot else usedSlots - slot)
 
     fun nextTurn(): Combat = Combat(round = round + 1)
 }

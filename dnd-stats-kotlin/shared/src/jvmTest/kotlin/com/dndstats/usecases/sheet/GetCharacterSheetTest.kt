@@ -15,6 +15,7 @@ import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
+import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addFeature
@@ -141,7 +142,8 @@ class GetCharacterSheetTest {
 
     @Test
     fun `exposes combat state`() {
-        every { store.get(any()) } returns mockCharacter.withPlayState(PlayState(combat = Combat(round = 2, bonusUsed = true)))
+        val combat = Combat(round = 2, usedSlots = setOf(TurnSlot.BONUS_ACTION))
+        every { store.get(any()) } returns mockCharacter.withPlayState(PlayState(combat = combat))
 
         val sheet = assertIs<GetCharacterSheet.Output.Found>(getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))).sheet
 

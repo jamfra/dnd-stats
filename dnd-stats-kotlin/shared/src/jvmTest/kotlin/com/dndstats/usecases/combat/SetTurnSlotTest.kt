@@ -23,7 +23,7 @@ class SetTurnSlotTest {
         val saved = store.capturingUpdates(id, ariaForPlay.startCombat())
 
         assertEquals(SetTurnSlot.Output.Applied, setTurnSlot.execute(SetTurnSlot.Input(id, Slot.BONUS_ACTION, true)))
-        assertEquals(true, saved().playState.combat?.bonusUsed)
+        assertEquals(true, saved().playState.combat?.isUsed(TurnSlot.BONUS_ACTION))
     }
 
     @Test
@@ -33,7 +33,7 @@ class SetTurnSlotTest {
         setTurnSlot.execute(SetTurnSlot.Input(id, Slot.REACTION, true))
 
         assertEquals(PlayEvent.TurnSlotChanged(TurnSlot.REACTION, true), saved.event)
-        assertEquals(false, saved.logEntry.snapshot?.combat?.reactionUsed)
+        assertEquals(false, saved.logEntry.snapshot?.combat?.isUsed(TurnSlot.REACTION))
     }
 
     @Test

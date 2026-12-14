@@ -24,6 +24,7 @@ import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.SpellLevel
+import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
@@ -63,9 +64,9 @@ internal fun Character.toRow(): Character_record {
         speed = info.speed.value.toLong(),
         in_combat = flag(playState.combat != null),
         combat_round = (playState.combat?.round ?: 1).toLong(),
-        action_used = flag(playState.combat?.actionUsed == true),
-        bonus_used = flag(playState.combat?.bonusUsed == true),
-        reaction_used = flag(playState.combat?.reactionUsed == true),
+        action_used = flag(playState.combat?.isUsed(TurnSlot.ACTION) == true),
+        bonus_used = flag(playState.combat?.isUsed(TurnSlot.BONUS_ACTION) == true),
+        reaction_used = flag(playState.combat?.isUsed(TurnSlot.REACTION) == true),
         feet_moved = (playState.combat?.feetMoved ?: Feet.ZERO).value.toLong(),
         spent_hit_dice = playState.spentHitDice.toLong(),
         build_version = buildVersion.toLong(),
@@ -104,7 +105,7 @@ private fun Character_record.combat(): Combat? =
     if (in_combat == 0L) {
         null
     } else {
-        Combat(combat_round.toInt(), action_used != 0L, bonus_used != 0L, reaction_used != 0L, Feet(feet_moved.toInt()))
+        Combat(combat_round.toInt(), usedSlots(action_used != 0L, bonus_used != 0L, reaction_used != 0L), Feet(feet_moved.toInt()))
     }
 
 private fun Character_record.toDetails() = CharacterDetails(

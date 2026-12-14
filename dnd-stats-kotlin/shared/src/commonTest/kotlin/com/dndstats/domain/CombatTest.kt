@@ -38,8 +38,8 @@ class CombatTest {
     @Test
     fun `slots can be toggled by hand only in combat`() {
         val used = inCombat().withSlot(TurnSlot.BONUS_ACTION, true).changed()
-        assertEquals(true, used.playState.combat?.bonusUsed)
-        assertEquals(false, used.withSlot(TurnSlot.BONUS_ACTION, false).changed().playState.combat?.bonusUsed)
+        assertEquals(true, used.playState.combat?.isUsed(TurnSlot.BONUS_ACTION))
+        assertEquals(false, used.withSlot(TurnSlot.BONUS_ACTION, false).changed().playState.combat?.isUsed(TurnSlot.BONUS_ACTION))
         assertEquals(CombatChange.NotInCombat, fighter.withSlot(TurnSlot.ACTION, true))
     }
 
@@ -64,9 +64,10 @@ class CombatTest {
     @Test
     fun `ticking marks the slot for each action cost and free costs nothing`() {
         val combat = inCombat()
-        assertEquals(true, assertIs<Tick.Ticked>(combat.tick(ActionCost.ACTION)).character.playState.combat?.actionUsed)
-        assertEquals(true, assertIs<Tick.Ticked>(combat.tick(ActionCost.BONUS_ACTION)).character.playState.combat?.bonusUsed)
-        assertEquals(true, assertIs<Tick.Ticked>(combat.tick(ActionCost.REACTION)).character.playState.combat?.reactionUsed)
+        fun ticked(cost: ActionCost) = assertIs<Tick.Ticked>(combat.tick(cost)).character.playState.combat
+        assertEquals(setOf(TurnSlot.ACTION), ticked(ActionCost.ACTION)?.usedSlots)
+        assertEquals(setOf(TurnSlot.BONUS_ACTION), ticked(ActionCost.BONUS_ACTION)?.usedSlots)
+        assertEquals(setOf(TurnSlot.REACTION), ticked(ActionCost.REACTION)?.usedSlots)
         assertEquals(Combat(), assertIs<Tick.Ticked>(combat.tick(ActionCost.FREE)).character.playState.combat)
     }
 

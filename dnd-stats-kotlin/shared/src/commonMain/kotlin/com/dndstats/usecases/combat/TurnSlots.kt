@@ -29,4 +29,5 @@ internal fun TurnSlot.toSlot(): Slot = when (this) {
     TurnSlot.REACTION -> Slot.REACTION
 }
 
-internal fun Combat.toState() = CombatState(round, actionUsed, bonusUsed, reactionUsed, feetMoved.value)
+internal fun Combat.toState() =
+    CombatState(round, isUsed(TurnSlot.ACTION), isUsed(TurnSlot.BONUS_ACTION), isUsed(TurnSlot.REACTION), feetMoved.value)
