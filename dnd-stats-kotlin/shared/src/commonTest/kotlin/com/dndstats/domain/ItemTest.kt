@@ -50,7 +50,7 @@ class ItemTest {
     fun `using a healing item counts it down and heals in one change`() {
         val hurt = brakka.takeDamage(HitPointAmount(10))
 
-        val used = assertIs<ItemUse.Used>(hurt.useItem(potion, HitPointAmount(5))).character
+        val used = assertIs<ItemUse.Used>(hurt.useItem(potion.id, HitPointAmount(5))).character
 
         assertEquals(1, used.itemCount(potion))
         assertEquals(hurt.currentHitPoints() + HitPoints(5), used.currentHitPoints())
@@ -60,33 +60,41 @@ class ItemTest {
     fun `a healing item heals by its average when no amount is given`() {
         val hurt = brakka.takeDamage(HitPointAmount(10))
 
-        val used = assertIs<ItemUse.Used>(hurt.useItem(potion)).character
+        val used = assertIs<ItemUse.Used>(hurt.useItem(potion.id)).character
 
         assertEquals(hurt.currentHitPoints() + HitPoints(7), used.currentHitPoints())
     }
 
     @Test
     fun `using with none left or without an action cost is an outcome`() {
-        assertEquals(ItemUse.NoneLeft, brakka.replaceItem(potion, count = 0).useItem(potion))
+        assertEquals(ItemUse.NoneLeft, brakka.replaceItem(potion, count = 0).useItem(potion.id))
         val rope = Item(Uuid.random(), Name("Rope"))
-        assertEquals(ItemUse.NotUsable, brakka.addItem(rope, count = 1).useItem(rope))
+        assertEquals(ItemUse.NotUsable, brakka.addItem(rope, count = 1).useItem(rope.id))
     }
 
     @Test
     fun `in combat using an item ticks its slot`() {
         val fighting = brakka.startCombat()
 
-        val used = assertIs<ItemUse.Used>(fighting.useItem(potion)).character
+        val used = assertIs<ItemUse.Used>(fighting.useItem(potion.id)).character
 
         assertEquals(true, used.playState.combat?.actionUsed)
-        assertEquals(ItemUse.SlotSpent, used.useItem(checkNotNull(used.item(id))))
+        assertEquals(ItemUse.SlotSpent, used.useItem(id))
+    }
+
+    @Test
+    fun `an item the character does not carry is not found and leaves the character alone`() {
+        val stranger = Uuid.random()
+
+        assertEquals(ItemUse.NotFound, brakka.useItem(stranger))
+        assertEquals(brakka, brakka.adjustItemCount(stranger, 1))
     }
 
     @Test
     fun `counts stay between 0 and 999`() {
-        assertEquals(0, brakka.adjustItemCount(potion, -5).itemCount(potion))
-        assertEquals(999, brakka.adjustItemCount(potion, 2000).itemCount(potion))
-        assertEquals(3, brakka.adjustItemCount(potion, 1).itemCount(potion))
+        assertEquals(0, brakka.adjustItemCount(potion.id, -5).itemCount(potion))
+        assertEquals(999, brakka.adjustItemCount(potion.id, 2000).itemCount(potion))
+        assertEquals(3, brakka.adjustItemCount(potion.id, 1).itemCount(potion))
         assertFailsWith<IllegalArgumentException> { brakka.replaceItem(potion, count = 1000) }
     }
 
@@ -102,7 +110,7 @@ class ItemTest {
 
     @Test
     fun `changing an item count is play, not a change to the build`() {
-        assertEquals(brakka.buildVersion, brakka.adjustItemCount(potion, 1).buildVersion)
+        assertEquals(brakka.buildVersion, brakka.adjustItemCount(potion.id, 1).buildVersion)
         assertEquals(brakka.buildVersion + 1, brakka.replaceItem(potion, count = 3).buildVersion)
     }
 }

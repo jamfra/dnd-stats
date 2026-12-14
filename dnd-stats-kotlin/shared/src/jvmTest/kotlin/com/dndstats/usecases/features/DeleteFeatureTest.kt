@@ -21,7 +21,7 @@ class DeleteFeatureTest {
 
     @Test
     fun `deletes the feature and its spent uses`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).useFeature(actionSurge).used())
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).useFeature(actionSurge.id).used())
 
         assertEquals(DeleteFeature.Output.Deleted, deleteFeature.execute(DeleteFeature.Input(id, actionSurge.id)))
         assertTrue(saved().features.isEmpty())

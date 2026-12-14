@@ -4,7 +4,6 @@ import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
 import com.dndstats.domain.FeatureUse
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.feature
 import com.dndstats.domain.useFeature
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.Clock
@@ -29,17 +28,14 @@ class UseFeature(private val store: CharacterStore, private val clock: Clock = s
     fun execute(input: Input): Output = store.atomically { attempt(input) }
 
     private fun attempt(input: Input): Output {
-        val character = store.get(input.characterId)
-        val feature = character?.feature(input.featureId) ?: return Output.NotFound
-        return spend(input.characterId, character, feature)
-    }
-
-    private fun spend(characterId: Uuid, character: Character, feature: Feature): Output =
-        when (val use = character.useFeature(feature)) {
+        val character = store.get(input.characterId) ?: return Output.NotFound
+        return when (val use = character.useFeature(input.featureId)) {
+            FeatureUse.NotFound -> Output.NotFound
             FeatureUse.NoneLeft -> Output.NoUsesLeft
             FeatureUse.SlotSpent -> Output.SlotSpent
-            is FeatureUse.Used -> record(characterId, character, use.character, feature)
+            is FeatureUse.Used -> record(input.characterId, character, use.character, use.feature)
         }
+    }
 
     private fun record(characterId: Uuid, before: Character, used: Character, feature: Feature): Output {
         val played = Played(used, PlayEvent.FeatureUsed(feature.name))

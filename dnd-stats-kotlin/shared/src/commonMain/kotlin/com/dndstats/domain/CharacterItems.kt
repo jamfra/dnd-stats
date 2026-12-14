@@ -16,22 +16,27 @@ fun Character.replaceItem(item: Item, count: Int): Character = rebuild(
 
 fun Character.removeItem(id: Uuid): Character = rebuild(items = items.filterNot { it.id == id })
 
-fun Character.adjustItemCount(item: Item, delta: Int): Character =
-    withItemCount(item, (itemCount(item) + delta).coerceIn(Item.COUNT_RANGE))
+fun Character.adjustItemCount(id: Uuid, delta: Int): Character {
+    val item = item(id) ?: return this
+    return withItemCount(item, (itemCount(item) + delta).coerceIn(Item.COUNT_RANGE))
+}
 
 private fun Character.withItemCount(item: Item, count: Int): Character = withPlayState(playState.withItemCount(item.id, count))
 
 sealed interface ItemUse {
-    data class Used(val character: Character) : ItemUse
+    data class Used(val character: Character, val item: Item) : ItemUse
 
     data object NoneLeft : ItemUse
 
     data object NotUsable : ItemUse
 
     data object SlotSpent : ItemUse
+
+    data object NotFound : ItemUse
 }
 
-fun Character.useItem(item: Item, healAmount: HitPointAmount? = null): ItemUse {
+fun Character.useItem(id: Uuid, healAmount: HitPointAmount? = null): ItemUse {
+    val item = item(id) ?: return ItemUse.NotFound
     val cost = item.actionCost ?: return ItemUse.NotUsable
     if (itemCount(item) == 0) return ItemUse.NoneLeft
     val ticked = when (val tick = tick(cost)) {
@@ -40,5 +45,5 @@ fun Character.useItem(item: Item, healAmount: HitPointAmount? = null): ItemUse {
     }
     val counted = ticked.withItemCount(item, itemCount(item) - 1)
     val healing = item.healing?.let { healAmount ?: HitPointAmount(it.average()) }
-    return ItemUse.Used(healing?.let { counted.heal(it) } ?: counted)
+    return ItemUse.Used(healing?.let { counted.heal(it) } ?: counted, item)
 }

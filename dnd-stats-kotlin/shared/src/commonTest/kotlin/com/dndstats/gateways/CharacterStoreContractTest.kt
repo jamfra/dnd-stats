@@ -322,13 +322,13 @@ abstract class CharacterStoreContractTest {
         )
         val ki = Feature(Uuid.random(), Name("Ki"), ActionCost.ACTION, UsesFormula.CharacterLevel, Recharge.SHORT_REST)
         val character =
-            createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).useFeature(surge).used()
+            createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).useFeature(surge.id).used()
         val id = store.save(character)
 
         assertEquals(character, store.get(id))
         assertEquals(character, store.getAll().single().character)
 
-        val edited = character.removeFeature(inspiration.id).restoreUse(surge)
+        val edited = character.removeFeature(inspiration.id).restoreUse(surge.id)
         store.update(id, edited)
         assertEquals(edited, store.get(id))
     }
@@ -371,12 +371,12 @@ abstract class CharacterStoreContractTest {
         assertEquals(packed, store.get(id))
         assertEquals(packed, store.getAll().single().character)
 
-        store.update(id, packed.removeItem(rope.id).adjustItemCount(potion, -1))
+        store.update(id, packed.removeItem(rope.id).adjustItemCount(potion.id, -1))
         val updated = assertNotNull(store.get(id))
         assertEquals(listOf(potion), updated.items)
         assertEquals(mapOf(potion.id to 1), updated.playState.itemCounts)
 
-        store.update(id, updated.adjustItemCount(potion, -1))
+        store.update(id, updated.adjustItemCount(potion.id, -1))
         assertEquals(0, assertNotNull(store.get(id)).itemCount(potion))
     }
 

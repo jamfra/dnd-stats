@@ -115,7 +115,7 @@ class GetCharacterSheetTest {
     fun `lists features with max and remaining uses`() {
         val surge =
             Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
-        every { store.get(any()) } returns mockCharacter.addFeature(surge).useFeature(surge).used()
+        every { store.get(any()) } returns mockCharacter.addFeature(surge).useFeature(surge.id).used()
 
         val features = assertIs<GetCharacterSheet.Output.Found>(
             getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))

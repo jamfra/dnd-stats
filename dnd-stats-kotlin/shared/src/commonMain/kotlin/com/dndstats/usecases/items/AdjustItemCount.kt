@@ -25,7 +25,7 @@ class AdjustItemCount(private val store: CharacterStore, private val clock: Cloc
     private fun attempt(input: Input): Output {
         val character = store.get(input.characterId)
         val item = character?.item(input.itemId) ?: return Output.NotFound
-        val adjusted = character.adjustItemCount(item, input.delta)
+        val adjusted = character.adjustItemCount(item.id, input.delta)
         val event = PlayEvent.ItemCountChanged(item.name, character.itemCount(item), adjusted.itemCount(item))
         val played = Played(adjusted, event)
         return if (store.recordPlay(input.characterId, character, played, clock)) Output.Adjusted else Output.NotFound

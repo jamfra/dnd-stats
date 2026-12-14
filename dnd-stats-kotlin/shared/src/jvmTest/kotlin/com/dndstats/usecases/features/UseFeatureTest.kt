@@ -40,7 +40,7 @@ class UseFeatureTest {
     @Test
     fun `reports no uses left without saving`() {
         val spent =
-            ariaForPlay.addFeature(actionSurge).useFeature(actionSurge).used().useFeature(actionSurge).used()
+            ariaForPlay.addFeature(actionSurge).useFeature(actionSurge.id).used().useFeature(actionSurge.id).used()
         every { store.get(id) } returns spent
 
         assertEquals(UseFeature.Output.NoUsesLeft, useFeature.execute(UseFeature.Input(id, actionSurge.id)))

@@ -26,7 +26,7 @@ class RestoreFeatureUseTest {
 
     @Test
     fun `restores one use`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).useFeature(actionSurge).used())
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).useFeature(actionSurge.id).used())
 
         assertEquals(RestoreFeatureUse.Output.Restored, restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id)))
         assertEquals(0, saved().playState.spent(actionSurge.id))
@@ -51,7 +51,7 @@ class RestoreFeatureUseTest {
 
     @Test
     fun `logs the change with the play state from before it`() {
-        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).useFeature(actionSurge).used())
+        val saved = store.capturingUpdates(id, ariaForPlay.addFeature(actionSurge).useFeature(actionSurge.id).used())
 
         restoreFeatureUse.execute(RestoreFeatureUse.Input(id, actionSurge.id))
 

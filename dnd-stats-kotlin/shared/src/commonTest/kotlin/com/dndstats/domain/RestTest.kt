@@ -80,7 +80,7 @@ class RestTest {
 
     @Test
     fun `a short rest recovers short rest features and pact slots and ends combat`() {
-        val tired = fighter.addFeature(surge).addFeature(indomitable).useFeature(surge).used().useFeature(indomitable).used()
+        val tired = fighter.addFeature(surge).addFeature(indomitable).useFeature(surge.id).used().useFeature(indomitable.id).used()
             .startCombat()
 
         val rest = shortRest(tired)
@@ -100,7 +100,7 @@ class RestTest {
 
     @Test
     fun `a long rest restores hit points, clears temp hp, recovers everything and lowers exhaustion`() {
-        val worn = fighter.addFeature(surge).addFeature(indomitable).useFeature(indomitable).used()
+        val worn = fighter.addFeature(surge).addFeature(indomitable).useFeature(indomitable.id).used()
             .takeDamage(HitPointAmount(20)).gainTemporaryHitPoints(HitPointAmount(4)).withExhaustion(ExhaustionLevel(2)).startCombat()
 
         val rest = worn.longRest()

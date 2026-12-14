@@ -23,7 +23,7 @@ class EditFeatureTest {
     @Test
     fun `replaces the feature and clamps its spent uses`() {
         val spentTwice =
-            ariaForPlay.addFeature(actionSurge).useFeature(actionSurge).used().useFeature(actionSurge).used()
+            ariaForPlay.addFeature(actionSurge).useFeature(actionSurge.id).used().useFeature(actionSurge.id).used()
         val saved = store.capturingUpdates(id, spentTwice)
 
         val output = editFeature.execute(EditFeature.Input(id, actionSurge.id, actionSurgeInput.copy(name = "Surge", fixedUses = 1)))

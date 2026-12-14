@@ -2,12 +2,10 @@ package com.dndstats.usecases.items
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.HitPointAmount
-import com.dndstats.domain.Item
 import com.dndstats.domain.ItemUse
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Validated
 import com.dndstats.domain.currentHitPoints
-import com.dndstats.domain.item
 import com.dndstats.domain.useItem
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.Clock
@@ -46,20 +44,20 @@ class UseItem(private val store: CharacterStore, private val clock: Clock = syst
         value?.let { hitPointAmount(it) } ?: Validated.Valid(null)
 
     private fun find(input: Input, amount: HitPointAmount?): Output {
-        val character = store.get(input.characterId)
-        val item = character?.item(input.itemId) ?: return Output.NotFound
-        return use(input.characterId, character, item, amount)
+        val character = store.get(input.characterId) ?: return Output.NotFound
+        return use(input, character, amount)
     }
 
-    private fun use(characterId: Uuid, character: Character, item: Item, amount: HitPointAmount?): Output =
-        when (val used = character.useItem(item, amount)) {
+    private fun use(input: Input, character: Character, amount: HitPointAmount?): Output =
+        when (val used = character.useItem(input.itemId, amount)) {
+            ItemUse.NotFound -> Output.NotFound
             ItemUse.NoneLeft -> Output.NoneLeft
             ItemUse.NotUsable -> Output.NotUsable
             ItemUse.SlotSpent -> Output.SlotSpent
             is ItemUse.Used -> {
-                val healed = if (item.healing != null) used.character.currentHitPoints() - character.currentHitPoints() else null
-                val played = Played(used.character, PlayEvent.ItemUsed(item.name, healed))
-                if (store.recordPlay(characterId, character, played, clock)) Output.Used else Output.NotFound
+                val healed = if (used.item.healing != null) used.character.currentHitPoints() - character.currentHitPoints() else null
+                val played = Played(used.character, PlayEvent.ItemUsed(used.item.name, healed))
+                if (store.recordPlay(input.characterId, character, played, clock)) Output.Used else Output.NotFound
             }
         }
 }
