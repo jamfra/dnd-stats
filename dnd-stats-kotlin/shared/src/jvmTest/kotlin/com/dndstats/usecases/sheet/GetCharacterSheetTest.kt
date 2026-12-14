@@ -18,10 +18,10 @@ import com.dndstats.domain.Recharge
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.equip
 import com.dndstats.domain.equipped
 import com.dndstats.domain.useFeature
 import com.dndstats.domain.used
-import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.ClassOption

@@ -49,6 +49,18 @@ class EquippedWeaponTest {
     }
 
     @Test
+    fun `equipping is neither a build change nor play`() {
+        val sword = weapon()
+        val armed = aria.addWeapon(sword)
+
+        val equipped = armed.equip(sword.id).equipped()
+
+        assertEquals(armed.buildVersion, equipped.buildVersion)
+        assertEquals(armed.playState, equipped.playState)
+        assertEquals(armed.buildVersion, equipped.unequip().buildVersion)
+    }
+
+    @Test
     fun `cannot equip a weapon it does not carry`() {
         assertEquals(Equip.NotCarried, aria.equip(Uuid.random()))
     }

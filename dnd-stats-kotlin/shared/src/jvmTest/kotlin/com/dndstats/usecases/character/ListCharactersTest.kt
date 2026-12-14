@@ -9,7 +9,6 @@ import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
-import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.StoredCharacter
 import com.dndstats.usecases.mockStore

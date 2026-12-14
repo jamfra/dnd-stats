@@ -29,6 +29,7 @@ import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addCondition
 import com.dndstats.domain.addFeature
+import com.dndstats.domain.addWeapon
 import com.dndstats.gateways.db.DndStatsDatabase
 import com.dndstats.usecases.CharacterStore
 import org.junit.jupiter.api.io.TempDir

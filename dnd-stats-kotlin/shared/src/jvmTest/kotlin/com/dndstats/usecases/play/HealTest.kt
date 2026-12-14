@@ -11,7 +11,6 @@ import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Timestamp
-import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.Saved
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock

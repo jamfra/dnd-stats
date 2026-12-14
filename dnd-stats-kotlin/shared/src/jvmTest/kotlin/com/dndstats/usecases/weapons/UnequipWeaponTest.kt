@@ -1,7 +1,9 @@
 package com.dndstats.usecases.weapons
 
 import com.dndstats.domain.Character
+import com.dndstats.domain.equip
 import com.dndstats.domain.equipped
+import com.dndstats.domain.equippedWeapon
 import com.dndstats.usecases.characterWith
 import com.dndstats.usecases.mockStore
 import com.dndstats.usecases.weaponWithId

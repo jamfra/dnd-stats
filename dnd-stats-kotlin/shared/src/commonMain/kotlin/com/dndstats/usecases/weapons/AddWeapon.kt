@@ -2,6 +2,7 @@ package com.dndstats.usecases.weapons
 
 import com.dndstats.domain.Validated
 import com.dndstats.domain.Weapon
+import com.dndstats.domain.addWeapon
 import com.dndstats.usecases.CharacterStore
 import kotlin.uuid.Uuid
 

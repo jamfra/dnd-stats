@@ -27,6 +27,7 @@ import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
+import com.dndstats.domain.equippedWeapon
 import com.dndstats.gateways.db.Character_record
 import com.dndstats.gateways.db.Feature_record
 import com.dndstats.gateways.db.Item_record

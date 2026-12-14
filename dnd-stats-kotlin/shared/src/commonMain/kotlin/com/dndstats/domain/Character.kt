@@ -13,7 +13,9 @@ data class Character internal constructor(
     val buildVersion: Int = 0,
 ) {
     init {
-        require(equippedWeaponId == null || hasWeapon(equippedWeaponId)) { "Equipped weapon $equippedWeaponId is not carried" }
+        require(equippedWeaponId == null || weapons.any { it.id == equippedWeaponId }) {
+            "Equipped weapon $equippedWeaponId is not carried"
+        }
         require(playState == playState.fittedTo(details, features, items)) { "Play state $playState does not fit the build" }
     }
 
@@ -26,21 +28,6 @@ data class Character internal constructor(
     ) {
         val modifier: Int get() = score.modifier
     }
-
-    fun hasWeapon(id: Uuid): Boolean = weapons.any { it.id == id }
-
-    fun addWeapon(weapon: Weapon): Character = rebuild(weapons = weapons + weapon)
-
-    fun replaceWeapon(weapon: Weapon): Character = rebuild(weapons = weapons.map { if (it.id == weapon.id) weapon else it })
-
-    fun removeWeapon(id: Uuid): Character =
-        rebuild(weapons = weapons.filterNot { it.id == id }, equippedWeaponId = equippedWeaponId.takeUnless { it == id })
-
-    fun equippedWeapon(): Weapon? = weapons.firstOrNull { it.id == equippedWeaponId }
-
-    fun equip(id: Uuid): Equip = if (hasWeapon(id)) Equip.Equipped(copy(equippedWeaponId = id)) else Equip.NotCarried
-
-    fun unequip(): Character = copy(equippedWeaponId = null)
 
     fun withDetails(details: CharacterDetails): Character = rebuild(details = details)
 
@@ -61,6 +48,10 @@ data class Character internal constructor(
         buildVersion = buildVersion + 1,
     )
 
+    internal fun withPlayState(playState: PlayState): Character = copy(playState = playState)
+
+    internal fun withEquippedWeapon(id: Uuid?): Character = copy(equippedWeaponId = id)
+
     fun proficiencyBonus(): Int = details.level.proficiencyBonus
 
     fun getStat(name: ScoreName): StatResult {
@@ -77,9 +68,3 @@ data class Character internal constructor(
 
 internal fun maxHitPoints(details: CharacterDetails): HitPoints =
     details.characterClass.maxHitPoints(details.level, details.abilityScores.get(ScoreName.CONSTITUTION))
-
-sealed interface Equip {
-    data class Equipped(val character: Character) : Equip
-
-    data object NotCarried : Equip
-}

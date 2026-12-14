@@ -9,6 +9,7 @@ import com.dndstats.domain.Spellcasting
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.attackWith
 import com.dndstats.domain.currentHitPoints
+import com.dndstats.domain.equippedWeapon
 import com.dndstats.domain.hitDie
 import com.dndstats.domain.itemCount
 import com.dndstats.domain.maxUses

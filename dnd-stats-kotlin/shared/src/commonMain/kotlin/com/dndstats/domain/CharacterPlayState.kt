@@ -1,7 +1,5 @@
 package com.dndstats.domain
 
-internal fun Character.withPlayState(playState: PlayState): Character = copy(playState = playState)
-
 fun Character.currentHitPoints(): HitPoints = hitpoints() - playState.damageTaken
 
 fun Character.temporaryHitPoints(): HitPoints = playState.temporaryHitPoints
