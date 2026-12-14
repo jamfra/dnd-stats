@@ -3,6 +3,7 @@ package com.dndstats.domain
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
@@ -23,9 +24,11 @@ class FeatureTest {
     private fun draft(
         name: String = "Action Surge",
         actionCost: ActionCost = ActionCost.FREE,
-        uses: UsesFormula? = UsesFormula.Fixed(1),
+        uses: UsesKind = UsesKind.FIXED,
+        fixedUses: Int = 1,
+        ability: ScoreName = ScoreName.STRENGTH,
         recharge: Recharge = Recharge.SHORT_REST,
-    ) = FeatureDraft(name, actionCost, uses, recharge)
+    ) = FeatureDraft(name, actionCost, uses, fixedUses, ability, recharge)
 
     private fun feature(uses: UsesFormula) = Feature(id, Name("Feature"), ActionCost.ACTION, uses, Recharge.LONG_REST)
 
@@ -48,7 +51,8 @@ class FeatureTest {
             draft(
                 name = "Inspiration",
                 actionCost = ActionCost.BONUS_ACTION,
-                uses = UsesFormula.AbilityModifier(ScoreName.CHARISMA),
+                uses = UsesKind.ABILITY_MODIFIER,
+                ability = ScoreName.CHARISMA,
                 recharge = Recharge.LONG_REST,
             )
                 .validate(id),
@@ -59,15 +63,26 @@ class FeatureTest {
     fun `validation collects every error`() {
         assertEquals(
             Validated.Invalid(listOf(FeatureError.InvalidName(NameError.Required), FeatureError.FixedUsesOutOfRange(1..20))),
-            draft(name = " ", uses = null).validate(id),
+            draft(name = " ", fixedUses = 0).validate(id),
         )
         assertEquals(Validated.Invalid(listOf(FeatureError.InvalidName(NameError.TooLong(50)))), draft(name = "x".repeat(51)).validate(id))
     }
 
     @Test
-    fun `a missing formula means the fixed uses were out of range`() {
-        assertEquals(Validated.Invalid(listOf(FeatureError.FixedUsesOutOfRange(1..20))), draft(uses = null).validate(id))
+    fun `fixed uses out of range are rejected`() {
+        assertEquals(Validated.Invalid(listOf(FeatureError.FixedUsesOutOfRange(1..20))), draft(fixedUses = 21).validate(id))
     }
+
+    @Test
+    fun `fixed uses only matter for the fixed formula`() {
+        assertEquals(UsesFormula.CharacterLevel, validFeature(draft(uses = UsesKind.CHARACTER_LEVEL, fixedUses = 0)).uses)
+        assertEquals(
+            UsesFormula.AbilityModifier(ScoreName.WISDOM),
+            validFeature(draft(uses = UsesKind.ABILITY_MODIFIER, fixedUses = 0, ability = ScoreName.WISDOM)).uses,
+        )
+    }
+
+    private fun validFeature(draft: FeatureDraft): Feature = assertIs<Validated.Valid<Feature>>(draft.validate(id)).value
 
     @Test
     fun `fixed uses are between 1 and 20`() {

@@ -11,7 +11,6 @@ import com.dndstats.usecases.ActionCostOption
 import com.dndstats.usecases.RechargeOption
 import com.dndstats.usecases.UsesOption
 import com.dndstats.usecases.toDomain
-import com.dndstats.usecases.toFormula
 import kotlin.uuid.Uuid
 
 data class FeatureInput(
@@ -23,7 +22,7 @@ data class FeatureInput(
     val recharge: RechargeOption,
 ) {
     internal fun toFeature(id: Uuid): Validated<Feature, FeatureInputError> =
-        FeatureDraft(name, actionCost.toDomain(), uses.toFormula(fixedUses, ability.toDomain()), recharge.toDomain())
+        FeatureDraft(name, actionCost.toDomain(), uses.toDomain(), fixedUses, ability.toDomain(), recharge.toDomain())
             .validate(id)
             .mapErrors { it.toInputError() }
 }

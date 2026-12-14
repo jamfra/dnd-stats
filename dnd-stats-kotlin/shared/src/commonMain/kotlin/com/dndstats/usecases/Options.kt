@@ -6,6 +6,7 @@ import com.dndstats.domain.DamageType
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
 import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.UsesKind
 import com.dndstats.domain.WeaponAbility
 
 enum class ActionCostOption { ACTION, BONUS_ACTION, REACTION, FREE }
@@ -28,11 +29,7 @@ internal fun ActionCostOption.toDomain(): ActionCost = ActionCost.valueOf(name)
 
 internal fun ActionCost.toOption(): ActionCostOption = ActionCostOption.valueOf(name)
 
-internal fun UsesOption.toFormula(fixedUses: Int, ability: ScoreName): UsesFormula? = when (this) {
-    UsesOption.FIXED -> UsesFormula.Fixed.parse(fixedUses)
-    UsesOption.CHARACTER_LEVEL -> UsesFormula.CharacterLevel
-    UsesOption.ABILITY_MODIFIER -> UsesFormula.AbilityModifier(ability)
-}
+internal fun UsesOption.toDomain(): UsesKind = UsesKind.valueOf(name)
 
 internal fun UsesFormula.toOption(): UsesOption = when (this) {
     is UsesFormula.Fixed -> UsesOption.FIXED

@@ -5,10 +5,8 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
-import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class OptionsTest {
@@ -26,18 +24,11 @@ class OptionsTest {
     @Test
     fun `options round trip through the domain`() {
         ActionCostOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
-        UsesOption.entries.forEach { assertEquals(it, it.toFormula(1, ScoreName.WISDOM)?.toOption()) }
+        UsesOption.entries.forEach { assertEquals(it.name, it.toDomain().name) }
         RechargeOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         AbilityOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         DamageTypeOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         WeaponAbilityOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
         ClassOption.entries.forEach { assertEquals(it, it.toDomain().toOption()) }
-    }
-
-    @Test
-    fun `fixed uses only matter for the fixed formula`() {
-        assertEquals(UsesFormula.CharacterLevel, UsesOption.CHARACTER_LEVEL.toFormula(0, ScoreName.WISDOM))
-        assertEquals(UsesFormula.AbilityModifier(ScoreName.WISDOM), UsesOption.ABILITY_MODIFIER.toFormula(0, ScoreName.WISDOM))
-        assertNull(UsesOption.FIXED.toFormula(0, ScoreName.WISDOM))
     }
 }
