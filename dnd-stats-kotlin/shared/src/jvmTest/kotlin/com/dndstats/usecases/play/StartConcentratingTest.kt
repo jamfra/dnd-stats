@@ -57,7 +57,7 @@ class StartConcentratingTest {
 
         startConcentrating.execute(StartConcentrating.Input(id, "Bless"))
 
-        assertEquals(PlayEvent.ConcentrationStarted("Bless"), saved.event)
+        assertEquals(PlayEvent.ConcentrationStarted(Concentration("Bless")), saved.event)
         assertEquals(Timestamp(1_700_000_000_000), saved.logEntry.at)
         assertEquals(store.get(id)?.playState, saved.logEntry.snapshot)
     }

@@ -55,7 +55,7 @@ internal fun PlayEvent.toLogEvent(): LogEvent = when (this) {
     is PlayEvent.ConditionAdded -> LogEvent.ConditionAdded(condition.displayName)
     is PlayEvent.ConditionRemoved -> LogEvent.ConditionRemoved(condition.displayName)
     is PlayEvent.ExhaustionChanged -> LogEvent.ExhaustionChanged(from.value, to.value)
-    is PlayEvent.ConcentrationStarted -> LogEvent.ConcentrationStarted(label)
+    is PlayEvent.ConcentrationStarted -> LogEvent.ConcentrationStarted(concentration.label)
     PlayEvent.ConcentrationStopped -> LogEvent.ConcentrationStopped
     is PlayEvent.FeatureUsed -> LogEvent.FeatureUsed(feature.value)
     is PlayEvent.FeatureRestored -> LogEvent.FeatureRestored(feature.value)

@@ -15,7 +15,7 @@ sealed interface PlayEvent {
 
     data class ExhaustionChanged(val from: ExhaustionLevel, val to: ExhaustionLevel) : PlayEvent
 
-    data class ConcentrationStarted(val label: String?) : PlayEvent
+    data class ConcentrationStarted(val concentration: Concentration) : PlayEvent
 
     data object ConcentrationStopped : PlayEvent
 

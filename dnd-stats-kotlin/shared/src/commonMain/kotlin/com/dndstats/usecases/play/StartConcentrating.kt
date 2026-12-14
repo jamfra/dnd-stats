@@ -29,7 +29,7 @@ class StartConcentrating(private val store: CharacterStore, private val clock: C
 
     private fun apply(id: Uuid, value: Concentration): Output {
         val played = store.play(id, clock) { character ->
-            Played(character.startConcentrating(value), PlayEvent.ConcentrationStarted(value.label))
+            Played(character.startConcentrating(value), PlayEvent.ConcentrationStarted(value))
         }
         return if (played) Output.Applied else Output.NotFound
     }

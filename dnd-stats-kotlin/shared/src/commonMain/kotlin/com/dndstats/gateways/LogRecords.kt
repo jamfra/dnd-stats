@@ -63,7 +63,7 @@ private fun PlayEvent.toRecord(): Pair<String, EventRecord> = when (this) {
     is PlayEvent.ConditionAdded -> "CONDITION_ADDED" to EventRecord(name = condition.displayName)
     is PlayEvent.ConditionRemoved -> "CONDITION_REMOVED" to EventRecord(name = condition.displayName)
     is PlayEvent.ExhaustionChanged -> "EXHAUSTION_CHANGED" to EventRecord(from = from.value, to = to.value)
-    is PlayEvent.ConcentrationStarted -> "CONCENTRATION_STARTED" to EventRecord(name = label)
+    is PlayEvent.ConcentrationStarted -> "CONCENTRATION_STARTED" to EventRecord(name = concentration.label)
     PlayEvent.ConcentrationStopped -> "CONCENTRATION_STOPPED" to EventRecord()
     is PlayEvent.FeatureUsed -> "FEATURE_USED" to EventRecord(name = feature.value)
     is PlayEvent.FeatureRestored -> "FEATURE_RESTORED" to EventRecord(name = feature.value)
@@ -89,7 +89,7 @@ internal fun event(kind: String, encoded: String): PlayEvent {
         "CONDITION_ADDED" -> PlayEvent.ConditionAdded(r.condition())
         "CONDITION_REMOVED" -> PlayEvent.ConditionRemoved(r.condition())
         "EXHAUSTION_CHANGED" -> PlayEvent.ExhaustionChanged(ExhaustionLevel(r.from()), ExhaustionLevel(r.to()))
-        "CONCENTRATION_STARTED" -> PlayEvent.ConcentrationStarted(r.name)
+        "CONCENTRATION_STARTED" -> PlayEvent.ConcentrationStarted(Concentration(r.name))
         "CONCENTRATION_STOPPED" -> PlayEvent.ConcentrationStopped
         "FEATURE_USED" -> PlayEvent.FeatureUsed(Name(r.name()))
         "FEATURE_RESTORED" -> PlayEvent.FeatureRestored(Name(r.name()))

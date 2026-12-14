@@ -7,6 +7,7 @@ import com.dndstats.domain.ActionCost
 import com.dndstats.domain.Character
 import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
+import com.dndstats.domain.Concentration
 import com.dndstats.domain.Condition
 import com.dndstats.domain.DamageType
 import com.dndstats.domain.Dice
@@ -286,8 +287,8 @@ private val ALL_EVENTS: List<Pair<String, PlayEvent>> = listOf(
     "CONDITION_ADDED" to PlayEvent.ConditionAdded(Condition.POISONED),
     "CONDITION_REMOVED" to PlayEvent.ConditionRemoved(Condition.PRONE),
     "EXHAUSTION_CHANGED" to PlayEvent.ExhaustionChanged(ExhaustionLevel(1), ExhaustionLevel(2)),
-    "CONCENTRATION_STARTED" to PlayEvent.ConcentrationStarted("Bless"),
-    "CONCENTRATION_STARTED" to PlayEvent.ConcentrationStarted(null),
+    "CONCENTRATION_STARTED" to PlayEvent.ConcentrationStarted(Concentration("Bless")),
+    "CONCENTRATION_STARTED" to PlayEvent.ConcentrationStarted(Concentration()),
     "CONCENTRATION_STOPPED" to PlayEvent.ConcentrationStopped,
     "FEATURE_USED" to PlayEvent.FeatureUsed(Name("Second Wind")),
     "FEATURE_RESTORED" to PlayEvent.FeatureRestored(Name("Second Wind")),
