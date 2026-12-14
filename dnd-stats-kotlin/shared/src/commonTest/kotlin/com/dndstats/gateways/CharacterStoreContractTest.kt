@@ -31,6 +31,7 @@ import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.Vitality
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addCondition
@@ -289,14 +290,14 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `play state round trips and survives updates`() {
         val store = createStore()
-        val playState = PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(3))
+        val playState = PlayState(vitality = Vitality(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(3)))
         val id = store.save(createCharacter("Aria").withPlayState(playState))
 
         assertEquals(playState, assertNotNull(store.get(id)).playState)
         assertEquals(playState, store.getAll().single().character.playState)
 
-        store.update(id, createCharacter("Aria").withPlayState(PlayState(damageTaken = HitPoints(1))))
-        assertEquals(PlayState(damageTaken = HitPoints(1)), assertNotNull(store.get(id)).playState)
+        store.update(id, createCharacter("Aria").withPlayState(PlayState(vitality = Vitality(damageTaken = HitPoints(1)))))
+        assertEquals(PlayState(vitality = Vitality(damageTaken = HitPoints(1))), assertNotNull(store.get(id)).playState)
     }
 
     @Test
@@ -392,9 +393,9 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `spent hit dice round trip`() {
         val store = createStore()
-        val id = store.save(createCharacter("Aria").withPlayState(PlayState(spentHitDice = 1)))
+        val id = store.save(createCharacter("Aria").withPlayState(PlayState(vitality = Vitality(spentHitDice = 1))))
 
-        assertEquals(1, assertNotNull(store.get(id)).playState.spentHitDice)
+        assertEquals(1, assertNotNull(store.get(id)).playState.vitality.spentHitDice)
     }
 
     private fun entry(event: PlayEvent, before: Character, after: Character) = LogEntry(

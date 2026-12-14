@@ -18,6 +18,7 @@ import com.dndstats.domain.Recharge
 import com.dndstats.domain.Species
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.Vitality
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.equip
@@ -88,7 +89,7 @@ class GetCharacterSheetTest {
 
     @Test
     fun `shows current and temporary hit points from play state`() {
-        val hurt = PlayState(damageTaken = HitPoints(5), temporaryHitPoints = HitPoints(3))
+        val hurt = PlayState(vitality = Vitality(damageTaken = HitPoints(5), temporaryHitPoints = HitPoints(3)))
         every { store.get(any()) } returns mockCharacter.withPlayState(hurt)
 
         val sheet = assertIs<GetCharacterSheet.Output.Found>(getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))).sheet

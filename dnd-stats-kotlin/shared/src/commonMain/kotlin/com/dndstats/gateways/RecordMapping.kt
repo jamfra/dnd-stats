@@ -27,6 +27,7 @@ import com.dndstats.domain.Species
 import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
+import com.dndstats.domain.Vitality
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.equippedWeapon
@@ -57,8 +58,8 @@ internal fun Character.toRow(): Character_record {
         charisma = info.abilityScores.charisma.value.toLong(),
         armour_class_override = info.armourClassOverride?.toLong(),
         equipped_weapon_id = equippedWeapon()?.id?.toString(),
-        damage_taken = playState.damageTaken.value.toLong(),
-        temporary_hit_points = playState.temporaryHitPoints.value.toLong(),
+        damage_taken = playState.vitality.damageTaken.value.toLong(),
+        temporary_hit_points = playState.vitality.temporaryHitPoints.value.toLong(),
         exhaustion_level = playState.exhaustionLevel.value.toLong(),
         concentrating = if (playState.concentration != null) 1L else 0L,
         concentration_label = playState.concentration?.label,
@@ -69,7 +70,7 @@ internal fun Character.toRow(): Character_record {
         bonus_used = flag(playState.combat?.isUsed(TurnSlot.BONUS_ACTION) == true),
         reaction_used = flag(playState.combat?.isUsed(TurnSlot.REACTION) == true),
         feet_moved = (playState.combat?.feetMoved ?: Feet.ZERO).value.toLong(),
-        spent_hit_dice = playState.spentHitDice.toLong(),
+        spent_hit_dice = playState.vitality.spentHitDice.toLong(),
         build_version = buildVersion.toLong(),
         session = playState.session.toLong(),
     )
@@ -85,13 +86,15 @@ internal fun Character_record.toDomain(children: ChildRecords): Character {
         items = children.items.map { it.toDomain() },
         buildVersion = build_version.toInt(),
         playState = PlayState(
-            damageTaken = HitPoints(damage_taken.toInt()),
-            temporaryHitPoints = HitPoints(temporary_hit_points.toInt()),
+            vitality = Vitality(
+                damageTaken = HitPoints(damage_taken.toInt()),
+                temporaryHitPoints = HitPoints(temporary_hit_points.toInt()),
+                spentHitDice = spent_hit_dice.toInt(),
+            ),
             conditions = children.conditions.map { Condition.valueOf(it) }.toSet(),
             exhaustionLevel = ExhaustionLevel(exhaustion_level.toInt()),
             concentration = if (concentrating != 0L) Concentration(concentration_label) else null,
             combat = combat(),
-            spentHitDice = spent_hit_dice.toInt(),
             session = session.toInt(),
             spentSlots = children.spentSlots.associate { SpellLevel(it.slot_level.toInt()) to it.spent.toInt() },
             spentUses = children.features.filter { it.uses_spent > 0 }.associate { Uuid.parse(it.id) to it.uses_spent.toInt() },

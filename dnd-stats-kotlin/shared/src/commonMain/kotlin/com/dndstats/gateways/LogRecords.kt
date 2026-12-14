@@ -14,6 +14,7 @@ import com.dndstats.domain.PlayState
 import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
+import com.dndstats.domain.Vitality
 import com.dndstats.gateways.db.Log_entry
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -122,8 +123,8 @@ private fun EventRecord.to(): Int = checkNotNull(to) { "Log event has no to" }
 
 internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
     SnapshotRecord(
-        damageTaken = damageTaken.value,
-        temporaryHitPoints = temporaryHitPoints.value,
+        damageTaken = vitality.damageTaken.value,
+        temporaryHitPoints = vitality.temporaryHitPoints.value,
         conditions = conditions.map { it.name },
         exhaustionLevel = exhaustionLevel.value,
         concentrating = concentration != null,
@@ -131,7 +132,7 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
         spentUses = spentUses.mapKeys { it.key.toString() },
         combat = combat?.toRecord(),
         spentSlots = spentSlots.mapKeys { it.key.value.toString() },
-        spentHitDice = spentHitDice,
+        spentHitDice = vitality.spentHitDice,
         session = session,
         itemCounts = itemCounts.mapKeys { it.key.toString() },
     ),
@@ -140,15 +141,13 @@ internal fun PlayState.toSnapshotJson(): String = json.encodeToString(
 internal fun snapshot(encoded: String): PlayState {
     val r = json.decodeFromString<SnapshotRecord>(encoded)
     return PlayState(
-        damageTaken = HitPoints(r.damageTaken),
-        temporaryHitPoints = HitPoints(r.temporaryHitPoints),
+        vitality = Vitality(HitPoints(r.damageTaken), HitPoints(r.temporaryHitPoints), r.spentHitDice),
         conditions = r.conditions.map { Condition.valueOf(it) }.toSet(),
         exhaustionLevel = ExhaustionLevel(r.exhaustionLevel),
         concentration = if (r.concentrating) Concentration(r.concentrationLabel) else null,
         spentUses = r.spentUses.mapKeys { Uuid.parse(it.key) },
         combat = r.combat?.let { Combat(it.round, usedSlots(it.action, it.bonus, it.reaction), Feet(it.feetMoved)) },
         spentSlots = r.spentSlots.mapKeys { SpellLevel(it.key.toInt()) },
-        spentHitDice = r.spentHitDice,
         session = r.session,
         itemCounts = r.itemCounts.filterValues { it > 0 }.mapKeys { Uuid.parse(it.key) },
     )

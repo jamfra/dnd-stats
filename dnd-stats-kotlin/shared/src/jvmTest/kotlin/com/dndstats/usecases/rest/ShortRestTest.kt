@@ -32,7 +32,7 @@ class ShortRestTest {
         assertEquals(listOf(7), output.summary.hitDieHealing)
         assertEquals(3, output.summary.hitPointsBefore)
         assertEquals(10, output.summary.hitPointsAfter)
-        assertEquals(1, saved().playState.spentHitDice)
+        assertEquals(1, saved().playState.vitality.spentHitDice)
         verify(exactly = 1) { store.record(id, any(), any()) }
     }
 

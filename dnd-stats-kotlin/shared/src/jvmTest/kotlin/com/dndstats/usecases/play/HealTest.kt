@@ -12,6 +12,7 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Species
 import com.dndstats.domain.Timestamp
+import com.dndstats.domain.Vitality
 import com.dndstats.usecases.Saved
 import com.dndstats.usecases.capturingUpdates
 import com.dndstats.usecases.fixedClock
@@ -38,11 +39,11 @@ class HealTest {
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
         )
     )
-        .withPlayState(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2)))
+        .withPlayState(PlayState(vitality = Vitality(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2))))
 
     @Test
     fun `heals and saves`() {
-        assertEquals(PlayState(damageTaken = HitPoints(1), temporaryHitPoints = HitPoints(2)), applied(3)().playState)
+        assertEquals(PlayState(vitality = Vitality(damageTaken = HitPoints(1), temporaryHitPoints = HitPoints(2))), applied(3)().playState)
     }
 
     @Test

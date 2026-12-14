@@ -29,7 +29,7 @@ class LongRestTest {
         val output = assertIs<LongRest.Output.Rested>(longRest.execute(LongRest.Input(id)))
 
         assertEquals(11, output.summary.hitPointsAfter)
-        assertEquals(HitPoints(0), saved().playState.damageTaken)
+        assertEquals(HitPoints(0), saved().playState.vitality.damageTaken)
     }
 
     @Test

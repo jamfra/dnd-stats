@@ -1,7 +1,7 @@
 package com.dndstats.domain
 
 internal fun PlayState.fittedTo(details: CharacterDetails, features: List<Feature>, items: List<Item>): PlayState = copy(
-    damageTaken = minOf(damageTaken, maxHitPoints(details)),
+    vitality = vitality.fittedTo(maxHitPoints(details), details.level),
     spentUses = features.mapNotNull { feature ->
         val spent = minOf(spent(feature.id), feature.maxUses(details))
         if (spent > 0) feature.id to spent else null
@@ -13,6 +13,5 @@ internal fun PlayState.fittedTo(details: CharacterDetails, features: List<Featur
             if (fitted > 0) level to fitted else null
         }.toMap()
     },
-    spentHitDice = spentHitDice.coerceAtMost(details.level.value),
     itemCounts = itemCounts.filterKeys { id -> items.any { it.id == id } },
 )

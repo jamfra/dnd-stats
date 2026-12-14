@@ -32,7 +32,7 @@ class RestTest {
     fun `hit dice match the level and class`() {
         assertEquals(Die.D10, fighter.hitDie())
         assertEquals(5, fighter.remainingHitDice())
-        assertFailsWith<IllegalArgumentException> { fighter.withPlayState(PlayState(spentHitDice = 6)) }
+        assertFailsWith<IllegalArgumentException> { fighter.withPlayState(PlayState(vitality = Vitality(spentHitDice = 6))) }
     }
 
     @Test
@@ -43,7 +43,7 @@ class RestTest {
 
         assertEquals(listOf(HitPoints(8), HitPoints(5)), rest.summary.hitDieHealing)
         assertEquals(hurt.currentHitPoints() + HitPoints(13), rest.character.currentHitPoints())
-        assertEquals(2, rest.character.playState.spentHitDice)
+        assertEquals(2, rest.character.playState.vitality.spentHitDice)
     }
 
     @Test
@@ -139,6 +139,6 @@ class RestTest {
     fun `spent hit dice are clamped when the level drops`() {
         val spent = shortRest(fighter, 1, 1, 1, 1).character
 
-        assertEquals(2, spent.withDetails(spent.details.copy(level = Level(2))).playState.spentHitDice)
+        assertEquals(2, spent.withDetails(spent.details.copy(level = Level(2))).playState.vitality.spentHitDice)
     }
 }

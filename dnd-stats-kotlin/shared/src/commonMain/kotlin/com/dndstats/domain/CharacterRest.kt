@@ -23,7 +23,7 @@ sealed interface RestError {
 
 fun Character.hitDie(): Die = details.characterClass.hitDie
 
-fun Character.remainingHitDice(): Int = details.level.value - playState.spentHitDice
+fun Character.remainingHitDice(): Int = playState.vitality.remainingHitDice(details.level)
 
 fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
     val errors = shortRestErrors(rolls)
@@ -39,8 +39,7 @@ fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
     )
     val rested = withPlayState(
         playState.copy(
-            damageTaken = healing.fold(playState.damageTaken) { taken, healed -> taken - healed },
-            spentHitDice = playState.spentHitDice + rolls.size,
+            vitality = playState.vitality.spendHitDice(healing),
             spentUses = playState.spentUses - recovery.features.map { it.id }.toSet(),
             spentSlots = playState.spentSlots - recovery.slots,
             combat = null,
@@ -50,12 +49,10 @@ fun Character.shortRest(rolls: List<Int>): Validated<Rest, RestError> {
 }
 
 fun Character.longRest(): Rest {
-    val recovered = minOf(playState.spentHitDice, (details.level.value / 2).coerceAtLeast(1))
+    val recovered = playState.vitality.hitDiceRecoveredByLongRest(details.level)
     val rested = withPlayState(
         playState.copy(
-            damageTaken = HitPoints.ZERO,
-            temporaryHitPoints = HitPoints.ZERO,
-            spentHitDice = playState.spentHitDice - recovered,
+            vitality = playState.vitality.longRest(details.level),
             spentUses = emptyMap(),
             spentSlots = emptyMap(),
             exhaustionLevel = playState.exhaustionLevel.recovered(),

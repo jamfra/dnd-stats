@@ -205,7 +205,7 @@ class CharacterTest {
 
     @Test
     fun `current hit points are max minus damage taken`() {
-        val hurt = aria.withPlayState(PlayState(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2)))
+        val hurt = aria.withPlayState(PlayState(vitality = Vitality(damageTaken = HitPoints(4), temporaryHitPoints = HitPoints(2))))
 
         assertEquals(HitPoints(7), hurt.currentHitPoints())
         assertEquals(HitPoints(2), hurt.temporaryHitPoints())
@@ -213,19 +213,21 @@ class CharacterTest {
 
     @Test
     fun `current hit points are never negative`() {
-        assertEquals(HitPoints(0), aria.withPlayState(PlayState(damageTaken = HitPoints(11))).currentHitPoints())
-        assertFailsWith<IllegalArgumentException> { aria.withPlayState(PlayState(damageTaken = HitPoints(12))) }
+        fun damaged(amount: Int) = PlayState(vitality = Vitality(damageTaken = HitPoints(amount)))
+
+        assertEquals(HitPoints(0), aria.withPlayState(damaged(11)).currentHitPoints())
+        assertFailsWith<IllegalArgumentException> { aria.withPlayState(damaged(12)) }
     }
 
     @Test
-    fun `play state rejects negative values`() {
-        assertFailsWith<IllegalArgumentException> { PlayState(damageTaken = HitPoints(-1)) }
-        assertFailsWith<IllegalArgumentException> { PlayState(temporaryHitPoints = HitPoints(-1)) }
+    fun `vitality rejects negative values`() {
+        assertFailsWith<IllegalArgumentException> { Vitality(damageTaken = HitPoints(-1)) }
+        assertFailsWith<IllegalArgumentException> { Vitality(temporaryHitPoints = HitPoints(-1)) }
     }
 
     @Test
     fun `editing details keeps play state`() {
-        val playState = PlayState(damageTaken = HitPoints(3), temporaryHitPoints = HitPoints(5))
+        val playState = PlayState(vitality = Vitality(damageTaken = HitPoints(3), temporaryHitPoints = HitPoints(5)))
 
         val edited = aria.withPlayState(playState).withDetails(aria.details.copy(name = Name("Ari")))
 
@@ -234,7 +236,7 @@ class CharacterTest {
 
     @Test
     fun `levelling up raises current hit points by the max hit point gain`() {
-        val hurt = aria.withPlayState(PlayState(damageTaken = HitPoints(4)))
+        val hurt = aria.withPlayState(PlayState(vitality = Vitality(damageTaken = HitPoints(4))))
 
         val levelled = hurt.withDetails(aria.details.copy(level = Level(2)))
 
@@ -244,7 +246,7 @@ class CharacterTest {
 
     @Test
     fun `lowering max hit points clamps damage taken`() {
-        val down = aria.withPlayState(PlayState(damageTaken = HitPoints(11)))
+        val down = aria.withPlayState(PlayState(vitality = Vitality(damageTaken = HitPoints(11))))
 
         val weaker = down.withDetails(
             aria.details.copy(
@@ -260,7 +262,7 @@ class CharacterTest {
         )
 
         assertEquals(HitPoints(9), weaker.maxHitPoints())
-        assertEquals(HitPoints(9), weaker.playState.damageTaken)
+        assertEquals(HitPoints(9), weaker.playState.vitality.damageTaken)
         assertEquals(HitPoints(0), weaker.currentHitPoints())
     }
 
@@ -268,13 +270,13 @@ class CharacterTest {
 
     @Test
     fun `damage uses up temporary hit points first`() {
-        val shielded = aria.withPlayState(PlayState(temporaryHitPoints = HitPoints(5)))
+        val shielded = aria.withPlayState(PlayState(vitality = Vitality(temporaryHitPoints = HitPoints(5))))
 
         val partly = shielded.takeDamage(hp(3))
-        assertEquals(PlayState(damageTaken = HitPoints(0), temporaryHitPoints = HitPoints(2)), partly.playState)
+        assertEquals(PlayState(vitality = Vitality(damageTaken = HitPoints(0), temporaryHitPoints = HitPoints(2))), partly.playState)
 
         val through = shielded.takeDamage(hp(8))
-        assertEquals(PlayState(damageTaken = HitPoints(3), temporaryHitPoints = HitPoints(0)), through.playState)
+        assertEquals(PlayState(vitality = Vitality(damageTaken = HitPoints(3), temporaryHitPoints = HitPoints(0))), through.playState)
         assertEquals(HitPoints(8), through.currentHitPoints())
     }
 
@@ -282,7 +284,7 @@ class CharacterTest {
     fun `damage stops at 0 hit points`() {
         val down = aria.takeDamage(hp(50))
 
-        assertEquals(HitPoints(11), down.playState.damageTaken)
+        assertEquals(HitPoints(11), down.playState.vitality.damageTaken)
         assertEquals(HitPoints(0), down.currentHitPoints())
     }
 
@@ -290,7 +292,7 @@ class CharacterTest {
     fun `healing stops at max hit points`() {
         val healed = aria.takeDamage(hp(4)).heal(hp(10))
 
-        assertEquals(HitPoints(0), healed.playState.damageTaken)
+        assertEquals(HitPoints(0), healed.playState.vitality.damageTaken)
         assertEquals(HitPoints(11), healed.currentHitPoints())
     }
 

@@ -1,22 +1,17 @@
 package com.dndstats.domain
 
-fun Character.currentHitPoints(): HitPoints = maxHitPoints() - playState.damageTaken
+fun Character.currentHitPoints(): HitPoints = playState.vitality.current(maxHitPoints())
 
-fun Character.temporaryHitPoints(): HitPoints = playState.temporaryHitPoints
+fun Character.temporaryHitPoints(): HitPoints = playState.vitality.temporaryHitPoints
 
-fun Character.takeDamage(amount: HitPointAmount): Character {
-    val absorbed = minOf(HitPoints(amount.value), playState.temporaryHitPoints)
-    val damageTaken = minOf(playState.damageTaken + amount - absorbed, maxHitPoints())
-    return withPlayState(
-        playState.copy(damageTaken = damageTaken, temporaryHitPoints = playState.temporaryHitPoints - absorbed)
-    )
-}
+fun Character.takeDamage(amount: HitPointAmount): Character = withVitality(playState.vitality.takeDamage(amount, maxHitPoints()))
 
-fun Character.heal(amount: HitPointAmount): Character =
-    withPlayState(playState.copy(damageTaken = playState.damageTaken - amount))
+fun Character.heal(amount: HitPointAmount): Character = withVitality(playState.vitality.heal(amount))
 
 fun Character.gainTemporaryHitPoints(amount: HitPointAmount): Character =
-    withPlayState(playState.copy(temporaryHitPoints = maxOf(playState.temporaryHitPoints, HitPoints(amount.value))))
+    withVitality(playState.vitality.gainTemporaryHitPoints(amount))
+
+private fun Character.withVitality(vitality: Vitality): Character = withPlayState(playState.copy(vitality = vitality))
 
 fun Character.addCondition(condition: Condition): Character =
     withPlayState(playState.copy(conditions = playState.conditions + condition))

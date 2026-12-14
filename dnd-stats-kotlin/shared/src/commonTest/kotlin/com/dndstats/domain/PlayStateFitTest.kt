@@ -25,7 +25,11 @@ class PlayStateFitTest {
     @Test
     fun `play state that already fits is unchanged`() {
         val state =
-            PlayState(damageTaken = HitPoints(2), spentUses = mapOf(surge.id to 1), spentSlots = slotsOf(1 to 1), spentHitDice = 1)
+            PlayState(
+                vitality = Vitality(damageTaken = HitPoints(2), spentHitDice = 1),
+                spentUses = mapOf(surge.id to 1),
+                spentSlots = slotsOf(1 to 1),
+            )
 
         assertEquals(state, state.fittedTo(wizard, listOf(surge), emptyList()))
     }
@@ -34,20 +38,19 @@ class PlayStateFitTest {
     fun `everything spent is capped by what the build allows`() {
         val level1 = wizard.copy(level = Level(1), speed = Feet(20))
         val state = PlayState(
-            damageTaken = HitPoints(50),
+            vitality = Vitality(damageTaken = HitPoints(50), spentHitDice = 3),
             spentUses = mapOf(surge.id to 3),
             combat = Combat(feetMoved = Feet(30)),
             spentSlots = slotsOf(1 to 4, 2 to 2),
-            spentHitDice = 3,
         )
 
         val fitted = state.fittedTo(level1, listOf(surge.copy(uses = UsesFormula.Fixed(2))), emptyList())
 
-        assertEquals(maxHitPoints(level1), fitted.damageTaken)
+        assertEquals(maxHitPoints(level1), fitted.vitality.damageTaken)
         assertEquals(mapOf(surge.id to 2), fitted.spentUses)
         assertEquals(Feet(20), fitted.combat?.feetMoved)
         assertEquals(slotsOf(1 to 2), fitted.spentSlots)
-        assertEquals(1, fitted.spentHitDice)
+        assertEquals(1, fitted.vitality.spentHitDice)
     }
 
     @Test
