@@ -553,7 +553,7 @@ class CharacterSheetViewModelTest {
     }
 
     @Test
-    fun `using a feature in combat ticks its slot and dims that section`() = runTest {
+    fun `using a feature in combat uses its turn slot and dims that section`() = runTest {
         val id = newCharacterId()
         addFeature(id, "Second Wind", ActionCostOption.BONUS_ACTION)
         addFeature(id, "Action Surge", ActionCostOption.FREE)
@@ -664,7 +664,7 @@ class CharacterSheetViewModelTest {
     }
 
     @Test
-    fun `using an item without healing counts it down and ticks its slot in combat`() = runTest {
+    fun `using an item without healing counts it down and uses its turn slot in combat`() = runTest {
         val id = newCharacterId()
         val torch = addItem(id, ItemInput("Torch", 2, ActionCostOption.BONUS_ACTION))
         val viewModel = sheetViewModel(id)

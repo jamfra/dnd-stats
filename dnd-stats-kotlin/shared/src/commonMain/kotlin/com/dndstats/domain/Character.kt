@@ -61,7 +61,7 @@ data class Character internal constructor(
         return StatResult(score = score, savingThrow = savingThrow, proficient = isProficient)
     }
 
-    fun hitpoints(): HitPoints = maxHitPoints(details)
+    fun maxHitPoints(): HitPoints = maxHitPoints(details)
 
     fun armourClass(): Int = armourClass(details.armourClassOverride, details.abilityScores.get(ScoreName.DEXTERITY))
 }

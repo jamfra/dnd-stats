@@ -39,11 +39,11 @@ fun Character.useItem(id: Uuid, healAmount: HitPointAmount? = null): ItemUse {
     val item = item(id) ?: return ItemUse.NotFound
     val cost = item.actionCost ?: return ItemUse.NotUsable
     if (itemCount(item) == 0) return ItemUse.NoneLeft
-    val ticked = when (val tick = tick(cost)) {
-        Tick.SlotSpent -> return ItemUse.SlotSpent
-        is Tick.Ticked -> tick.character
+    val acted = when (val attempt = takeAction(cost)) {
+        ActionAttempt.SlotAlreadyUsed -> return ItemUse.SlotSpent
+        is ActionAttempt.Taken -> attempt.character
     }
-    val counted = ticked.withItemCount(item, itemCount(item) - 1)
+    val counted = acted.withItemCount(item, itemCount(item) - 1)
     val healing = item.healing?.let { healAmount ?: HitPointAmount(it.average()) }
     return ItemUse.Used(healing?.let { counted.heal(it) } ?: counted, item)
 }

@@ -66,7 +66,7 @@ class RestTest {
     fun `short rest healing stops at max hit points`() {
         val rest = shortRest(fighter.takeDamage(HitPointAmount(3)), 10)
 
-        assertEquals(fighter.hitpoints(), rest.character.currentHitPoints())
+        assertEquals(fighter.maxHitPoints(), rest.character.currentHitPoints())
     }
 
     @Test
@@ -105,7 +105,7 @@ class RestTest {
 
         val rest = worn.longRest()
 
-        assertEquals(fighter.hitpoints(), rest.character.currentHitPoints())
+        assertEquals(fighter.maxHitPoints(), rest.character.currentHitPoints())
         assertEquals(HitPoints(0), rest.character.temporaryHitPoints())
         assertEquals(emptyMap(), rest.character.playState.spentUses)
         assertEquals(listOf(indomitable), rest.summary.featuresRecovered)

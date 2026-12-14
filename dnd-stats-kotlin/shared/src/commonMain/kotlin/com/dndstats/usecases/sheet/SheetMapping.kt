@@ -43,7 +43,7 @@ internal fun Character.toSheet(): CharacterSheet {
         characterClass = info.characterClass.toOption(),
         proficiencyBonus = proficiencyBonus(),
         abilityScores = abilityScores,
-        hitpoints = hitpoints().value,
+        hitpoints = maxHitPoints().value,
         currentHitpoints = currentHitPoints().value,
         temporaryHitpoints = temporaryHitPoints().value,
         armourClass = armourClass(),

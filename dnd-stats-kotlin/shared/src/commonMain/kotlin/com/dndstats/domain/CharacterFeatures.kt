@@ -30,9 +30,9 @@ sealed interface FeatureUse {
 fun Character.useFeature(id: Uuid): FeatureUse {
     val feature = feature(id) ?: return FeatureUse.NotFound
     if (remainingUses(feature) <= 0) return FeatureUse.NoneLeft
-    return when (val tick = tick(feature.actionCost)) {
-        Tick.SlotSpent -> FeatureUse.SlotSpent
-        is Tick.Ticked -> FeatureUse.Used(tick.character.withPlayState(tick.character.playState.spendUse(id)), feature)
+    return when (val attempt = takeAction(feature.actionCost)) {
+        ActionAttempt.SlotAlreadyUsed -> FeatureUse.SlotSpent
+        is ActionAttempt.Taken -> FeatureUse.Used(attempt.character.withPlayState(attempt.character.playState.spendUse(id)), feature)
     }
 }
 

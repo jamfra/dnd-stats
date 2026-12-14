@@ -1,12 +1,12 @@
 package com.dndstats.domain
 
-fun Character.currentHitPoints(): HitPoints = hitpoints() - playState.damageTaken
+fun Character.currentHitPoints(): HitPoints = maxHitPoints() - playState.damageTaken
 
 fun Character.temporaryHitPoints(): HitPoints = playState.temporaryHitPoints
 
 fun Character.takeDamage(amount: HitPointAmount): Character {
     val absorbed = minOf(HitPoints(amount.value), playState.temporaryHitPoints)
-    val damageTaken = minOf(playState.damageTaken + amount - absorbed, hitpoints())
+    val damageTaken = minOf(playState.damageTaken + amount - absorbed, maxHitPoints())
     return withPlayState(
         playState.copy(damageTaken = damageTaken, temporaryHitPoints = playState.temporaryHitPoints - absorbed)
     )

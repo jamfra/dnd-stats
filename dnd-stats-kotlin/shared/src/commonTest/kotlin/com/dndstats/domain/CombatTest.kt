@@ -62,20 +62,20 @@ class CombatTest {
     }
 
     @Test
-    fun `ticking marks the slot for each action cost and free costs nothing`() {
+    fun `taking an action marks its slot and free actions cost nothing`() {
         val combat = inCombat()
-        fun ticked(cost: ActionCost) = assertIs<Tick.Ticked>(combat.tick(cost)).character.playState.combat
-        assertEquals(setOf(TurnSlot.ACTION), ticked(ActionCost.ACTION)?.usedSlots)
-        assertEquals(setOf(TurnSlot.BONUS_ACTION), ticked(ActionCost.BONUS_ACTION)?.usedSlots)
-        assertEquals(setOf(TurnSlot.REACTION), ticked(ActionCost.REACTION)?.usedSlots)
-        assertEquals(Combat(), assertIs<Tick.Ticked>(combat.tick(ActionCost.FREE)).character.playState.combat)
+        fun taken(cost: ActionCost) = assertIs<ActionAttempt.Taken>(combat.takeAction(cost)).character.playState.combat
+        assertEquals(setOf(TurnSlot.ACTION), taken(ActionCost.ACTION)?.usedSlots)
+        assertEquals(setOf(TurnSlot.BONUS_ACTION), taken(ActionCost.BONUS_ACTION)?.usedSlots)
+        assertEquals(setOf(TurnSlot.REACTION), taken(ActionCost.REACTION)?.usedSlots)
+        assertEquals(Combat(), assertIs<ActionAttempt.Taken>(combat.takeAction(ActionCost.FREE)).character.playState.combat)
     }
 
     @Test
-    fun `ticking a spent slot reports it and nothing ticks outside combat`() {
+    fun `taking an action with a used slot is refused and outside combat costs nothing`() {
         val spent = inCombat().withSlot(TurnSlot.ACTION, true).changed()
-        assertEquals(Tick.SlotSpent, spent.tick(ActionCost.ACTION))
-        assertEquals(Tick.Ticked(fighter), fighter.tick(ActionCost.ACTION))
+        assertEquals(ActionAttempt.SlotAlreadyUsed, spent.takeAction(ActionCost.ACTION))
+        assertEquals(ActionAttempt.Taken(fighter), fighter.takeAction(ActionCost.ACTION))
     }
 
     @Test

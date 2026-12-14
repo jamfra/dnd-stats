@@ -75,7 +75,7 @@ class ItemTest {
     }
 
     @Test
-    fun `in combat using an item ticks its slot`() {
+    fun `in combat using an item uses its turn slot`() {
         val fighting = brakka.startCombat()
 
         val used = assertIs<ItemUse.Used>(fighting.useItem(potion.id)).character

@@ -68,7 +68,7 @@ class JvmCharacterStoreFactoryTest {
         val migrated = assertNotNull(createJvmCharacterStore(dbFile.absolutePath).get(Uuid.parse(LEGACY_ID)))
 
         assertEquals(PlayState(), migrated.playState)
-        assertEquals(migrated.hitpoints(), migrated.currentHitPoints())
+        assertEquals(migrated.maxHitPoints(), migrated.currentHitPoints())
         assertEquals(Feet(30), migrated.details.speed)
     }
 

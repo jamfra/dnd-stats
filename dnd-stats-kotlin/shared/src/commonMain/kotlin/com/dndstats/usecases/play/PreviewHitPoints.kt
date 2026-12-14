@@ -33,5 +33,5 @@ class PreviewHitPoints(private val store: CharacterStore) {
         return Output.Preview(before = character.hitPoints(), after = after.hitPoints())
     }
 
-    private fun Character.hitPoints() = HitPoints(currentHitPoints().value, hitpoints().value, temporaryHitPoints().value)
+    private fun Character.hitPoints() = HitPoints(currentHitPoints().value, maxHitPoints().value, temporaryHitPoints().value)
 }

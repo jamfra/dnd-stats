@@ -38,7 +38,7 @@ class CharacterPreviewTest {
         val result = preview(armourClassOverride = 17)
 
         assertEquals(character.armourClass(), result.armourClass)
-        assertEquals(character.hitpoints(), result.maxHitPoints)
+        assertEquals(character.maxHitPoints(), result.maxHitPoints)
         assertEquals(character.proficiencyBonus(), result.proficiencyBonus)
         assertEquals(ScoreName.entries.associateWith { character.getStat(it).modifier }, result.modifiers)
     }

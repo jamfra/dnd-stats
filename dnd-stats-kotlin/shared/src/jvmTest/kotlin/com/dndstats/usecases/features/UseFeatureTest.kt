@@ -57,7 +57,7 @@ class UseFeatureTest {
     }
 
     @Test
-    fun `in combat, using a feature ticks its slot`() {
+    fun `in combat, using a feature uses its turn slot`() {
         val secondWind = actionSurge.copy(actionCost = ActionCost.BONUS_ACTION)
         val saved = store.capturingUpdates(id, ariaForPlay.addFeature(secondWind).startCombat())
 

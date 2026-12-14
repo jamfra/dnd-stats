@@ -34,18 +34,18 @@ fun Character.withMovement(feet: Int): Movement {
     return Movement.Moved(withPlayState(playState.copy(combat = combat.copy(feetMoved = moved))))
 }
 
-sealed interface Tick {
-    data class Ticked(val character: Character) : Tick
+sealed interface ActionAttempt {
+    data class Taken(val character: Character) : ActionAttempt
 
-    data object SlotSpent : Tick
+    data object SlotAlreadyUsed : ActionAttempt
 }
 
-fun Character.tick(cost: ActionCost): Tick {
+fun Character.takeAction(cost: ActionCost): ActionAttempt {
     val combat = playState.combat
     val slot = cost.slot
     return when {
-        combat == null || slot == null -> Tick.Ticked(this)
-        combat.isUsed(slot) -> Tick.SlotSpent
-        else -> Tick.Ticked(withPlayState(playState.copy(combat = combat.withSlot(slot, true))))
+        combat == null || slot == null -> ActionAttempt.Taken(this)
+        combat.isUsed(slot) -> ActionAttempt.SlotAlreadyUsed
+        else -> ActionAttempt.Taken(withPlayState(playState.copy(combat = combat.withSlot(slot, true))))
     }
 }

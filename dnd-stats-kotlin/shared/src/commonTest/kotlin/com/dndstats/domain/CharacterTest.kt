@@ -51,7 +51,7 @@ class CharacterTest {
 
     @Test
     fun `returns expected hitpoints`() {
-        assertEquals(HitPoints(11), aria.hitpoints())
+        assertEquals(HitPoints(11), aria.maxHitPoints())
     }
 
     @Test
@@ -126,7 +126,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(14), AbilityScore(16), AbilityScore(10), AbilityScore(10))
             )
         )
-        assertEquals(HitPoints(8), wizard.hitpoints())
+        assertEquals(HitPoints(8), wizard.maxHitPoints())
     }
 
     @Test
@@ -140,7 +140,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(16), AbilityScore(14), AbilityScore(16), AbilityScore(8), AbilityScore(12), AbilityScore(8))
             )
         )
-        assertEquals(HitPoints(15), barb.hitpoints())
+        assertEquals(HitPoints(15), barb.maxHitPoints())
     }
 
     @Test
@@ -154,7 +154,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(15), AbilityScore(13), AbilityScore(14), AbilityScore(10), AbilityScore(12), AbilityScore(8))
             )
         )
-        assertEquals(HitPoints(44), fighter.hitpoints())
+        assertEquals(HitPoints(44), fighter.maxHitPoints())
     }
 
     @Test
@@ -168,7 +168,7 @@ class CharacterTest {
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(1), AbilityScore(16), AbilityScore(10), AbilityScore(10))
             )
         )
-        assertEquals(HitPoints(3), wizard.hitpoints())
+        assertEquals(HitPoints(3), wizard.maxHitPoints())
     }
 
     @Test
@@ -198,7 +198,7 @@ class CharacterTest {
 
     @Test
     fun `a new character is at full hit points`() {
-        assertEquals(HitPoints(11), aria.hitpoints())
+        assertEquals(HitPoints(11), aria.maxHitPoints())
         assertEquals(HitPoints(11), aria.currentHitPoints())
         assertEquals(HitPoints(0), aria.temporaryHitPoints())
     }
@@ -238,7 +238,7 @@ class CharacterTest {
 
         val levelled = hurt.withDetails(aria.details.copy(level = Level(2)))
 
-        assertEquals(HitPoints(18), levelled.hitpoints())
+        assertEquals(HitPoints(18), levelled.maxHitPoints())
         assertEquals(HitPoints(14), levelled.currentHitPoints())
     }
 
@@ -259,7 +259,7 @@ class CharacterTest {
             )
         )
 
-        assertEquals(HitPoints(9), weaker.hitpoints())
+        assertEquals(HitPoints(9), weaker.maxHitPoints())
         assertEquals(HitPoints(9), weaker.playState.damageTaken)
         assertEquals(HitPoints(0), weaker.currentHitPoints())
     }
