@@ -17,7 +17,7 @@ enum class Condition(val displayName: String) {
     UNCONSCIOUS("Unconscious");
 
     companion object {
-        fun from(value: String): Condition? =
+        fun parse(value: String): Condition? =
             entries.firstOrNull { it.name.equals(value, ignoreCase = true) || it.displayName.equals(value, ignoreCase = true) }
     }
 }

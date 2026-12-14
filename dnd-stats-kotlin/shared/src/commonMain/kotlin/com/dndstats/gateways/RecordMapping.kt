@@ -201,7 +201,7 @@ private fun Item_record.toDomain() = Item(
 )
 
 private fun dice(count: Long, sides: Long) =
-    Dice(count.toInt(), checkNotNull(Die.of(sides.toInt())) { "Unknown die in database: d$sides" })
+    Dice(count.toInt(), checkNotNull(Die.parse(sides.toInt())) { "Unknown die in database: d$sides" })
 
 private fun CharacterClass.toRecord(): String = name.lowercase().replaceFirstChar { it.uppercase() }
 

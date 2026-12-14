@@ -114,7 +114,7 @@ private fun EventRecord.amount(): Int = checkNotNull(amount) { "Log event has no
 private fun EventRecord.name(): String = checkNotNull(name) { "Log event has no name" }
 
 private fun EventRecord.condition(): Condition =
-    checkNotNull(Condition.from(name())) { "Unknown condition in log: $name" }
+    checkNotNull(Condition.parse(name())) { "Unknown condition in log: $name" }
 
 private fun EventRecord.from(): Int = checkNotNull(from) { "Log event has no from" }
 

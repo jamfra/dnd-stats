@@ -21,7 +21,7 @@ object Conditions {
 }
 
 internal fun condition(name: String): Validated<Condition, ConditionInputError> {
-    val condition = Condition.from(name.trim()) ?: return Validated.Invalid(listOf(ConditionInputError.UnknownCondition))
+    val condition = Condition.parse(name.trim()) ?: return Validated.Invalid(listOf(ConditionInputError.UnknownCondition))
     return Validated.Valid(condition)
 }
 

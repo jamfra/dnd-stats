@@ -12,7 +12,7 @@ enum class Die(val sides: Int) {
     override fun toString(): String = "d$sides"
 
     companion object {
-        fun of(sides: Int): Die? = entries.firstOrNull { it.sides == sides }
+        fun parse(sides: Int): Die? = entries.firstOrNull { it.sides == sides }
     }
 }
 
@@ -36,7 +36,7 @@ data class Dice(val count: Int, val die: Die) {
 
         fun of(count: Int, sides: Int, allowed: List<Die> = Die.entries): Validated<Dice, DiceError> = validate {
             check(count in COUNT_RANGE) { DiceError.CountOutOfRange(COUNT_RANGE) }
-            val die = required(Die.of(sides)?.takeIf { it in allowed }, DiceError.UnsupportedDie(allowed))
+            val die = required(Die.parse(sides)?.takeIf { it in allowed }, DiceError.UnsupportedDie(allowed))
             build { Dice(count, die()) }
         }
     }
