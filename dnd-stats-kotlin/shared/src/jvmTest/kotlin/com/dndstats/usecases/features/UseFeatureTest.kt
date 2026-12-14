@@ -7,9 +7,9 @@ import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.changed
-import com.dndstats.domain.spendUse
-import com.dndstats.domain.spent
 import com.dndstats.domain.startCombat
+import com.dndstats.domain.useFeature
+import com.dndstats.domain.used
 import com.dndstats.domain.withSlot
 import com.dndstats.usecases.actionSurge
 import com.dndstats.usecases.ariaForPlay
@@ -40,7 +40,7 @@ class UseFeatureTest {
     @Test
     fun `reports no uses left without saving`() {
         val spent =
-            ariaForPlay.addFeature(actionSurge).spendUse(actionSurge).spent().spendUse(actionSurge).spent()
+            ariaForPlay.addFeature(actionSurge).useFeature(actionSurge).used().useFeature(actionSurge).used()
         every { store.get(id) } returns spent
 
         assertEquals(UseFeature.Output.NoUsesLeft, useFeature.execute(UseFeature.Input(id, actionSurge.id)))

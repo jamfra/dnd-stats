@@ -44,11 +44,12 @@ import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
 import com.dndstats.domain.slotsOf
 import com.dndstats.domain.spendSlot
-import com.dndstats.domain.spendUse
 import com.dndstats.domain.spent
 import com.dndstats.domain.startCombat
 import com.dndstats.domain.startConcentrating
 import com.dndstats.domain.takeDamage
+import com.dndstats.domain.useFeature
+import com.dndstats.domain.used
 import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.CharacterStore
 import kotlin.test.Test
@@ -321,7 +322,7 @@ abstract class CharacterStoreContractTest {
         )
         val ki = Feature(Uuid.random(), Name("Ki"), ActionCost.ACTION, UsesFormula.CharacterLevel, Recharge.SHORT_REST)
         val character =
-            createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).spendUse(surge).spent()
+            createCharacter("Aria").addFeature(surge).addFeature(inspiration).addFeature(ki).useFeature(surge).used()
         val id = store.save(character)
 
         assertEquals(character, store.get(id))

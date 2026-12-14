@@ -17,16 +17,20 @@ fun Character.maxUses(feature: Feature): Int = feature.maxUses(details)
 
 fun Character.remainingUses(feature: Feature): Int = maxUses(feature) - playState.spent(feature.id)
 
-sealed interface FeatureSpend {
-    data class Spent(val character: Character) : FeatureSpend
+sealed interface FeatureUse {
+    data class Used(val character: Character) : FeatureUse
 
-    data object NoneLeft : FeatureSpend
+    data object NoneLeft : FeatureUse
+
+    data object SlotSpent : FeatureUse
 }
 
-fun Character.spendUse(feature: Feature): FeatureSpend = if (remainingUses(feature) > 0) {
-    FeatureSpend.Spent(withPlayState(playState.spendUse(feature.id)))
-} else {
-    FeatureSpend.NoneLeft
+fun Character.useFeature(feature: Feature): FeatureUse {
+    if (remainingUses(feature) <= 0) return FeatureUse.NoneLeft
+    return when (val tick = tick(feature.actionCost)) {
+        Tick.SlotSpent -> FeatureUse.SlotSpent
+        is Tick.Ticked -> FeatureUse.Used(tick.character.withPlayState(tick.character.playState.spendUse(feature.id)))
+    }
 }
 
 fun Character.restoreUse(feature: Feature): Character = withPlayState(playState.restoreUse(feature.id))

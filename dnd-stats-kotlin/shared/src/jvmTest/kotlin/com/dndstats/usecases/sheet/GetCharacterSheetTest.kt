@@ -19,8 +19,8 @@ import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.domain.addFeature
 import com.dndstats.domain.equipped
-import com.dndstats.domain.spendUse
-import com.dndstats.domain.spent
+import com.dndstats.domain.useFeature
+import com.dndstats.domain.used
 import com.dndstats.domain.withPlayState
 import com.dndstats.usecases.AbilityOption
 import com.dndstats.usecases.ActionCostOption
@@ -115,7 +115,7 @@ class GetCharacterSheetTest {
     fun `lists features with max and remaining uses`() {
         val surge =
             Feature(Uuid.random(), Name("Action Surge"), ActionCost.FREE, UsesFormula.Fixed(2), Recharge.SHORT_REST)
-        every { store.get(any()) } returns mockCharacter.addFeature(surge).spendUse(surge).spent()
+        every { store.get(any()) } returns mockCharacter.addFeature(surge).useFeature(surge).used()
 
         val features = assertIs<GetCharacterSheet.Output.Found>(
             getCharacterSheet.execute(GetCharacterSheet.Input(Uuid.random()))

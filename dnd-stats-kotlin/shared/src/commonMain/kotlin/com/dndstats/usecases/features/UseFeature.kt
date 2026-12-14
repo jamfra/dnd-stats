@@ -2,12 +2,10 @@ package com.dndstats.usecases.features
 
 import com.dndstats.domain.Character
 import com.dndstats.domain.Feature
-import com.dndstats.domain.FeatureSpend
+import com.dndstats.domain.FeatureUse
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.Tick
 import com.dndstats.domain.feature
-import com.dndstats.domain.spendUse
-import com.dndstats.domain.tick
+import com.dndstats.domain.useFeature
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.Clock
 import com.dndstats.usecases.Played
@@ -37,12 +35,10 @@ class UseFeature(private val store: CharacterStore, private val clock: Clock = s
     }
 
     private fun spend(characterId: Uuid, character: Character, feature: Feature): Output =
-        when (val spend = character.spendUse(feature)) {
-            FeatureSpend.NoneLeft -> Output.NoUsesLeft
-            is FeatureSpend.Spent -> when (val tick = spend.character.tick(feature.actionCost)) {
-                Tick.SlotSpent -> Output.SlotSpent
-                is Tick.Ticked -> record(characterId, character, tick.character, feature)
-            }
+        when (val use = character.useFeature(feature)) {
+            FeatureUse.NoneLeft -> Output.NoUsesLeft
+            FeatureUse.SlotSpent -> Output.SlotSpent
+            is FeatureUse.Used -> record(characterId, character, use.character, feature)
         }
 
     private fun record(characterId: Uuid, before: Character, used: Character, feature: Feature): Output {

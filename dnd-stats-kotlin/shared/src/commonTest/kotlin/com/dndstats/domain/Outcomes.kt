@@ -6,7 +6,7 @@ fun CombatChange.changed(): Character = assertIs<CombatChange.Changed>(this).cha
 
 fun Movement.moved(): Character = assertIs<Movement.Moved>(this).character
 
-fun FeatureSpend.spent(): Character = assertIs<FeatureSpend.Spent>(this).character
+fun FeatureUse.used(): Character = assertIs<FeatureUse.Used>(this).character
 
 fun SlotSpend.spent(): Character = assertIs<SlotSpend.Spent>(this).character
 

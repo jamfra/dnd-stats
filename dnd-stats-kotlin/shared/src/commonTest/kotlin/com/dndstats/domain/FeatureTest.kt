@@ -95,10 +95,10 @@ class FeatureTest {
         val surge = feature(UsesFormula.Fixed(2))
         val character = fighter.addFeature(surge)
 
-        val once = character.spendUse(surge).spent()
-        val twice = once.spendUse(surge).spent()
+        val once = character.useFeature(surge).used()
+        val twice = once.useFeature(surge).used()
         assertEquals(0, twice.remainingUses(surge))
-        assertEquals(FeatureSpend.NoneLeft, twice.spendUse(surge))
+        assertEquals(FeatureUse.NoneLeft, twice.useFeature(surge))
 
         val restored = twice.restoreUse(surge).restoreUse(surge).restoreUse(surge)
         assertEquals(2, restored.remainingUses(surge))
@@ -108,7 +108,7 @@ class FeatureTest {
     @Test
     fun `spent uses are clamped when the feature's max drops`() {
         val ki = feature(UsesFormula.Fixed(5))
-        val spent = (1..4).fold(fighter.addFeature(ki)) { character, _ -> character.spendUse(ki).spent() }
+        val spent = (1..4).fold(fighter.addFeature(ki)) { character, _ -> character.useFeature(ki).used() }
 
         val smaller = spent.replaceFeature(ki.copy(uses = UsesFormula.Fixed(2)))
 
@@ -119,7 +119,7 @@ class FeatureTest {
     @Test
     fun `spent uses are clamped when the character's max drops`() {
         val ki = feature(UsesFormula.CharacterLevel)
-        val spent = (1..5).fold(fighter.addFeature(ki)) { character, _ -> character.spendUse(ki).spent() }
+        val spent = (1..5).fold(fighter.addFeature(ki)) { character, _ -> character.useFeature(ki).used() }
 
         val levelledDown = spent.withDetails(spent.details.copy(level = Level(3)))
 
@@ -127,9 +127,34 @@ class FeatureTest {
     }
 
     @Test
+    fun `in combat, using a feature spends its turn slot`() {
+        val surge = feature(UsesFormula.Fixed(2))
+        val used = fighter.addFeature(surge).startCombat().useFeature(surge).used()
+
+        assertEquals(true, used.playState.combat?.actionUsed)
+        assertEquals(1, used.playState.spent(id))
+    }
+
+    @Test
+    fun `in combat, a spent turn slot stops the feature without spending a use`() {
+        val surge = feature(UsesFormula.Fixed(2))
+        val acted = fighter.addFeature(surge).startCombat().withSlot(TurnSlot.ACTION, true).changed()
+
+        assertEquals(FeatureUse.SlotSpent, acted.useFeature(surge))
+    }
+
+    @Test
+    fun `a feature with no uses left reports that before its turn slot`() {
+        val surge = feature(UsesFormula.Fixed(1))
+        val spent = fighter.addFeature(surge).startCombat().useFeature(surge).used()
+
+        assertEquals(FeatureUse.NoneLeft, spent.useFeature(surge))
+    }
+
+    @Test
     fun `deleting a feature drops its spent uses`() {
         val surge = feature(UsesFormula.Fixed(1))
-        val spent = fighter.addFeature(surge).spendUse(surge).spent()
+        val spent = fighter.addFeature(surge).useFeature(surge).used()
 
         val removed = spent.removeFeature(id)
 
