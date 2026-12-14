@@ -9,6 +9,7 @@ import com.dndstats.domain.HitPoints
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
+import com.dndstats.domain.Species
 import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.StoredCharacter
 import com.dndstats.usecases.mockStore
@@ -37,8 +38,8 @@ class ListCharactersTest {
     fun `returns characters in creation order with summary fields`() {
         val id1 = Uuid.random()
         val id2 = Uuid.random()
-        val char1 = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1)))
-        val char2 = Character(CharacterDetails(Name("Borin"), "Dwarf", CharacterClass.FIGHTER, Level(5)))
+        val char1 = Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1)))
+        val char2 = Character(CharacterDetails(Name("Borin"), Species("Dwarf"), CharacterClass.FIGHTER, Level(5)))
 
         every { store.getAll() } returns listOf(
             StoredCharacter(id1, char1),
@@ -79,7 +80,7 @@ class ListCharactersTest {
     @Test
     fun `uses the armour class override when present`() {
         val armoured =
-            Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1), armourClassOverride = 18))
+            Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1), armourClassOverride = 18))
         every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), armoured))
 
         val result = listCharacters.execute()
@@ -90,7 +91,7 @@ class ListCharactersTest {
     @Test
     fun `shows current hit points after damage`() {
         val hurt = Character(
-            CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1))
+            CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1))
         ).withPlayState(PlayState(damageTaken = HitPoints(5)))
         every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), hurt))
 
@@ -102,7 +103,7 @@ class ListCharactersTest {
 
     @Test
     fun `shows active conditions`() {
-        val poisoned = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1)))
+        val poisoned = Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1)))
             .withPlayState(PlayState(conditions = setOf(Condition.POISONED), exhaustionLevel = ExhaustionLevel(1)))
         every { store.getAll() } returns listOf(StoredCharacter(Uuid.random(), poisoned))
 

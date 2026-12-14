@@ -7,6 +7,7 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Feet
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
+import com.dndstats.domain.Species
 import com.dndstats.domain.Validated
 import com.dndstats.usecases.ClassOption
 import com.dndstats.usecases.validCharacterInput
@@ -28,7 +29,7 @@ class CharacterInputTest {
             Validated.Valid(
                 CharacterDetails(
                     Name("Aria"),
-                    "Human",
+                    Species("Human"),
                     CharacterClass.WIZARD,
                     Level(1),
                     AbilityScores(AbilityScore(1), AbilityScore(2), AbilityScore(3), AbilityScore(4), AbilityScore(5), AbilityScore(6)),

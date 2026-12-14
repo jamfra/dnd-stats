@@ -10,7 +10,8 @@ class EquippedWeaponTest {
 
     private val scores =
         AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
-    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1), scores))
+    private val aria =
+        Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1), scores))
 
     private fun weapon(
         name: String = "Longsword",

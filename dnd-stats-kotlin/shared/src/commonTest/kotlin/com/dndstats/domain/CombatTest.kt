@@ -10,7 +10,7 @@ import kotlin.uuid.Uuid
 class CombatTest {
 
     private val fighter =
-        Character(CharacterDetails(Name("Brakka"), "Dwarf", CharacterClass.FIGHTER, Level(5), speed = Feet(25)))
+        Character(CharacterDetails(Name("Brakka"), Species("Dwarf"), CharacterClass.FIGHTER, Level(5), speed = Feet(25)))
 
     private fun inCombat() = fighter.startCombat()
 

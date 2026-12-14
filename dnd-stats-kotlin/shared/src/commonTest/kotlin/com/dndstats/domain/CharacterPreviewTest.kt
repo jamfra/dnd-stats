@@ -27,7 +27,7 @@ class CharacterPreviewTest {
     fun `matches the stats of the equivalent character`() {
         val details = CharacterDetails(
             Name("Brakka"),
-            "Dwarf",
+            Species("Dwarf"),
             CharacterClass.FIGHTER,
             Level(5),
             assertIs<Validated.Valid<AbilityScores>>(AbilityScores.validate(scores)).value,

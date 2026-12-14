@@ -8,6 +8,7 @@ import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.HitPointAmount
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
+import com.dndstats.domain.Species
 import com.dndstats.domain.gainTemporaryHitPoints
 import com.dndstats.domain.takeDamage
 import com.dndstats.usecases.change
@@ -27,7 +28,7 @@ class PreviewHitPointsTest {
     private val aria = Character(
         CharacterDetails(
             Name("Aria"),
-            "Human",
+            Species("Human"),
             CharacterClass.PALADIN,
             Level(1),
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))

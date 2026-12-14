@@ -6,6 +6,7 @@ import com.dndstats.domain.Feet
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.Species
 import com.dndstats.domain.Validated
 import com.dndstats.domain.mapErrors
 import com.dndstats.usecases.ClassOption
@@ -31,7 +32,7 @@ data class CharacterInput(
 
     companion object {
         val MAX_NAME_LENGTH: Int = Name.MAX_LENGTH
-        val MAX_SPECIES_LENGTH: Int = CharacterDetails.MAX_SPECIES_LENGTH
+        val MAX_SPECIES_LENGTH: Int = Species.MAX_LENGTH
         val LEVEL_RANGE: IntRange = Level.RANGE
         val ABILITY_SCORE_RANGE: IntRange = AbilityScore.RANGE
         val ARMOUR_CLASS_OVERRIDE_RANGE: IntRange = CharacterDetails.ARMOUR_CLASS_OVERRIDE_RANGE

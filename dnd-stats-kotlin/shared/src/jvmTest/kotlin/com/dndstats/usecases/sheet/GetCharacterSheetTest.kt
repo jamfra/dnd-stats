@@ -15,6 +15,7 @@ import com.dndstats.domain.Level
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
+import com.dndstats.domain.Species
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
 import com.dndstats.domain.WeaponAbility
@@ -47,7 +48,7 @@ class GetCharacterSheetTest {
     private val store = mockStore()
     private val getCharacterSheet = GetCharacterSheet(store)
     private val mockCharacter = Character(
-        CharacterDetails(Name("test"), "human", CharacterClass.PALADIN, Level(1), AbilityScores.default())
+        CharacterDetails(Name("test"), Species("human"), CharacterClass.PALADIN, Level(1), AbilityScores.default())
     )
 
     @Test
@@ -155,7 +156,7 @@ class GetCharacterSheetTest {
         val characterWithOverride = Character(
             CharacterDetails(
                 Name("test"),
-                "human",
+                Species("human"),
                 CharacterClass.PALADIN,
                 Level(1),
                 AbilityScores.default(),

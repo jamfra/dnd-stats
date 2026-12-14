@@ -23,6 +23,7 @@ import com.dndstats.domain.Name
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.Species
 import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.TurnSlot
 import com.dndstats.domain.UsesFormula
@@ -45,7 +46,7 @@ internal fun Character.toRow(): Character_record {
         seq = 0,
         id = "",
         name = info.name.value,
-        species = info.species,
+        species = info.species.value,
         character_class = info.characterClass.toRecord(),
         level = info.level.value.toLong(),
         strength = info.abilityScores.strength.value.toLong(),
@@ -110,7 +111,7 @@ private fun Character_record.combat(): Combat? =
 
 private fun Character_record.toDetails() = CharacterDetails(
     name = Name(name),
-    species = species,
+    species = Species(species),
     characterClass = characterClass(character_class),
     level = Level(level.toInt()),
     abilityScores = AbilityScores(

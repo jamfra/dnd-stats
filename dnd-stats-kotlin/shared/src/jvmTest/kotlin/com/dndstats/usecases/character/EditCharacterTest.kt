@@ -10,6 +10,7 @@ import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
+import com.dndstats.domain.Species
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.ClassOption
@@ -38,7 +39,7 @@ class EditCharacterTest {
     )
 
     private val existing = Character(
-        CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)),
+        CharacterDetails(Name("Aria"), Species("Elf"), CharacterClass.PALADIN, Level(1)),
         weapons = listOf(longsword)
     )
 
@@ -68,7 +69,7 @@ class EditCharacterTest {
             Character(
                 CharacterDetails(
                     Name("Aria the Valiant"),
-                    "Elf",
+                    Species("Elf"),
                     CharacterClass.PALADIN,
                     Level(5),
                     AbilityScores(

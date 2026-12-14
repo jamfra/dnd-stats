@@ -27,7 +27,7 @@ class CharacterDetailsTest {
         val result = validate(name = "  Aria ", species = " Elf ", armourClassOverride = 16)
 
         assertEquals(
-            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1), AbilityScores.default(), 16),
+            CharacterDetails(Name("Aria"), Species("Elf"), CharacterClass.PALADIN, Level(1), AbilityScores.default(), 16),
             assertIs<Validated.Valid<CharacterDetails>>(result).value,
         )
     }
@@ -95,15 +95,17 @@ class CharacterDetailsTest {
 
     @Test
     fun `cannot be constructed with invalid values`() {
-        assertFailsWith<IllegalArgumentException> { CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(0)) }
         assertFailsWith<IllegalArgumentException> {
-            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1), armourClassOverride = 31)
+            CharacterDetails(Name("Aria"), Species("Elf"), CharacterClass.PALADIN, Level(0))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            CharacterDetails(Name("Aria"), Species("Elf"), CharacterClass.PALADIN, Level(1), armourClassOverride = 31)
         }
     }
 
     @Test
     fun `speed defaults to 30 feet`() =
-        assertEquals(Feet(30), CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1)).speed)
+        assertEquals(Feet(30), CharacterDetails(Name("Aria"), Species("Elf"), CharacterClass.PALADIN, Level(1)).speed)
 
     @Test
     fun `speed is a multiple of 5 between 0 and 120`() {
@@ -113,7 +115,7 @@ class CharacterDetailsTest {
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = 125)))
         assertEquals(listOf(CharacterError.SpeedInvalid(0..120, 5)), errorsOf(validate(speed = -5)))
         assertFailsWith<IllegalArgumentException> {
-            CharacterDetails(Name("Aria"), "Elf", CharacterClass.PALADIN, Level(1), speed = Feet(125))
+            CharacterDetails(Name("Aria"), Species("Elf"), CharacterClass.PALADIN, Level(1), speed = Feet(125))
         }
     }
 }

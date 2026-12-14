@@ -16,6 +16,7 @@ import com.dndstats.domain.LogEntry
 import com.dndstats.domain.Name
 import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.Recharge
+import com.dndstats.domain.Species
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.UsesFormula
 import com.dndstats.usecases.features.FeatureInput
@@ -29,7 +30,7 @@ val ariaForPlay =
     Character(
         CharacterDetails(
             Name("Aria"),
-            "Human",
+            Species("Human"),
             CharacterClass.PALADIN,
             Level(1),
             AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))

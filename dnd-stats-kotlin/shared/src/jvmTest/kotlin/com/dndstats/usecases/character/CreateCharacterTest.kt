@@ -7,6 +7,7 @@ import com.dndstats.domain.CharacterClass
 import com.dndstats.domain.CharacterDetails
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
+import com.dndstats.domain.Species
 import com.dndstats.usecases.mockStore
 import com.dndstats.usecases.validCharacterInput
 import io.mockk.every
@@ -34,7 +35,7 @@ class CreateCharacterTest {
             Character(
                 CharacterDetails(
                     Name("Aria"),
-                    "Human",
+                    Species("Human"),
                     CharacterClass.PALADIN,
                     Level(1),
                     AbilityScores(

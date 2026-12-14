@@ -28,7 +28,7 @@ class PlayLogTest {
         assertFalse(entry.isSealedBy(entry(session = 2, buildVersion = 3)))
     }
 
-    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.FIGHTER, Level(1)))
+    private val aria = Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.FIGHTER, Level(1)))
 
     private fun damage(snapshot: PlayState?) =
         LogEntry(Uuid.random(), Timestamp(0), null, PlayEvent.Damage(HitPointAmount(3)), snapshot, 1, 0)

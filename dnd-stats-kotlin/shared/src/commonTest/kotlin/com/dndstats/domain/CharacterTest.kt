@@ -9,13 +9,14 @@ class CharacterTest {
 
     private val ariaScores =
         AbilityScores(AbilityScore(15), AbilityScore(8), AbilityScore(13), AbilityScore(10), AbilityScore(12), AbilityScore(14))
-    private val aria = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1), ariaScores))
+    private val aria =
+        Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1), ariaScores))
 
     @Test
     fun `has name`() = assertEquals("Aria", aria.details.name.value)
 
     @Test
-    fun `has species`() = assertEquals("Human", aria.details.species)
+    fun `has species`() = assertEquals(Species("Human"), aria.details.species)
 
     @Test
     fun `has level`() = assertEquals(Level(1), aria.details.level)
@@ -29,23 +30,23 @@ class CharacterTest {
     @Test
     fun `has armour class override when provided`() {
         val character = Character(
-            CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1), ariaScores, armourClassOverride = 15)
+            CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1), ariaScores, armourClassOverride = 15)
         )
         assertEquals(15, character.details.armourClassOverride)
     }
 
     @Test
     fun `calculates proficiency bonus according to 5e rules`() {
-        assertEquals(2, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1))).proficiencyBonus())
-        assertEquals(2, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(4))).proficiencyBonus())
-        assertEquals(3, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(5))).proficiencyBonus())
-        assertEquals(3, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(8))).proficiencyBonus())
-        assertEquals(4, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(9))).proficiencyBonus())
-        assertEquals(4, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(12))).proficiencyBonus())
-        assertEquals(5, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(13))).proficiencyBonus())
-        assertEquals(5, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(16))).proficiencyBonus())
-        assertEquals(6, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(17))).proficiencyBonus())
-        assertEquals(6, Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(20))).proficiencyBonus())
+        assertEquals(2, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1))).proficiencyBonus())
+        assertEquals(2, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(4))).proficiencyBonus())
+        assertEquals(3, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(5))).proficiencyBonus())
+        assertEquals(3, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(8))).proficiencyBonus())
+        assertEquals(4, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(9))).proficiencyBonus())
+        assertEquals(4, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(12))).proficiencyBonus())
+        assertEquals(5, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(13))).proficiencyBonus())
+        assertEquals(5, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(16))).proficiencyBonus())
+        assertEquals(6, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(17))).proficiencyBonus())
+        assertEquals(6, Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(20))).proficiencyBonus())
     }
 
     @Test
@@ -61,7 +62,7 @@ class CharacterTest {
     @Test
     fun `returns override armour class when override is set`() {
         val character = Character(
-            CharacterDetails(Name("Aria"), "Human", CharacterClass.PALADIN, Level(1), ariaScores, armourClassOverride = 18)
+            CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.PALADIN, Level(1), ariaScores, armourClassOverride = 18)
         )
         assertEquals(18, character.armourClass())
     }
@@ -119,7 +120,7 @@ class CharacterTest {
         val wizard = Character(
             CharacterDetails(
                 Name("Mage"),
-                "Elf",
+                Species("Elf"),
                 CharacterClass.WIZARD,
                 Level(1),
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(14), AbilityScore(16), AbilityScore(10), AbilityScore(10))
@@ -133,7 +134,7 @@ class CharacterTest {
         val barb = Character(
             CharacterDetails(
                 Name("Conan"),
-                "Human",
+                Species("Human"),
                 CharacterClass.BARBARIAN,
                 Level(1),
                 AbilityScores(AbilityScore(16), AbilityScore(14), AbilityScore(16), AbilityScore(8), AbilityScore(12), AbilityScore(8))
@@ -147,7 +148,7 @@ class CharacterTest {
         val fighter = Character(
             CharacterDetails(
                 Name("Gimli"),
-                "Dwarf",
+                Species("Dwarf"),
                 CharacterClass.FIGHTER,
                 Level(5),
                 AbilityScores(AbilityScore(15), AbilityScore(13), AbilityScore(14), AbilityScore(10), AbilityScore(12), AbilityScore(8))
@@ -161,7 +162,7 @@ class CharacterTest {
         val wizard = Character(
             CharacterDetails(
                 Name("Frail"),
-                "Human",
+                Species("Human"),
                 CharacterClass.WIZARD,
                 Level(3),
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(1), AbilityScore(16), AbilityScore(10), AbilityScore(10))
@@ -175,7 +176,7 @@ class CharacterTest {
         val wizard = Character(
             CharacterDetails(
                 Name("Mage"),
-                "Elf",
+                Species("Elf"),
                 CharacterClass.WIZARD,
                 Level(1),
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(10), AbilityScore(16), AbilityScore(14), AbilityScore(10))
@@ -360,7 +361,7 @@ class CharacterTest {
         Character(
             CharacterDetails(
                 Name("Caster"),
-                "Human",
+                Species("Human"),
                 characterClass,
                 Level(level),
                 AbilityScores(AbilityScore(10), AbilityScore(10), AbilityScore(10), AbilityScore(16), AbilityScore(14), AbilityScore(18))

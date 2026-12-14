@@ -13,7 +13,7 @@ class FeatureTest {
         Character(
             CharacterDetails(
                 Name("Brakka"),
-                "Dwarf",
+                Species("Dwarf"),
                 CharacterClass.FIGHTER,
                 Level(5),
                 AbilityScores(AbilityScore(16), AbilityScore(12), AbilityScore(15), AbilityScore(10), AbilityScore(13), AbilityScore(8))

@@ -9,7 +9,7 @@ class PlayStateFitTest {
     private val wizard =
         CharacterDetails(
             Name("Ilse"),
-            "Human",
+            Species("Human"),
             CharacterClass.WIZARD,
             Level(3),
             AbilityScores(AbilityScore(8), AbilityScore(14), AbilityScore(12), AbilityScore(16), AbilityScore(12), AbilityScore(10))

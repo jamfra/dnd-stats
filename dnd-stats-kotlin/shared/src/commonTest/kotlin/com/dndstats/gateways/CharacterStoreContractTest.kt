@@ -26,6 +26,7 @@ import com.dndstats.domain.PlayEvent
 import com.dndstats.domain.PlayState
 import com.dndstats.domain.Recharge
 import com.dndstats.domain.ScoreName
+import com.dndstats.domain.Species
 import com.dndstats.domain.SpellLevel
 import com.dndstats.domain.Timestamp
 import com.dndstats.domain.TurnSlot
@@ -73,7 +74,7 @@ abstract class CharacterStoreContractTest {
     private fun createCharacter(name: String) = Character(
         CharacterDetails(
             name = Name(name),
-            species = "Human",
+            species = Species("Human"),
             characterClass = CharacterClass.PALADIN,
             level = Level(1),
         )
@@ -146,7 +147,7 @@ abstract class CharacterStoreContractTest {
         val character = Character(
             CharacterDetails(
                 name = Name("Aria"),
-                species = "Elf",
+                species = Species("Elf"),
                 characterClass = CharacterClass.WIZARD,
                 level = Level(7),
                 abilityScores = AbilityScores(
@@ -190,7 +191,7 @@ abstract class CharacterStoreContractTest {
         val updated = Character(
             CharacterDetails(
                 name = Name("Aria"),
-                species = "Human",
+                species = Species("Human"),
                 characterClass = CharacterClass.PALADIN,
                 level = Level(5),
                 abilityScores = AbilityScores(
@@ -355,7 +356,7 @@ abstract class CharacterStoreContractTest {
     @Test
     fun `spent spell slots round trip and survive updates`() {
         val store = createStore()
-        val bard = Character(CharacterDetails(Name("Aria"), "Human", CharacterClass.BARD, Level(3)))
+        val bard = Character(CharacterDetails(Name("Aria"), Species("Human"), CharacterClass.BARD, Level(3)))
         val spent = bard.spendSlot(SpellLevel(1)).spent().spendSlot(SpellLevel(2)).spent()
         val id = store.save(spent)
 

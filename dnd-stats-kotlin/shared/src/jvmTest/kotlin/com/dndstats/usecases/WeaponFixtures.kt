@@ -8,6 +8,7 @@ import com.dndstats.domain.Dice
 import com.dndstats.domain.Die
 import com.dndstats.domain.Level
 import com.dndstats.domain.Name
+import com.dndstats.domain.Species
 import com.dndstats.domain.Weapon
 import com.dndstats.domain.WeaponAbility
 import com.dndstats.usecases.weapons.WeaponInput
@@ -36,7 +37,7 @@ fun weaponWithId(id: Uuid, name: String = "Longsword") = Weapon(
 fun characterWith(vararg weapons: Weapon) = Character(
     CharacterDetails(
         name = Name("Aria"),
-        species = "Elf",
+        species = Species("Elf"),
         characterClass = CharacterClass.PALADIN,
         level = Level(1),
     ),
