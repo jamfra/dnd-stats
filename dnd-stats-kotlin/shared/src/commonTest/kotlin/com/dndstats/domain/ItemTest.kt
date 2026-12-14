@@ -85,18 +85,25 @@ class ItemTest {
     }
 
     @Test
-    fun `an item the character does not carry is not found and leaves the character alone`() {
+    fun `an item the character does not carry is not found`() {
         val stranger = Uuid.random()
 
         assertEquals(ItemUse.NotFound, brakka.useItem(stranger))
-        assertEquals(brakka, brakka.adjustItemCount(stranger, 1))
+        assertEquals(ItemAdjustment.NotFound, brakka.adjustItemCount(stranger, 1))
+    }
+
+    @Test
+    fun `adjusting reports the item and its count before and after`() {
+        val adjustment = assertIs<ItemAdjustment.Adjusted>(brakka.adjustItemCount(potion.id, 2))
+        assertEquals(Triple(potion, 2, 4), Triple(adjustment.item, adjustment.from, adjustment.to))
+        assertEquals(4, adjustment.character.itemCount(potion))
     }
 
     @Test
     fun `counts stay between 0 and 999`() {
-        assertEquals(0, brakka.adjustItemCount(potion.id, -5).itemCount(potion))
-        assertEquals(999, brakka.adjustItemCount(potion.id, 2000).itemCount(potion))
-        assertEquals(3, brakka.adjustItemCount(potion.id, 1).itemCount(potion))
+        assertEquals(0, brakka.adjustItemCount(potion.id, -5).adjusted().itemCount(potion))
+        assertEquals(999, brakka.adjustItemCount(potion.id, 2000).adjusted().itemCount(potion))
+        assertEquals(3, brakka.adjustItemCount(potion.id, 1).adjusted().itemCount(potion))
         assertFailsWith<IllegalArgumentException> { brakka.replaceItem(potion, count = 1000) }
     }
 
@@ -112,7 +119,7 @@ class ItemTest {
 
     @Test
     fun `changing an item count is play, not a change to the build`() {
-        assertEquals(brakka.buildVersion, brakka.adjustItemCount(potion.id, 1).buildVersion)
+        assertEquals(brakka.buildVersion, brakka.adjustItemCount(potion.id, 1).adjusted().buildVersion)
         assertEquals(brakka.buildVersion + 1, brakka.replaceItem(potion, count = 3).buildVersion)
     }
 }

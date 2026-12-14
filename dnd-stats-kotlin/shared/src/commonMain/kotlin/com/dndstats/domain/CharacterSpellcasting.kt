@@ -41,7 +41,14 @@ fun Character.spendSlot(level: SpellLevel): SlotSpend {
     return if (playState.spentSlot(level) < max) SlotSpend.Spent(withPlayState(playState.spendSlot(level))) else SlotSpend.NoneLeft
 }
 
-fun Character.restoreSlot(level: SpellLevel): Character = withPlayState(playState.restoreSlot(level))
+sealed interface SlotRestore {
+    data class Restored(val character: Character) : SlotRestore
+
+    data object NoSuchLevel : SlotRestore
+}
+
+fun Character.restoreSlot(level: SpellLevel): SlotRestore =
+    if (level in maxSlots()) SlotRestore.Restored(withPlayState(playState.restoreSlot(level))) else SlotRestore.NoSuchLevel
 
 internal fun maxSlots(details: CharacterDetails): Map<SpellLevel, Int> =
     SpellSlotTables.slots(details.characterClass.casterType, details.level)

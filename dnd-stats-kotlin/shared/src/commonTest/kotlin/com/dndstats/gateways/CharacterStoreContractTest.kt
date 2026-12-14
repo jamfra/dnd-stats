@@ -38,6 +38,7 @@ import com.dndstats.domain.addFeature
 import com.dndstats.domain.addItem
 import com.dndstats.domain.addWeapon
 import com.dndstats.domain.adjustItemCount
+import com.dndstats.domain.adjusted
 import com.dndstats.domain.equip
 import com.dndstats.domain.equipped
 import com.dndstats.domain.equippedWeapon
@@ -49,6 +50,7 @@ import com.dndstats.domain.removeWeapon
 import com.dndstats.domain.replaceWeapon
 import com.dndstats.domain.restoreSlot
 import com.dndstats.domain.restoreUse
+import com.dndstats.domain.restored
 import com.dndstats.domain.slotsOf
 import com.dndstats.domain.spendSlot
 import com.dndstats.domain.spent
@@ -335,7 +337,7 @@ abstract class CharacterStoreContractTest {
         assertEquals(character, store.get(id))
         assertEquals(character, store.getAll().single().character)
 
-        val edited = character.removeFeature(inspiration.id).restoreUse(surge.id)
+        val edited = character.removeFeature(inspiration.id).restoreUse(surge.id).restored()
         store.update(id, edited)
         assertEquals(edited, store.get(id))
     }
@@ -363,7 +365,7 @@ abstract class CharacterStoreContractTest {
         assertEquals(slotsOf(1 to 1, 2 to 1), assertNotNull(store.get(id)).playState.spentSlots)
         assertEquals(spent, store.getAll().single().character)
 
-        store.update(id, spent.restoreSlot(SpellLevel(2)))
+        store.update(id, spent.restoreSlot(SpellLevel(2)).restored())
         assertEquals(slotsOf(1 to 1), assertNotNull(store.get(id)).playState.spentSlots)
     }
 
@@ -378,12 +380,12 @@ abstract class CharacterStoreContractTest {
         assertEquals(packed, store.get(id))
         assertEquals(packed, store.getAll().single().character)
 
-        store.update(id, packed.removeItem(rope.id).adjustItemCount(potion.id, -1))
+        store.update(id, packed.removeItem(rope.id).adjustItemCount(potion.id, -1).adjusted())
         val updated = assertNotNull(store.get(id))
         assertEquals(listOf(potion), updated.items)
         assertEquals(mapOf(potion.id to 1), updated.playState.itemCounts)
 
-        store.update(id, updated.adjustItemCount(potion.id, -1))
+        store.update(id, updated.adjustItemCount(potion.id, -1).adjusted())
         assertEquals(0, assertNotNull(store.get(id)).itemCount(potion))
     }
 

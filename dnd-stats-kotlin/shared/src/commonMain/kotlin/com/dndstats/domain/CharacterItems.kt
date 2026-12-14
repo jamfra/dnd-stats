@@ -16,9 +16,17 @@ fun Character.replaceItem(item: Item, count: Int): Character = rebuild(
 
 fun Character.removeItem(id: Uuid): Character = rebuild(items = items.filterNot { it.id == id })
 
-fun Character.adjustItemCount(id: Uuid, delta: Int): Character {
-    val item = item(id) ?: return this
-    return withItemCount(item, (itemCount(item) + delta).coerceIn(Item.COUNT_RANGE))
+sealed interface ItemAdjustment {
+    data class Adjusted(val character: Character, val item: Item, val from: Int, val to: Int) : ItemAdjustment
+
+    data object NotFound : ItemAdjustment
+}
+
+fun Character.adjustItemCount(id: Uuid, delta: Int): ItemAdjustment {
+    val item = item(id) ?: return ItemAdjustment.NotFound
+    val from = itemCount(item)
+    val to = (from + delta).coerceIn(Item.COUNT_RANGE)
+    return ItemAdjustment.Adjusted(withItemCount(item, to), item, from, to)
 }
 
 private fun Character.withItemCount(item: Item, count: Int): Character = withPlayState(playState.withItemCount(item.id, count))

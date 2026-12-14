@@ -403,8 +403,10 @@ class CharacterTest {
         assertEquals(SlotSpend.NoneLeft, spent.spendSlot(SpellLevel(2)))
         assertEquals(SlotSpend.NoSuchLevel, bard.spendSlot(SpellLevel(4)))
         assertEquals(0, spent.spellcasting()?.slots?.first { it.level == SpellLevel(2) }?.remaining)
-        val restored = spent.restoreSlot(SpellLevel(2)).restoreSlot(SpellLevel(2)).restoreSlot(SpellLevel(2))
+        val restored = spent.restoreSlot(SpellLevel(2)).restored().restoreSlot(SpellLevel(2)).restored()
+            .restoreSlot(SpellLevel(2)).restored()
         assertEquals(emptyMap(), restored.playState.spentSlots)
+        assertEquals(SlotRestore.NoSuchLevel, bard.restoreSlot(SpellLevel(4)))
     }
 
     @Test

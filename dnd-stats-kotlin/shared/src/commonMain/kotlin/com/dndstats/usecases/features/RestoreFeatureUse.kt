@@ -1,7 +1,7 @@
 package com.dndstats.usecases.features
 
+import com.dndstats.domain.FeatureRestore
 import com.dndstats.domain.PlayEvent
-import com.dndstats.domain.feature
 import com.dndstats.domain.restoreUse
 import com.dndstats.usecases.CharacterStore
 import com.dndstats.usecases.Clock
@@ -22,9 +22,9 @@ class RestoreFeatureUse(private val store: CharacterStore, private val clock: Cl
     fun execute(input: Input): Output = store.atomically { attempt(input) }
 
     private fun attempt(input: Input): Output {
-        val character = store.get(input.characterId)
-        val feature = character?.feature(input.featureId) ?: return Output.NotFound
-        val played = Played(character.restoreUse(feature.id), PlayEvent.FeatureRestored(feature.name))
+        val character = store.get(input.characterId) ?: return Output.NotFound
+        val restore = character.restoreUse(input.featureId) as? FeatureRestore.Restored ?: return Output.NotFound
+        val played = Played(restore.character, PlayEvent.FeatureRestored(restore.feature.name))
         return if (store.recordPlay(input.characterId, character, played, clock)) Output.Restored else Output.NotFound
     }
 }

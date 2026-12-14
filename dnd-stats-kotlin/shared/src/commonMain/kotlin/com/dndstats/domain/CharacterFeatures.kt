@@ -36,4 +36,13 @@ fun Character.useFeature(id: Uuid): FeatureUse {
     }
 }
 
-fun Character.restoreUse(id: Uuid): Character = if (hasFeature(id)) withPlayState(playState.restoreUse(id)) else this
+sealed interface FeatureRestore {
+    data class Restored(val character: Character, val feature: Feature) : FeatureRestore
+
+    data object NotFound : FeatureRestore
+}
+
+fun Character.restoreUse(id: Uuid): FeatureRestore {
+    val feature = feature(id) ?: return FeatureRestore.NotFound
+    return FeatureRestore.Restored(withPlayState(playState.restoreUse(id)), feature)
+}

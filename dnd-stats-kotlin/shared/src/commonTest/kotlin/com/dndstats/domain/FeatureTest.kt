@@ -115,7 +115,7 @@ class FeatureTest {
         assertEquals(0, twice.remainingUses(surge))
         assertEquals(FeatureUse.NoneLeft, twice.useFeature(surge.id))
 
-        val restored = twice.restoreUse(surge.id).restoreUse(surge.id).restoreUse(surge.id)
+        val restored = twice.restoreUse(surge.id).restored().restoreUse(surge.id).restored().restoreUse(surge.id).restored()
         assertEquals(2, restored.remainingUses(surge))
         assertEquals(emptyMap(), restored.playState.spentUses)
     }
@@ -167,9 +167,9 @@ class FeatureTest {
     }
 
     @Test
-    fun `a feature the character does not have is not found and leaves the character alone`() {
+    fun `a feature the character does not have is not found`() {
         assertEquals(FeatureUse.NotFound, fighter.useFeature(id))
-        assertEquals(fighter, fighter.restoreUse(id))
+        assertEquals(FeatureRestore.NotFound, fighter.restoreUse(id))
     }
 
     @Test
