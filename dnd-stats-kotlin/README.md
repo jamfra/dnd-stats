@@ -57,7 +57,7 @@ dnd-stats-kotlin/
 
 Dependencies point inwards only. Konsist tests in each module enforce these rules, so `./gradlew check` fails if they are broken.
 
-- **Domain** depends on nothing. It owns the 5e rules and all validation, and reports invalid input as `Validated.Invalid` with typed errors such as `CharacterError` instead of throwing.
+- **Domain** depends on nothing. It owns the 5e rules and all validation, and reports invalid input as `Validated.Invalid` with typed errors such as `CharacterError` instead of throwing. Its terms are defined in the [domain glossary](docs/GLOSSARY.md).
 - **Use cases** depend only on the domain. Each exposes a single `execute`, taking a nested `Input` (or nothing) and returning a nested `Output` sealed type. They map domain errors to their own error types (e.g. `CharacterInputError`) and never throw. The persistence port, `CharacterStore`, lives here.
 - **Gateways** implement `CharacterStore` and may depend on domain and use cases. Every implementation must pass `CharacterStoreContractTest`.
 - **Presentation** (`:server` and `:androidApp`) depends only on use cases, never on domain or gateways. Only the composition roots (`Application.kt`, `DndStatsApplication`) create gateways. Presenters turn use case errors into user-facing text.

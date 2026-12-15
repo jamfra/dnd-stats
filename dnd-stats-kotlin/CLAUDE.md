@@ -25,6 +25,7 @@ Konsist tests enforce these rules (`*ArchitectureTest`, `SharedConventionsTest`,
 
 ## Domain
 
+- Domain terms are defined in `docs/GLOSSARY.md`. Use them in code, and update the glossary when you add or rename a domain concept.
 - All validation lives in the domain. Factories return `Validated<T, E>` with a sealed error type (e.g. `CharacterError`) and collect every error, not just the first.
 - Constructors `require` valid state as a backstop. Callers go through the validating factory.
 - The domain never generates ids (`Uuid.random()` is banned there); use cases and stores do.
